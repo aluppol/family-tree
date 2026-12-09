@@ -8,6 +8,15 @@ updates:
     groups:
       backend:
         patterns: ["*"]
+    ignore:
+      - dependency-name: django
+        update-types: ["version-update:semver-major"]
+      - dependency-name: django-stubs
+        update-types: ["version-update:semver-major"]
+      - dependency-name: djangorestframework-stubs
+        versions: [">=3.17"]
+      - dependency-name: mypy
+        versions: [">=1.20"]
   - package-ecosystem: npm
     directory: /frontend
     target-branch: dev
@@ -16,3 +25,14 @@ updates:
     groups:
       frontend:
         patterns: ["*"]
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: msw
+        update-types: ["version-update:semver-major"]
+      - dependency-name: jsdom
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@testing-library/jest-dom"
+        update-types: ["version-update:semver-major"]
