@@ -8,4 +8,4 @@ pip-tools~=7.6
 pytest~=9.1
 pytest-cov~=7.1
 pytest-django~=4.14
-ruff~=0.16.8
+ruff~=0.17.6
