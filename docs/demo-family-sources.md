@@ -146,9 +146,9 @@ Everyone in the file died long ago; the latest deaths are Xenia and Olga Alexand
 
 | label | source |
 |---|---|
-| PE | Православная энциклопедия (Moscow, 2000–), online at pravenc.ru; article id and author given per use, e.g. PE-469776 = https://www.pravenc.ru/text/469776.html |
+| PE | Православная энциклопедия (Moscow, 2000–), online at pravenc.ru; article id and author given per use, e.g. PE-469776 = <https://www.pravenc.ru/text/469776.html> |
 | BRE | Большая российская энциклопедия, online at bigenc.ru. bigenc.ru blocks automated fetches (HTTP 401 bot wall); the one BRE article used here was read from its Internet Archive copy, see the per-row link |
-| EKZ1 | А. В. Экземплярский, «Великие и удельные князья Северной Руси в татарский период, с 1238 по 1505 г.», т. 1 (СПб., 1889), scan at https://archive.org/details/velikieiudelnyeknjazjasevernojrusivtat98 (printed page numbers given per use; every EKZ1 date that serves as one of the two sources for a day-level date or decides a discrepancy was read on the page image (pp. 79, 80, 87, 89, 92, 124, 146, 148, 187, 208, 294), not only the OCR; a mention marked "OCR" was not image-checked) |
+| EKZ1 | А. В. Экземплярский, «Великие и удельные князья Северной Руси в татарский период, с 1238 по 1505 г.», т. 1 (СПб., 1889), scan at <https://archive.org/details/velikieiudelnyeknjazjasevernojrusivtat98> (printed page numbers given per use; every EKZ1 date that serves as one of the two sources for a day-level date or decides a discrepancy was read on the page image (pp. 79, 80, 87, 89, 92, 124, 146, 148, 187, 208, 294), not only the OCR; a mention marked "OCR" was not image-checked) |
 | RBS | Русский биографический словарь (СПб., 1896–1918), texts on ru.wikisource.org, article given per use |
 | ESBE | Энциклопедический словарь Брокгауза и Ефрона (1890–1907), texts on ru.wikisource.org, article given per use |
 | ERH | Encyclopedia of Russian History (Macmillan Reference USA, 2004), via encyclopedia.com, article given per use |
@@ -243,106 +243,106 @@ Everyone in the file died long ago; the latest deaths are Xenia and Olga Alexand
 
 | label | source | URL |
 |---|---|---|
-| BRE-Kobyla | Большая российская энциклопедия (БРЭ), «Андрей Александрович Кобыла» (bigenc.ru, now served at bre.ruwiki.ru) | https://bigenc.ru/c/andrei-aleksandrovich-kobyla-1d0b02 |
-| ESBE-Kobyla | ЭСБЕ (Brockhaus-Efron), vol. XVa (1895), p. 497, «Кобыла, Андрей Иванович» | https://ru.wikisource.org/wiki/ЭСБЕ/Кобыла,_Андрей_Иванович |
-| RBS-Kobyla | Русский биографический словарь (РБС), vol. 9 (1903), pp. 19-20, «Кобыла, Андрей Иванович» | https://ru.wikisource.org/wiki/РБС/ВТ/Кобыла,_Андрей_Иванович |
-| RBS-Koshka | РБС, vol. 9 (1903), p. 392, «Кошка, Федор Андреевич» | https://ru.wikisource.org/wiki/РБС/ВТ/Кошка,_Федор_Андреевич |
-| ESBE-Koshka | ЭСБЕ, vol. XVI (1895), p. 475, «Кошка, Федор» (patronymic printed "Алексеевич") | https://ru.wikisource.org/wiki/ЭСБЕ/Кошка,_Федор_Алексеевич |
-| RBS-IKoshkin | РБС, vol. 9 (1903), p. 393, «Кошкин, Иван Федорович» | https://ru.wikisource.org/wiki/РБС/ВТ/Кошкин,_Иван_Федорович |
-| RUWP-IKoshkin | ru.wikipedia, «Кошкин, Иван Фёдорович» (cross-check only) | https://ru.wikipedia.org/wiki/Кошкин,_Иван_Фёдорович |
-| RBS-ZKoshkin | РБС, vol. 9 (1903), pp. 392-393, «Кошкин, Захарий Иванович» | https://ru.wikisource.org/wiki/РБС/ВТ/Кошкин,_Захарий_Иванович |
-| ESBE-ZKoshkin | ЭСБЕ, vol. XVI (1895), p. 475, «Кошкин, Захарий Иванович» | https://ru.wikisource.org/wiki/ЭСБЕ/Кошкин,_Захарий_Иванович |
-| RUWP-ZKoshkin | ru.wikipedia, «Кошкин, Захарий Иванович» (cross-check only) | https://ru.wikipedia.org/wiki/Кошкин,_Захарий_Иванович |
-| ESBE-YuKZ | ЭСБЕ, vol. XVI (1895), p. 475, «Кошкин-Захарьин, Юрий Захарьевич» | https://ru.wikisource.org/wiki/ЭСБЕ/Кошкин-Захарьин,_Юрий_Захарьевич |
-| ESBE-Romanovy | ЭСБЕ, vol. XXVII (1899), pp. 49-50, «Романовы» | https://ru.wikisource.org/wiki/ЭСБЕ/Романовы |
-| BRIT-Romanov | Encyclopaedia Britannica, "Romanov dynasty" | https://www.britannica.com/topic/Romanov-dynasty |
-| RUWP-Roman | ru.wikipedia, «Захарьин-Кошкин, Роман Юрьевич» (cites Веселовский С. Б., Исследования по истории класса служилых землевладельцев, 1969, p. 153; Широкорад 2004, p. 64) | https://ru.wikipedia.org/wiki/Захарьин-Кошкин,_Роман_Юрьевич |
-| BRE-Anastasia | БРЭ, «Анастасия Романовна» | https://bigenc.ru/c/anastasiia-romanovna-3d6e9d |
-| RJPA-2026 | Васильев С. В., Боруцкая С. Б., Халдеева Н. И., Панова Т. Д. «Анастасия Романовна Кошкина-Захарьина-Юрьева - первая супруга Ивана Грозного. Антропологическое исследование скелетных останков», Российский журнал физической антропологии, 2026, № 1(17), pp. 28-53, DOI 10.33876/2782-5000/2026-17-1/28-53 | https://journals.iea.ras.ru/rjpha/article/download/1741/2180/4338 |
-| KREML-2007 | Музеи Московского Кремля (Т. Д. Панова, head of the working group), «О работе группы по изучению захоронений некрополя Вознесенского собора в Кремле» (2007 project page; archived copy of kreml.ru, 13 Nov 2013) | https://web.archive.org/web/20131113193249/http://www.kreml.ru/ru/projects/1/necropolis/2007/burialplace |
-| RUWP-Uliana | ru.wikipedia, «Захарьина, Ульяна Фёдоровна» | https://ru.wikipedia.org/wiki/Захарьина,_Ульяна_Фёдоровна |
-| RBS-Iuliania | РБС, vol. 17 (1918), «Романова-Юрьева, Иулиания Феодоровна» (azbyka.ru edition) | https://www.azbyka.ru/otechnik/Spravochniki/russkij-biograficheskij-slovar-tom-17/1 |
-| RBS-Nikita | РБС, vol. 17 (1918), pp. 42-50 (А. А. Половцов), «Романов (Юрьев-Захарьин), Никита Романович» | https://ru.wikisource.org/wiki/РБС/ВТ/Романов_(Юрьев-Захарьин),_Никита_Романович |
-| RUWP-Nikita | ru.wikipedia, «Захарьин-Юрьев, Никита Романович» (death date cites Веселовский 1969, p. 155) | https://ru.wikipedia.org/wiki/Захарьин-Юрьев,_Никита_Романович |
-| ENWP-Nikita | en.wikipedia, "Nikita Romanovich Zakharyin-Yuriev" (states it uses RBS content) | https://en.wikipedia.org/wiki/Nikita_Romanovich_Zakharyin-Yuriev |
-| ESBE-Filaret | ЭСБЕ, vol. XXXVa (1902), pp. 735-737 (А. Кизеветтер), «Филарет, российский патриарх» | https://ru.wikisource.org/wiki/ЭСБЕ/Филарет,_российский_патриарх |
-| BRIT-Philaret | Encyclopaedia Britannica, "Philaret" | https://www.britannica.com/print/article/455874 |
-| MAKARII-2019 | Архимандрит Макарий (Веретенников), «Кончина патриарха Филарета и память о нём в последующее время», Богословский вестник, 2019, т. 33, № 2, pp. 204-225, DOI 10.31802/2500-1450-2019-33-129-143 | https://publishing.mpda.ru/index.php/theological-herald/article/download/136/68/162 |
-| RBS-Ksenia | РБС, vol. 17 (1918), «Романова-Юрьева, Ксения Ивановна» (azbyka.ru edition) | https://www.azbyka.ru/otechnik/Spravochniki/russkij-biograficheskij-slovar-tom-17/2 |
-| RUWP-Ksenia | ru.wikipedia, «Шестова, Ксения Ивановна» | https://ru.wikipedia.org/wiki/Шестова,_Ксения_Ивановна |
-| BRE-Mikhail | БРЭ, «Михаил Фёдорович» | https://bre.ruwiki.ru/wiki/Михаил_Фёдорович |
-| ESBE-Mikhail | ЭСБЕ, vol. XIXa (1896), pp. 482-485 (И. П. Житецкий), «Михаил Федорович» | https://ru.wikisource.org/wiki/ЭСБЕ/Михаил_Федорович |
-| BRIT-Michael | Encyclopaedia Britannica, "Michael, tsar of Russia" | https://www.britannica.com/biography/Michael-tsar-of-Russia |
-| PANOVA-2003 | Панова Т. Д. «Некрополи Московского Кремля», 2nd ed., Москва: ГИКМЗ «Московский Кремль», 2003 (scholarly catalogue of Kremlin burials with tomb inscriptions; full text formerly on russist.ru, archived 31 Dec 2012) | https://web.archive.org/web/20121231030315/http://www.russist.ru/nekropol/kreml1.htm |
-| RUWP-Mikhail | ru.wikipedia, «Михаил Фёдорович» | https://ru.wikipedia.org/wiki/Михаил_Фёдорович |
-| NOVLET | «Новый летописец», ch. XVIII (text on sedmitza.ru, Церковно-научный центр «Православная энциклопедия») | http://www.sedmitza.ru/lib/text/439363/ |
-| RUWP-MDolg | ru.wikipedia, «Долгорукова, Мария Владимировна» | https://ru.wikipedia.org/wiki/Долгорукова,_Мария_Владимировна |
-| ESBE-Streshneva | ЭСБЕ, vol. XI (1893), p. 416, «Евдокия Лукьяновна» | https://ru.wikisource.org/wiki/ЭСБЕ/Евдокия_Лукьяновна |
-| RUWP-Streshneva | ru.wikipedia, «Стрешнева, Евдокия Лукьяновна» | https://ru.wikipedia.org/wiki/Стрешнева,_Евдокия_Лукьяновна |
-| KREML-COLL-72073 | Moscow Kremlin Museums, collection online: manuscript book "Description of Persons at the Wedding Feast of Tsar Mikhail Fyodorovich and Evdokiya Lukiyanovna Streshneva, February 5th, 1626" (18th-c. copy) | https://collectiononline.kreml.ru/en/entity/OBJECT/72073 |
-| BRIT-Alexis | Encyclopaedia Britannica, "Alexis, tsar of Russia" | https://www.britannica.com/biography/Alexis-tsar-of-Russia |
-| ESBE-Alexei | ЭСБЕ, vol. I (1890), pp. 417-420, «Алексей Михайлович» | https://ru.wikisource.org/wiki/ЭСБЕ/Алексей_Михайлович |
-| PRLIB-Alexei | Президентская библиотека им. Б. Н. Ельцина, "Aleksey Mikhailovich Romanov, Russian tsar, was born" | https://www.prlib.ru/en/history/619127 |
-| LDR-Alexei | Лобанова И. А. «Алексей Михайлович», in: Литература Древней Руси. Биобиблиографический словарь, ed. О. В. Творогов (azbyka.ru edition) | https://www.azbyka.ru/otechnik/bibliog/literatura-drevnej-rusi-biobibliograficheskij-slovar/5 |
-| RUWP-Alexei | ru.wikipedia, «Алексей Михайлович» | https://ru.wikipedia.org/wiki/Алексей_Михайлович |
-| RUWP-Miloslavskaya | ru.wikipedia, «Милославская, Мария Ильинична» | https://ru.wikipedia.org/wiki/Милославская,_Мария_Ильинична |
-| ESBE-Natalya | ЭСБЕ, vol. XXa (1897), pp. 673-674, «Наталья Кирилловна» | https://ru.wikisource.org/wiki/ЭСБЕ/Наталья_Кирилловна |
-| RUWP-Naryshkina | ru.wikipedia, «Нарышкина, Наталья Кирилловна» | https://ru.wikipedia.org/wiki/Нарышкина,_Наталья_Кирилловна |
-| RBS-Ksenia2 | РБС, vol. 9 (1903), pp. 510-511, «Ксения Ивановна Романова» (same work as RBS-Ksenia) | https://ru.wikisource.org/wiki/РБС/ВТ/Ксения_Ивановна_Романова |
-| RBS-Sophia | РБС, vol. 19 (1909), pp. 126-144 (М. Помяловский), «София Алексеевна» | https://ru.wikisource.org/wiki/РБС/ВТ/София_Алексеевна |
-| ESBE-Sophia | ЭСБЕ, vol. XXXa (1900), pp. 958-959 (Н. Василенко), «София Алексеевна» | https://ru.wikisource.org/wiki/ЭСБЕ/София_Алексеевна |
-| BRIT-Sophia | Encyclopaedia Britannica, "Sophia, regent of Russia" | https://www.britannica.com/biography/Sophia-regent-of-Russia |
-| RBS-Fyodor3 | РБС, vol. 25 (1913), pp. 249-264 (В. Корсакова), «Феодор Алексеевич» | https://ru.wikisource.org/wiki/РБС/ВТ/Феодор_Алексеевич |
-| ESBE-Fyodor3 | ЭСБЕ, vol. XLIa (1904), pp. 904-905, «Феодор Алексеевич» | https://ru.wikisource.org/wiki/ЭСБЕ/Феодор_Алексеевич |
-| BRIT-Fyodor3 | Encyclopaedia Britannica, "Fyodor III" | https://www.britannica.com/biography/Fyodor-III |
-| RBS-Ivan5 | РБС, vol. 8 (1897), pp. 271-272 (Н. Павлов-Сильванский), «Иоанн V Алексеевич» | https://ru.wikisource.org/wiki/РБС/ВТ/Иоанн_V_Алексеевич |
-| BRIT-Ivan5 | Encyclopaedia Britannica, "Ivan V" | https://www.britannica.com/biography/Ivan-V |
-| RBS-Praskovia | РБС, vol. 14 (1910), pp. 742-745 (В. Корсакова), «Прасковья Феодоровна» | https://ru.wikisource.org/wiki/РБС/ВТ/Прасковья_Феодоровна |
-| ESBE-Praskovia | ЭСБЕ, vol. XXIVa (1898), p. 954, «Прасковья Феодоровна» | https://ru.wikisource.org/wiki/ЭСБЕ/Прасковья_Феодоровна |
-| RUWP-Praskovia | ru.wikipedia, «Салтыкова, Прасковья Фёдоровна» | https://ru.wikipedia.org/wiki/Салтыкова,_Прасковья_Фёдоровна |
-| BRIT-Peter | Encyclopaedia Britannica, "Peter I" | https://www.britannica.com/biography/Peter-the-Great |
-| ESBE-Peter | ЭСБЕ, vol. XXIIIa (1898), pp. 487-495 (П. Н. Милюков), «Петр I Алексеевич Великий» | https://ru.wikisource.org/wiki/ЭСБЕ/Петр_I_Алексеевич_Великий |
-| VE-Peter | Военная энциклопедия (Сытин, 1911-1915), vol. 18, pp. 399-411, «Петр I Алексеевич Великий» | https://ru.wikisource.org/wiki/ВЭ/ВТ/Петр_I_Алексеевич_Великий |
-| HSE-Bio | НИУ ВШЭ (Санкт-Петербург), Департамент истории, «Биохроника Петра Великого (1672-1725 гг.) / ITINERA PETRI» (day-by-day chronicle with person cards) | https://spb.hse.ru/humart/history/peter/biochronic/ (Anna Petrovna card: https://spb.hse.ru/humart/history/peter/biochronic/persons/227231094) |
-| ESBE-Eudoxia | ЭСБЕ, vol. XI (1893), p. 416 (Н. П. Павлов-Сильванский), «Евдокия Федоровна» | https://ru.wikisource.org/wiki/ЭСБЕ/Евдокия_Федоровна |
-| RUWP-Lopukhina | ru.wikipedia, «Евдокия Фёдоровна Лопухина» | https://ru.wikipedia.org/wiki/Евдокия_Фёдоровна_Лопухина |
-| BRIT-Catherine1 | Encyclopaedia Britannica, "Catherine I" | https://www.britannica.com/biography/Catherine-I |
-| ESBE-Catherine1 | ЭСБЕ, vol. XIa (1894), pp. 569-570 (Е. Белов), «Екатерина I» | https://ru.wikisource.org/wiki/ЭСБЕ/Екатерина_I |
-| RUWP-Catherine1 | ru.wikipedia, «Екатерина I» | https://ru.wikipedia.org/wiki/Екатерина_I |
-| ESBE-CatIv | ЭСБЕ, vol. XIa (1894), p. 576, «Екатерина Иоанновна» | https://ru.wikisource.org/wiki/ЭСБЕ/Екатерина_Иоанновна |
-| RUWP-CatIv | ru.wikipedia, «Екатерина Иоанновна» (death date cites Дурасов, Родословная книга всероссийского дворянства, 1906) | https://ru.wikipedia.org/wiki/Екатерина_Иоанновна |
-| RBS-AnnaL | РБС, vol. 2 (1900), pp. 178-188 (А. А. Половцов), «Анна Леопольдовна» | https://ru.wikisource.org/wiki/РБС/ВТ/Анна_Леопольдовна |
-| DB-KarlLeopold | Deutsche Biographie: NDB 11 (1977), pp. 239-240 (Hildegard Thierfelder) and ADB 15 (1882), pp. 308-310 (Fromm), "Karl Leopold, Herzog von Mecklenburg-Schwerin" | https://www.deutsche-biographie.de/sfz57311.html |
-| ENWP-GregList | en.wikipedia, "List of adoption dates of the Gregorian calendar by country" (calendar check only: Courland 1617; Poland 1582; Protestant Germany 1 Mar 1700; Sweden's own calendar 1700-1712) | https://en.wikipedia.org/wiki/List_of_adoption_dates_of_the_Gregorian_calendar_by_country |
-| DEWP-KarlLeopold | de.wikipedia, "Karl Leopold (Mecklenburg)" | https://de.wikipedia.org/wiki/Karl_Leopold_(Mecklenburg) |
-| BRIT-Anna | Encyclopaedia Britannica, "Anna, empress of Russia" | https://www.britannica.com/biography/Anna-empress-of-Russia |
-| RBS-Anna | РБС, vol. 2 (1900), pp. 158-178 (А. А. Половцов), «Анна Иоанновна» | https://ru.wikisource.org/wiki/РБС/ВТ/Анна_Иоанновна |
-| DB-FWKurland | Deutsche Biographie index entry "Friedrich Wilhelm, Herzog von Kurland" (life dates 1692-1711, born Mitau; ADB 15, pp. 686-687, art. "Kettler") | https://www.deutsche-biographie.de/sfz17383.html |
-| MARBURG-518 | Dynastische Eheverträge der frühen Neuzeit (Philipps-Universität Marburg), contract no. 518 Kurland-Russland, concluded 13 Jul 1710 (groom 1692-1711, bride 1693-1740) | https://dynastische-ehevertraege.online.uni-marburg.de/en/vertraege/518.html |
-| RUWP-FWKurland | ru.wikipedia, «Фридрих Вильгельм (герцог Курляндии)» (no footnotes) | https://ru.wikipedia.org/wiki/Фридрих_Вильгельм_(герцог_Курляндии) |
-| ESBE-AnnaL | ЭСБЕ, vol. Ia (1890), pp. 797-801, «Анна Леопольдовна» | https://ru.wikisource.org/wiki/ЭСБЕ/Анна_Леопольдовна |
-| RBS-AntonUlrich | РБС, vol. 2 (1900), pp. 230-232 (С. С. Трубачёв), «Антон-Ульрих» | https://ru.wikisource.org/wiki/РБС/ВТ/Антон-Ульрих |
-| NDSBIB-AntonUlrich | Niedersächsische Bibliographie, Personendatenbank: "Anton Ulrich <Braunschweig-Lüneburg, Herzog> 1714-1776" (biographical source: Braunschweigisches Biographisches Lexikon 2006, pp. 47-48) | https://personen.niedersaechsische-bibliographie.de/person/export/1043008616/ |
-| RUWP-AntonUlrich | ru.wikipedia, «Антон Ульрих Брауншвейгский» (1776 death date cites Л. И. Левин, «Антон Ульрих», БРЭ, vol. 2, 2005, p. 69; Советская историческая энциклопедия; РГАДА ф. 6, оп. 1, д. 355) | https://ru.wikipedia.org/wiki/Антон_Ульрих_Брауншвейгский |
-| DB-AntonUlrich | Deutsche Biographie index entry "Anton Ulrich von Braunschweig-Bevern" (1714 - 1775 or 1774; born Bevern, died Cholmogory) | https://www.deutsche-biographie.de/pnd121094421.html |
-| BRIT-Ivan6 | Encyclopaedia Britannica, "Ivan VI" | https://www.britannica.com/biography/Ivan-VI |
-| ESBE-Ivan6 | ЭСБЕ, vol. XIIIa (1894), pp. 694-695 (В. А. Мякотин), «Иоанн VI Антонович» | https://ru.wikisource.org/wiki/ЭСБЕ/Иоанн_VI_Антонович |
-| RBS-Ivan6 | РБС, vol. 8 (1897), pp. 273-275 (Н. Чечулин), «Иоанн VI Антонович» | https://ru.wikisource.org/wiki/РБС/ВТ/Иоанн_VI_Антонович |
-| RUWP-Ivan6 | ru.wikipedia, «Иван VI» | https://ru.wikipedia.org/wiki/Иван_VI |
-| ESBE-AlexeiP | ЭСБЕ, vol. I (1890), pp. 420-422, «Алексей Петрович» | https://ru.wikisource.org/wiki/ЭСБЕ/Алексей_Петрович |
-| ESG-AlexeiP | Энциклопедический словарь Гранат, vol. 2 (1910), cols. 214-220 (Н. Аммон), «Алексей Петрович» | https://ru.wikisource.org/wiki/ЭСГ/Алексей_Петрович |
-| DB-Charlotte | Allgemeine Deutsche Biographie 4 (1876), pp. 103-105 (L. F. Spehr), "Charlotte Christine Sophie" (Deutsche Biographie) | https://www.deutsche-biographie.de/sfz11011.html |
-| NDSBIB-Charlotte | Niedersächsische Bibliographie, Personendatenbank: "Charlotte Christine Sophie <Braunschweig-Wolfenbüttel, Prinzessin>" (sources incl. ADB 4, DBE 2 (1995), BBL 2006) | https://personen.niedersaechsische-bibliographie.de/person/export/104304213X/ |
-| BRIT-Peter2 | Encyclopaedia Britannica, "Peter II" | https://www.britannica.com/biography/Peter-II-emperor-of-Russia |
-| ESBE-Peter2 | ЭСБЕ, vol. XXIIIa (1898), pp. 495-496 (М. А. Полиевктов), «Петр II Алексеевич» | https://ru.wikisource.org/wiki/ЭСБЕ/Петр_II_Алексеевич |
-| RBS-AnnaP | РБС, vol. 2 (1900), pp. 189-193 (С. С. Трубачёв), «Анна Петровна» | https://ru.wikisource.org/wiki/РБС/ВТ/Анна_Петровна_(дочь_Петра_I) |
-| ESBE-AnnaP | ЭСБЕ, vol. Ia (1890), p. 792, «Анна Петровна» | https://ru.wikisource.org/wiki/ЭСБЕ/Анна_Петровна |
-| LEX-KarlFredrik | Lex - Danmarks Nationalleksikon (lex.dk), "Karl Fredrik" (Gunner Lind, Jürgen Beyer; includes text from Den Store Danske) | https://lex.dk/Karl_Fredrik |
-| DB-KarlFriedrich | Deutsche Biographie index entry "Karl Friedrich, Herzog von Schleswig-Holstein-Gottorf" (1700 Stockholm - 1739 Rohlfshagen) | https://www.deutsche-biographie.de/sfz39974.html |
-| ADB-AdolfFriedrich | Allgemeine Deutsche Biographie 1 (1875), pp. 114-115 (K. Jansen), "Adolf Friedrich" (mentions Karl Friedrich's death) | https://www.deutsche-biographie.de/sfz15156.html |
-| BRIT-Elizabeth | Encyclopaedia Britannica, "Elizabeth, empress of Russia" | https://www.britannica.com/biography/Elizabeth-empress-of-Russia |
-| ESBE-Elizabeth | ЭСБЕ, vol. XIa (1894), pp. 605-609 (Е. Белов), «Елизавета Петровна» | https://ru.wikisource.org/wiki/ЭСБЕ/Елизавета_Петровна |
-| ESG-Elizabeth | Энциклопедический словарь Гранат, vol. 20 (1913), cols. 35-46 (Н. Фирсов), «Елизавета Петровна» | https://ru.wikisource.org/wiki/ЭСГ/Елизавета_Петровна |
+| BRE-Kobyla | Большая российская энциклопедия (БРЭ), «Андрей Александрович Кобыла» (bigenc.ru, now served at bre.ruwiki.ru) | <https://bigenc.ru/c/andrei-aleksandrovich-kobyla-1d0b02> |
+| ESBE-Kobyla | ЭСБЕ (Brockhaus-Efron), vol. XVa (1895), p. 497, «Кобыла, Андрей Иванович» | <https://ru.wikisource.org/wiki/ЭСБЕ/Кобыла,_Андрей_Иванович> |
+| RBS-Kobyla | Русский биографический словарь (РБС), vol. 9 (1903), pp. 19-20, «Кобыла, Андрей Иванович» | <https://ru.wikisource.org/wiki/РБС/ВТ/Кобыла,_Андрей_Иванович> |
+| RBS-Koshka | РБС, vol. 9 (1903), p. 392, «Кошка, Федор Андреевич» | <https://ru.wikisource.org/wiki/РБС/ВТ/Кошка,_Федор_Андреевич> |
+| ESBE-Koshka | ЭСБЕ, vol. XVI (1895), p. 475, «Кошка, Федор» (patronymic printed "Алексеевич") | <https://ru.wikisource.org/wiki/ЭСБЕ/Кошка,_Федор_Алексеевич> |
+| RBS-IKoshkin | РБС, vol. 9 (1903), p. 393, «Кошкин, Иван Федорович» | <https://ru.wikisource.org/wiki/РБС/ВТ/Кошкин,_Иван_Федорович> |
+| RUWP-IKoshkin | ru.wikipedia, «Кошкин, Иван Фёдорович» (cross-check only) | <https://ru.wikipedia.org/wiki/Кошкин,_Иван_Фёдорович> |
+| RBS-ZKoshkin | РБС, vol. 9 (1903), pp. 392-393, «Кошкин, Захарий Иванович» | <https://ru.wikisource.org/wiki/РБС/ВТ/Кошкин,_Захарий_Иванович> |
+| ESBE-ZKoshkin | ЭСБЕ, vol. XVI (1895), p. 475, «Кошкин, Захарий Иванович» | <https://ru.wikisource.org/wiki/ЭСБЕ/Кошкин,_Захарий_Иванович> |
+| RUWP-ZKoshkin | ru.wikipedia, «Кошкин, Захарий Иванович» (cross-check only) | <https://ru.wikipedia.org/wiki/Кошкин,_Захарий_Иванович> |
+| ESBE-YuKZ | ЭСБЕ, vol. XVI (1895), p. 475, «Кошкин-Захарьин, Юрий Захарьевич» | <https://ru.wikisource.org/wiki/ЭСБЕ/Кошкин-Захарьин,_Юрий_Захарьевич> |
+| ESBE-Romanovy | ЭСБЕ, vol. XXVII (1899), pp. 49-50, «Романовы» | <https://ru.wikisource.org/wiki/ЭСБЕ/Романовы> |
+| BRIT-Romanov | Encyclopaedia Britannica, "Romanov dynasty" | <https://www.britannica.com/topic/Romanov-dynasty> |
+| RUWP-Roman | ru.wikipedia, «Захарьин-Кошкин, Роман Юрьевич» (cites Веселовский С. Б., Исследования по истории класса служилых землевладельцев, 1969, p. 153; Широкорад 2004, p. 64) | <https://ru.wikipedia.org/wiki/Захарьин-Кошкин,_Роман_Юрьевич> |
+| BRE-Anastasia | БРЭ, «Анастасия Романовна» | <https://bigenc.ru/c/anastasiia-romanovna-3d6e9d> |
+| RJPA-2026 | Васильев С. В., Боруцкая С. Б., Халдеева Н. И., Панова Т. Д. «Анастасия Романовна Кошкина-Захарьина-Юрьева - первая супруга Ивана Грозного. Антропологическое исследование скелетных останков», Российский журнал физической антропологии, 2026, № 1(17), pp. 28-53, DOI 10.33876/2782-5000/2026-17-1/28-53 | <https://journals.iea.ras.ru/rjpha/article/download/1741/2180/4338> |
+| KREML-2007 | Музеи Московского Кремля (Т. Д. Панова, head of the working group), «О работе группы по изучению захоронений некрополя Вознесенского собора в Кремле» (2007 project page; archived copy of kreml.ru, 13 Nov 2013) | <https://web.archive.org/web/20131113193249/http://www.kreml.ru/ru/projects/1/necropolis/2007/burialplace> |
+| RUWP-Uliana | ru.wikipedia, «Захарьина, Ульяна Фёдоровна» | <https://ru.wikipedia.org/wiki/Захарьина,_Ульяна_Фёдоровна> |
+| RBS-Iuliania | РБС, vol. 17 (1918), «Романова-Юрьева, Иулиания Феодоровна» (azbyka.ru edition) | <https://www.azbyka.ru/otechnik/Spravochniki/russkij-biograficheskij-slovar-tom-17/1> |
+| RBS-Nikita | РБС, vol. 17 (1918), pp. 42-50 (А. А. Половцов), «Романов (Юрьев-Захарьин), Никита Романович» | <https://ru.wikisource.org/wiki/РБС/ВТ/Романов_(Юрьев-Захарьин),_Никита_Романович> |
+| RUWP-Nikita | ru.wikipedia, «Захарьин-Юрьев, Никита Романович» (death date cites Веселовский 1969, p. 155) | <https://ru.wikipedia.org/wiki/Захарьин-Юрьев,_Никита_Романович> |
+| ENWP-Nikita | en.wikipedia, "Nikita Romanovich Zakharyin-Yuriev" (states it uses RBS content) | <https://en.wikipedia.org/wiki/Nikita_Romanovich_Zakharyin-Yuriev> |
+| ESBE-Filaret | ЭСБЕ, vol. XXXVa (1902), pp. 735-737 (А. Кизеветтер), «Филарет, российский патриарх» | <https://ru.wikisource.org/wiki/ЭСБЕ/Филарет,_российский_патриарх> |
+| BRIT-Philaret | Encyclopaedia Britannica, "Philaret" | <https://www.britannica.com/print/article/455874> |
+| MAKARII-2019 | Архимандрит Макарий (Веретенников), «Кончина патриарха Филарета и память о нём в последующее время», Богословский вестник, 2019, т. 33, № 2, pp. 204-225, DOI 10.31802/2500-1450-2019-33-129-143 | <https://publishing.mpda.ru/index.php/theological-herald/article/download/136/68/162> |
+| RBS-Ksenia | РБС, vol. 17 (1918), «Романова-Юрьева, Ксения Ивановна» (azbyka.ru edition) | <https://www.azbyka.ru/otechnik/Spravochniki/russkij-biograficheskij-slovar-tom-17/2> |
+| RUWP-Ksenia | ru.wikipedia, «Шестова, Ксения Ивановна» | <https://ru.wikipedia.org/wiki/Шестова,_Ксения_Ивановна> |
+| BRE-Mikhail | БРЭ, «Михаил Фёдорович» | <https://bre.ruwiki.ru/wiki/Михаил_Фёдорович> |
+| ESBE-Mikhail | ЭСБЕ, vol. XIXa (1896), pp. 482-485 (И. П. Житецкий), «Михаил Федорович» | <https://ru.wikisource.org/wiki/ЭСБЕ/Михаил_Федорович> |
+| BRIT-Michael | Encyclopaedia Britannica, "Michael, tsar of Russia" | <https://www.britannica.com/biography/Michael-tsar-of-Russia> |
+| PANOVA-2003 | Панова Т. Д. «Некрополи Московского Кремля», 2nd ed., Москва: ГИКМЗ «Московский Кремль», 2003 (scholarly catalogue of Kremlin burials with tomb inscriptions; full text formerly on russist.ru, archived 31 Dec 2012) | <https://web.archive.org/web/20121231030315/http://www.russist.ru/nekropol/kreml1.htm> |
+| RUWP-Mikhail | ru.wikipedia, «Михаил Фёдорович» | <https://ru.wikipedia.org/wiki/Михаил_Фёдорович> |
+| NOVLET | «Новый летописец», ch. XVIII (text on sedmitza.ru, Церковно-научный центр «Православная энциклопедия») | <http://www.sedmitza.ru/lib/text/439363/> |
+| RUWP-MDolg | ru.wikipedia, «Долгорукова, Мария Владимировна» | <https://ru.wikipedia.org/wiki/Долгорукова,_Мария_Владимировна> |
+| ESBE-Streshneva | ЭСБЕ, vol. XI (1893), p. 416, «Евдокия Лукьяновна» | <https://ru.wikisource.org/wiki/ЭСБЕ/Евдокия_Лукьяновна> |
+| RUWP-Streshneva | ru.wikipedia, «Стрешнева, Евдокия Лукьяновна» | <https://ru.wikipedia.org/wiki/Стрешнева,_Евдокия_Лукьяновна> |
+| KREML-COLL-72073 | Moscow Kremlin Museums, collection online: manuscript book "Description of Persons at the Wedding Feast of Tsar Mikhail Fyodorovich and Evdokiya Lukiyanovna Streshneva, February 5th, 1626" (18th-c. copy) | <https://collectiononline.kreml.ru/en/entity/OBJECT/72073> |
+| BRIT-Alexis | Encyclopaedia Britannica, "Alexis, tsar of Russia" | <https://www.britannica.com/biography/Alexis-tsar-of-Russia> |
+| ESBE-Alexei | ЭСБЕ, vol. I (1890), pp. 417-420, «Алексей Михайлович» | <https://ru.wikisource.org/wiki/ЭСБЕ/Алексей_Михайлович> |
+| PRLIB-Alexei | Президентская библиотека им. Б. Н. Ельцина, "Aleksey Mikhailovich Romanov, Russian tsar, was born" | <https://www.prlib.ru/en/history/619127> |
+| LDR-Alexei | Лобанова И. А. «Алексей Михайлович», in: Литература Древней Руси. Биобиблиографический словарь, ed. О. В. Творогов (azbyka.ru edition) | <https://www.azbyka.ru/otechnik/bibliog/literatura-drevnej-rusi-biobibliograficheskij-slovar/5> |
+| RUWP-Alexei | ru.wikipedia, «Алексей Михайлович» | <https://ru.wikipedia.org/wiki/Алексей_Михайлович> |
+| RUWP-Miloslavskaya | ru.wikipedia, «Милославская, Мария Ильинична» | <https://ru.wikipedia.org/wiki/Милославская,_Мария_Ильинична> |
+| ESBE-Natalya | ЭСБЕ, vol. XXa (1897), pp. 673-674, «Наталья Кирилловна» | <https://ru.wikisource.org/wiki/ЭСБЕ/Наталья_Кирилловна> |
+| RUWP-Naryshkina | ru.wikipedia, «Нарышкина, Наталья Кирилловна» | <https://ru.wikipedia.org/wiki/Нарышкина,_Наталья_Кирилловна> |
+| RBS-Ksenia2 | РБС, vol. 9 (1903), pp. 510-511, «Ксения Ивановна Романова» (same work as RBS-Ksenia) | <https://ru.wikisource.org/wiki/РБС/ВТ/Ксения_Ивановна_Романова> |
+| RBS-Sophia | РБС, vol. 19 (1909), pp. 126-144 (М. Помяловский), «София Алексеевна» | <https://ru.wikisource.org/wiki/РБС/ВТ/София_Алексеевна> |
+| ESBE-Sophia | ЭСБЕ, vol. XXXa (1900), pp. 958-959 (Н. Василенко), «София Алексеевна» | <https://ru.wikisource.org/wiki/ЭСБЕ/София_Алексеевна> |
+| BRIT-Sophia | Encyclopaedia Britannica, "Sophia, regent of Russia" | <https://www.britannica.com/biography/Sophia-regent-of-Russia> |
+| RBS-Fyodor3 | РБС, vol. 25 (1913), pp. 249-264 (В. Корсакова), «Феодор Алексеевич» | <https://ru.wikisource.org/wiki/РБС/ВТ/Феодор_Алексеевич> |
+| ESBE-Fyodor3 | ЭСБЕ, vol. XLIa (1904), pp. 904-905, «Феодор Алексеевич» | <https://ru.wikisource.org/wiki/ЭСБЕ/Феодор_Алексеевич> |
+| BRIT-Fyodor3 | Encyclopaedia Britannica, "Fyodor III" | <https://www.britannica.com/biography/Fyodor-III> |
+| RBS-Ivan5 | РБС, vol. 8 (1897), pp. 271-272 (Н. Павлов-Сильванский), «Иоанн V Алексеевич» | <https://ru.wikisource.org/wiki/РБС/ВТ/Иоанн_V_Алексеевич> |
+| BRIT-Ivan5 | Encyclopaedia Britannica, "Ivan V" | <https://www.britannica.com/biography/Ivan-V> |
+| RBS-Praskovia | РБС, vol. 14 (1910), pp. 742-745 (В. Корсакова), «Прасковья Феодоровна» | <https://ru.wikisource.org/wiki/РБС/ВТ/Прасковья_Феодоровна> |
+| ESBE-Praskovia | ЭСБЕ, vol. XXIVa (1898), p. 954, «Прасковья Феодоровна» | <https://ru.wikisource.org/wiki/ЭСБЕ/Прасковья_Феодоровна> |
+| RUWP-Praskovia | ru.wikipedia, «Салтыкова, Прасковья Фёдоровна» | <https://ru.wikipedia.org/wiki/Салтыкова,_Прасковья_Фёдоровна> |
+| BRIT-Peter | Encyclopaedia Britannica, "Peter I" | <https://www.britannica.com/biography/Peter-the-Great> |
+| ESBE-Peter | ЭСБЕ, vol. XXIIIa (1898), pp. 487-495 (П. Н. Милюков), «Петр I Алексеевич Великий» | <https://ru.wikisource.org/wiki/ЭСБЕ/Петр_I_Алексеевич_Великий> |
+| VE-Peter | Военная энциклопедия (Сытин, 1911-1915), vol. 18, pp. 399-411, «Петр I Алексеевич Великий» | <https://ru.wikisource.org/wiki/ВЭ/ВТ/Петр_I_Алексеевич_Великий> |
+| HSE-Bio | НИУ ВШЭ (Санкт-Петербург), Департамент истории, «Биохроника Петра Великого (1672-1725 гг.) / ITINERA PETRI» (day-by-day chronicle with person cards) | <https://spb.hse.ru/humart/history/peter/biochronic/> (Anna Petrovna card: <https://spb.hse.ru/humart/history/peter/biochronic/persons/227231094>) |
+| ESBE-Eudoxia | ЭСБЕ, vol. XI (1893), p. 416 (Н. П. Павлов-Сильванский), «Евдокия Федоровна» | <https://ru.wikisource.org/wiki/ЭСБЕ/Евдокия_Федоровна> |
+| RUWP-Lopukhina | ru.wikipedia, «Евдокия Фёдоровна Лопухина» | <https://ru.wikipedia.org/wiki/Евдокия_Фёдоровна_Лопухина> |
+| BRIT-Catherine1 | Encyclopaedia Britannica, "Catherine I" | <https://www.britannica.com/biography/Catherine-I> |
+| ESBE-Catherine1 | ЭСБЕ, vol. XIa (1894), pp. 569-570 (Е. Белов), «Екатерина I» | <https://ru.wikisource.org/wiki/ЭСБЕ/Екатерина_I> |
+| RUWP-Catherine1 | ru.wikipedia, «Екатерина I» | <https://ru.wikipedia.org/wiki/Екатерина_I> |
+| ESBE-CatIv | ЭСБЕ, vol. XIa (1894), p. 576, «Екатерина Иоанновна» | <https://ru.wikisource.org/wiki/ЭСБЕ/Екатерина_Иоанновна> |
+| RUWP-CatIv | ru.wikipedia, «Екатерина Иоанновна» (death date cites Дурасов, Родословная книга всероссийского дворянства, 1906) | <https://ru.wikipedia.org/wiki/Екатерина_Иоанновна> |
+| RBS-AnnaL | РБС, vol. 2 (1900), pp. 178-188 (А. А. Половцов), «Анна Леопольдовна» | <https://ru.wikisource.org/wiki/РБС/ВТ/Анна_Леопольдовна> |
+| DB-KarlLeopold | Deutsche Biographie: NDB 11 (1977), pp. 239-240 (Hildegard Thierfelder) and ADB 15 (1882), pp. 308-310 (Fromm), "Karl Leopold, Herzog von Mecklenburg-Schwerin" | <https://www.deutsche-biographie.de/sfz57311.html> |
+| ENWP-GregList | en.wikipedia, "List of adoption dates of the Gregorian calendar by country" (calendar check only: Courland 1617; Poland 1582; Protestant Germany 1 Mar 1700; Sweden's own calendar 1700-1712) | <https://en.wikipedia.org/wiki/List_of_adoption_dates_of_the_Gregorian_calendar_by_country> |
+| DEWP-KarlLeopold | de.wikipedia, "Karl Leopold (Mecklenburg)" | <https://de.wikipedia.org/wiki/Karl_Leopold_(Mecklenburg)> |
+| BRIT-Anna | Encyclopaedia Britannica, "Anna, empress of Russia" | <https://www.britannica.com/biography/Anna-empress-of-Russia> |
+| RBS-Anna | РБС, vol. 2 (1900), pp. 158-178 (А. А. Половцов), «Анна Иоанновна» | <https://ru.wikisource.org/wiki/РБС/ВТ/Анна_Иоанновна> |
+| DB-FWKurland | Deutsche Biographie index entry "Friedrich Wilhelm, Herzog von Kurland" (life dates 1692-1711, born Mitau; ADB 15, pp. 686-687, art. "Kettler") | <https://www.deutsche-biographie.de/sfz17383.html> |
+| MARBURG-518 | Dynastische Eheverträge der frühen Neuzeit (Philipps-Universität Marburg), contract no. 518 Kurland-Russland, concluded 13 Jul 1710 (groom 1692-1711, bride 1693-1740) | <https://dynastische-ehevertraege.online.uni-marburg.de/en/vertraege/518.html> |
+| RUWP-FWKurland | ru.wikipedia, «Фридрих Вильгельм (герцог Курляндии)» (no footnotes) | <https://ru.wikipedia.org/wiki/Фридрих_Вильгельм_(герцог_Курляндии)> |
+| ESBE-AnnaL | ЭСБЕ, vol. Ia (1890), pp. 797-801, «Анна Леопольдовна» | <https://ru.wikisource.org/wiki/ЭСБЕ/Анна_Леопольдовна> |
+| RBS-AntonUlrich | РБС, vol. 2 (1900), pp. 230-232 (С. С. Трубачёв), «Антон-Ульрих» | <https://ru.wikisource.org/wiki/РБС/ВТ/Антон-Ульрих> |
+| NDSBIB-AntonUlrich | Niedersächsische Bibliographie, Personendatenbank: "Anton Ulrich <Braunschweig-Lüneburg, Herzog> 1714-1776" (biographical source: Braunschweigisches Biographisches Lexikon 2006, pp. 47-48) | <https://personen.niedersaechsische-bibliographie.de/person/export/1043008616/> |
+| RUWP-AntonUlrich | ru.wikipedia, «Антон Ульрих Брауншвейгский» (1776 death date cites Л. И. Левин, «Антон Ульрих», БРЭ, vol. 2, 2005, p. 69; Советская историческая энциклопедия; РГАДА ф. 6, оп. 1, д. 355) | <https://ru.wikipedia.org/wiki/Антон_Ульрих_Брауншвейгский> |
+| DB-AntonUlrich | Deutsche Biographie index entry "Anton Ulrich von Braunschweig-Bevern" (1714 - 1775 or 1774; born Bevern, died Cholmogory) | <https://www.deutsche-biographie.de/pnd121094421.html> |
+| BRIT-Ivan6 | Encyclopaedia Britannica, "Ivan VI" | <https://www.britannica.com/biography/Ivan-VI> |
+| ESBE-Ivan6 | ЭСБЕ, vol. XIIIa (1894), pp. 694-695 (В. А. Мякотин), «Иоанн VI Антонович» | <https://ru.wikisource.org/wiki/ЭСБЕ/Иоанн_VI_Антонович> |
+| RBS-Ivan6 | РБС, vol. 8 (1897), pp. 273-275 (Н. Чечулин), «Иоанн VI Антонович» | <https://ru.wikisource.org/wiki/РБС/ВТ/Иоанн_VI_Антонович> |
+| RUWP-Ivan6 | ru.wikipedia, «Иван VI» | <https://ru.wikipedia.org/wiki/Иван_VI> |
+| ESBE-AlexeiP | ЭСБЕ, vol. I (1890), pp. 420-422, «Алексей Петрович» | <https://ru.wikisource.org/wiki/ЭСБЕ/Алексей_Петрович> |
+| ESG-AlexeiP | Энциклопедический словарь Гранат, vol. 2 (1910), cols. 214-220 (Н. Аммон), «Алексей Петрович» | <https://ru.wikisource.org/wiki/ЭСГ/Алексей_Петрович> |
+| DB-Charlotte | Allgemeine Deutsche Biographie 4 (1876), pp. 103-105 (L. F. Spehr), "Charlotte Christine Sophie" (Deutsche Biographie) | <https://www.deutsche-biographie.de/sfz11011.html> |
+| NDSBIB-Charlotte | Niedersächsische Bibliographie, Personendatenbank: "Charlotte Christine Sophie <Braunschweig-Wolfenbüttel, Prinzessin>" (sources incl. ADB 4, DBE 2 (1995), BBL 2006) | <https://personen.niedersaechsische-bibliographie.de/person/export/104304213X/> |
+| BRIT-Peter2 | Encyclopaedia Britannica, "Peter II" | <https://www.britannica.com/biography/Peter-II-emperor-of-Russia> |
+| ESBE-Peter2 | ЭСБЕ, vol. XXIIIa (1898), pp. 495-496 (М. А. Полиевктов), «Петр II Алексеевич» | <https://ru.wikisource.org/wiki/ЭСБЕ/Петр_II_Алексеевич> |
+| RBS-AnnaP | РБС, vol. 2 (1900), pp. 189-193 (С. С. Трубачёв), «Анна Петровна» | <https://ru.wikisource.org/wiki/РБС/ВТ/Анна_Петровна_(дочь_Петра_I)> |
+| ESBE-AnnaP | ЭСБЕ, vol. Ia (1890), p. 792, «Анна Петровна» | <https://ru.wikisource.org/wiki/ЭСБЕ/Анна_Петровна> |
+| LEX-KarlFredrik | Lex - Danmarks Nationalleksikon (lex.dk), "Karl Fredrik" (Gunner Lind, Jürgen Beyer; includes text from Den Store Danske) | <https://lex.dk/Karl_Fredrik> |
+| DB-KarlFriedrich | Deutsche Biographie index entry "Karl Friedrich, Herzog von Schleswig-Holstein-Gottorf" (1700 Stockholm - 1739 Rohlfshagen) | <https://www.deutsche-biographie.de/sfz39974.html> |
+| ADB-AdolfFriedrich | Allgemeine Deutsche Biographie 1 (1875), pp. 114-115 (K. Jansen), "Adolf Friedrich" (mentions Karl Friedrich's death) | <https://www.deutsche-biographie.de/sfz15156.html> |
+| BRIT-Elizabeth | Encyclopaedia Britannica, "Elizabeth, empress of Russia" | <https://www.britannica.com/biography/Elizabeth-empress-of-Russia> |
+| ESBE-Elizabeth | ЭСБЕ, vol. XIa (1894), pp. 605-609 (Е. Белов), «Елизавета Петровна» | <https://ru.wikisource.org/wiki/ЭСБЕ/Елизавета_Петровна> |
+| ESG-Elizabeth | Энциклопедический словарь Гранат, vol. 20 (1913), cols. 35-46 (Н. Фирсов), «Елизавета Петровна» | <https://ru.wikisource.org/wiki/ЭСГ/Елизавета_Петровна> |
 
 
 ### People
@@ -459,158 +459,158 @@ Everyone in the file died long ago; the latest deaths are Xenia and Olga Alexand
 
 | label | full source | URL |
 |---|---|---|
-| PE-Petr3 | Православная энциклопедия, «Петр III Феодорович» | https://www.pravenc.ru/text/2580360.html |
-| PE-Ekat2 | Православная энциклопедия, «Екатерина II Алексеевна» | https://www.pravenc.ru/text/189613.html |
-| PE-Pavel1 | Православная энциклопедия, «Павел I Петрович» | https://www.pravenc.ru/text/2578535.html |
-| NDB-Peter3 | Harm Klueting, "Peter III.", Neue Deutsche Biographie 20 (2001), pp. 226 f. (Deutsche Biographie) | https://www.deutsche-biographie.de/sfz60341.html |
-| EB1911-Peter3 | Encyclopaedia Britannica, 11th ed. (1911), "Peter III." (R. N. Bain), on Wikisource | https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Peter_III. |
-| EB1911-Cath2 | Encyclopaedia Britannica, 11th ed. (1911), "Catherine II.", on Wikisource | https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Catherine_II. |
-| EB1911-Paul1 | Encyclopaedia Britannica, 11th ed. (1911), "Paul I.", on Wikisource | https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Paul_I. |
-| ESG-Petr3 | Энциклопедический словарь Гранат, «Петр III Феодорович», on Wikisource | https://ru.wikisource.org/wiki/ЭСГ/Петр_III_Феодорович |
-| ESBE-Petr3 | Энциклопедический словарь Брокгауза и Ефрона (ЭСБЕ), «Петр III Федорович» | https://ru.wikisource.org/wiki/ЭСБЕ/Петр_III_Федорович |
-| ESBE-Ekat2 | ЭСБЕ, «Екатерина II» | https://ru.wikisource.org/wiki/ЭСБЕ/Екатерина_II |
-| ESBE-Pavel1 | ЭСБЕ, «Павел Петрович» | https://ru.wikisource.org/wiki/ЭСБЕ/Павел_Петрович |
-| ESBE-Natalia | ЭСБЕ, «Наталья Алексеевна, супруга императора Павла I» (vol. XXa, 1897, p. 673) | https://ru.wikisource.org/wiki/ЭСБЕ/Наталья_Алексеевна,_супруга_императора_Павла_I |
-| RBS-Pavel1 | Русский биографический словарь (РБС), «Павел I» | https://ru.wikisource.org/wiki/РБС/ВТ/Павел_I |
-| RBS-Natalia | РБС, «Наталья Алексеевна (великая княгиня)» | https://ru.wikisource.org/wiki/РБС/ВТ/Наталья_Алексеевна_(великая_княгиня) |
-| Grot-Derzh | Я. К. Грот, commentary to Derzhavin's ode «На бракосочетание великого князя Павла Петровича» (Сочинения Державина), on Wikisource | https://ru.wikisource.org/wiki/На_бракосочетание_великого_князя_Павла_Петровича_(Державин) |
-| DB-Wilhelmine | Deutsche Biographie, index entry "Wilhelmine von Hessen-Darmstadt" (life data, places) | https://www.deutsche-biographie.de/sfz56473.html |
-| ENCSPB-Petr3 | Энциклопедия Санкт-Петербурга, person entry «Петр III» | https://www.encspb.ru/object/2804020158?lc=ru |
-| WP-ru-Petr3 | Wikipedia (ru), «Пётр III» (cross-check only) | https://ru.wikipedia.org/wiki/Пётр_III |
-| WP-ru-Pavel1 | Wikipedia (ru), «Павел I» (cross-check only) | https://ru.wikipedia.org/wiki/Павел_I |
-| WP-ru-Natalia | Wikipedia (ru), «Наталья Алексеевна (великая княгиня)» | https://ru.wikipedia.org/wiki/Наталья_Алексеевна_(великая_княгиня) |
-| NDB-MariaF1 | Bernhard Schalhorn, "Maria Feodorowna, geborene Prinzessin Sophie Dorothee von Württemberg", Neue Deutsche Biographie 16 (1990), pp. 196–197 | https://www.deutsche-biographie.de/sfz58357.html |
-| PE-MariaF1 | Православная энциклопедия, «Мария Феодоровна» (супруга Павла I) | https://www.pravenc.ru/text/2562158.html |
-| WP-ru-MariaF1 | Wikipedia (ru), «Мария Фёдоровна (жена Павла I)» | https://ru.wikipedia.org/wiki/Мария_Фёдоровна_(жена_Павла_I) |
-| RBS-Alex1 | РБС, «Александр I» | https://ru.wikisource.org/wiki/РБС/ВТ/Александр_I |
-| PE-Alex1 | Православная энциклопедия, «Александр I Павлович» | https://www.pravenc.ru/text/64316.html |
-| ENCSPB-PPS | Энциклопедия Санкт-Петербурга, «Петропавловский собор» (list of persons with life dates in article headings) | https://www.encspb.ru/object/2804010248?lc=ru |
-| WP-ru-Alex1 | Wikipedia (ru), «Александр I» | https://ru.wikipedia.org/wiki/Александр_I |
-| ESBE-ElizA | ЭСБЕ, «Елизавета Алексеевна» | https://ru.wikisource.org/wiki/ЭСБЕ/Елизавета_Алексеевна |
-| Privalikhina | Sofia Privalikhina, "Das russische Schicksal einer badischen Prinzessin: die Kaiserin Elisabeth Alexiewna (1779–1826)", Badische Heimat 86, pp. 60–75 (Badische Landesbibliothek, doi 10.57962/regionalia-120) | https://regionalia.blb-karlsruhe.de/files/120/BLB_Privalikhina_Kaiserin_Elisabeth_Alexiewna.pdf |
-| DB-LuiseBaden | Deutsche Biographie, index entry for Elisabeth Alexejewna (Luise of Baden): Karlsruhe 1779 – Beljow 1826 | https://www.deutsche-biographie.de/pnd118529919.html |
-| WP-ru-ElizA | Wikipedia (ru), «Елизавета Алексеевна» | https://ru.wikipedia.org/wiki/Елизавета_Алексеевна |
-| RBS-KonstP | РБС, «Константин Павлович» | https://ru.wikisource.org/wiki/РБС/ВТ/Константин_Павлович |
-| EB1911-KonstP | Encyclopaedia Britannica, 11th ed. (1911), "Constantine Pavlovich", on Wikisource | https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Constantine_Pavlovich |
-| RBS-AlexandraP | РБС, «Александра Павловна» | https://ru.wikisource.org/wiki/РБС/ВТ/Александра_Павловна |
-| ESBE-AlexandraP | ЭСБЕ, «Александра Павловна» | https://ru.wikisource.org/wiki/ЭСБЕ/Александра_Павловна |
-| Pavlovsk-AlexandraP | State Museum-Reserve "Pavlovsk", «241 год со дня рождения великой княгини Александры Павловны» (Aug 2024) | https://pavlovskmuseum.ru/news/calendar/3449/ |
-| Pavlovsk-ElenaP | State Museum-Reserve "Pavlovsk", «Тарелки из приданого Елены Павловны вернулись в Павловск» | https://pavlovskmuseum.ru/news/calendar/3812/ |
-| WIWH-ElenaP | Women in World History: A Biographical Encyclopedia (Gale), "Helena Pavlovna (1784–1803)", on Encyclopedia.com | https://encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/helena-pavlovna-1784-1803 |
-| WP-ru-ElenaP | Wikipedia (ru), «Елена Павловна (великая княжна)» | https://ru.wikipedia.org/wiki/Елена_Павловна_(великая_княжна) |
-| ESBE-MariaP | ЭСБЕ, «Мария Павловна, дочь Павла I» | https://ru.wikisource.org/wiki/ЭСБЕ/Мария_Павловна,_дочь_Павла_I |
-| WIWH-MariaP | Women in World History (Gale), "Marie Pavlovna (1786–1859)", on Encyclopedia.com | https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/marie-pavlovna-1786-1859 |
-| ADB-KarlFriedrich | Allgemeine Deutsche Biographie, "Karl Friedrich (Großherzog von Sachsen-Weimar-Eisenach)", on Wikisource | https://de.wikisource.org/wiki/ADB:Karl_Friedrich_(Großherzog_von_Sachsen-Weimar-Eisenach) |
-| WP-ru-MariaP | Wikipedia (ru), «Мария Павловна (1786—1859)» | https://ru.wikipedia.org/wiki/Мария_Павловна_(1786—1859) |
-| WP-en-MariaP | Wikipedia (en), "Grand Duchess Maria Pavlovna of Russia (1786–1859)" | https://en.wikipedia.org/wiki/Grand_Duchess_Maria_Pavlovna_of_Russia_(1786–1859) |
-| ESBE-EkatP | ЭСБЕ, «Екатерина Павловна» | https://ru.wikisource.org/wiki/ЭСБЕ/Екатерина_Павловна |
-| WIWH-EkatP | Women in World History (Gale), "Catherine of Russia (1788–1819)", on Encyclopedia.com | https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/catherine-russia-1788-1819 |
-| WP-ru-EkatP | Wikipedia (ru), «Екатерина Павловна» | https://ru.wikipedia.org/wiki/Екатерина_Павловна |
-| LMW-MK2187 | Landesmuseum Württemberg, Münzkabinett MK 2187, mourning cross "Gedächtniskreuz auf den Tod Königin Katharina" (inscription "LANDESTRAUER / DEN 9 IAN 1819"), on museum-digital | https://bawue.museum-digital.de/object/123563 |
-| DB-KatharinaP | Deutsche Biographie, index entry "Katharina" (Pawlowna): born Puschkin (Tsarskoye Selo), died Stuttgart, 1788–1819 | https://www.deutsche-biographie.de/sfz57349.html |
-| NDB-WilhelmI | Marc von Knorring, "Friedrich Wilhelm Karl I.", Neue Deutsche Biographie 28 (2024), pp. 159–160 (genealogy: ⚭ 2) St. Petersburg 1816 Katharina Pawlowna) | https://www.deutsche-biographie.de/sfz60661.html |
-| Grot-OlgaP | Я. К. Грот, commentary to Derzhavin's «На кончину великой княжны Ольги Павловны» (Сочинения Державина, т. 1, СПб., 1864, pp. 654–661), on Wikisource | https://ru.wikisource.org/wiki/На_кончину_великой_княжны_Ольги_Павловны_(Державин) |
-| WP-en-OlgaP | Wikipedia (en), "Grand Duchess Olga Pavlovna of Russia" | https://en.wikipedia.org/wiki/Grand_Duchess_Olga_Pavlovna_of_Russia |
-| Pavlovsk-Family | State Museum-Reserve "Pavlovsk", «Павловск — дом семейного счастья и любви» | https://pavlovskmuseum.ru/news/family/3351/ |
-| RBS-AnnaP | РБС, «Анна Павловна» | https://ru.wikisource.org/wiki/РБС/ВТ/Анна_Павловна |
-| WIWH-AnnaP | Women in World History (Gale), "Anna Pavlovna (1795–1865)", on Encyclopedia.com | https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/anna-pavlovna-1795-1865 |
-| PE-Nik1 | Православная энциклопедия, «Николай I Павлович» | https://www.pravenc.ru/text/2566090.html |
-| EB1911-Nik1 | Encyclopaedia Britannica, 11th ed. (1911), "Nicholas I." (W. A. Phillips), on Wikisource | https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Nicholas_I. |
-| RBS-AlexandraF1 | РБС, «Александра Феодоровна» (wife of Nicholas I) | https://ru.wikisource.org/wiki/РБС/ВТ/Александра_Феодоровна |
-| ESBE-AlexandraF1 | ЭСБЕ, «Александра Феодоровна, супруга Николая I» | https://ru.wikisource.org/wiki/ЭСБЕ/Александра_Феодоровна,_супруга_Николая_I |
-| WIWH-CharlottePr | Women in World History (Gale), "Charlotte of Prussia (1798–1860)", on Encyclopedia.com | https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/charlotte-prussia-1798-1860 |
-| ENCSPB-AlexandraF1 | Энциклопедия Санкт-Петербурга, person entry «Александра Федоровна, имп. (1798-1860)» | https://www.encspb.ru/object/2804019968?lc=ru |
-| WP-ru-AlexandraF1 | Wikipedia (ru), «Александра Фёдоровна (жена Николая I)» | https://ru.wikipedia.org/wiki/Александра_Фёдоровна_(жена_Николая_I) |
-| VE-MikhailP | Военная энциклопедия (Сытин, 1911–1915), «Михаил Павлович, Его Имп. Выс. Великий Князь», on Wikisource | https://ru.wikisource.org/wiki/ВЭ/ВТ/Михаил_Павлович,_Его_Имп._Выс._Великий_Князь |
-| ESBE-MikhailP | ЭСБЕ, «Михаил Павлович» | https://ru.wikisource.org/wiki/ЭСБЕ/Михаил_Павлович |
-| ENCSPB-MikhailP | Энциклопедия Санкт-Петербурга, person entry «Михаил Павлович, вел. князь (1798-1849)» | https://www.encspb.ru/object/2804020468?lc=ru |
-| WP-ru-MikhailP | Wikipedia (ru), «Михаил Павлович» | https://ru.wikipedia.org/wiki/Михаил_Павлович |
-| RBS-Alex2 | РБС, «Александр II» | https://ru.wikisource.org/wiki/РБС/ВТ/Александр_II |
-| PE-Alex2 | Православная энциклопедия, «Александр II Николаевич» | https://www.pravenc.ru/text/64318.html |
-| EB1911-Alex2 | Encyclopaedia Britannica, 11th ed. (1911), "Alexander II. (tsar)", on Wikisource | https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Alexander_II._(tsar) |
-| WP-ru-Alex2 | Wikipedia (ru), «Александр II» | https://ru.wikipedia.org/wiki/Александр_II |
-| PE-MariaA | Православная энциклопедия, «Мария Александровна» (wife of Alexander II) | https://www.pravenc.ru/text/2562128.html |
-| WIWH-MarieHesse | Women in World History (Gale), "Marie of Hesse-Darmstadt (1824–1880)", on Encyclopedia.com | https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/marie-hesse-darmstadt-1824-1880 |
-| WIWH-Dolgorukova | Women in World History (Gale), "Dolgorukova, Ekaterina (1847–1922)", on Encyclopedia.com | https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/dolgorukova-ekaterina-1847-1922 |
-| WP-ru-Yurievskaya | Wikipedia (ru), «Юрьевская, Екатерина Михайловна» | https://ru.wikipedia.org/wiki/Юрьевская,_Екатерина_Михайловна |
-| ESBE-MariaN | ЭСБЕ, «Мария Николаевна» (daughter of Nicholas I) | https://ru.wikisource.org/wiki/ЭСБЕ/Мария_Николаевна |
-| WIWH-MariaN | Women in World History (Gale), "Maria Nikolaevna (1819–1876)", on Encyclopedia.com | https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/maria-nikolaevna-1819-1876 |
-| WP-ru-MariaN | Wikipedia (ru), «Мария Николаевна (дочь Николая I)» | https://ru.wikipedia.org/wiki/Мария_Николаевна_(дочь_Николая_I) |
-| ESBE-OlgaN1 | ЭСБЕ, «Ольга Николаевна, дочь Николая I» | https://ru.wikisource.org/wiki/ЭСБЕ/Ольга_Николаевна,_дочь_Николая_I |
-| WIWH-OlgaN1 | Women in World History (Gale), "Olga of Russia (1822–1892)", on Encyclopedia.com | https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/olga-russia-1822-1892 |
-| WP-ru-OlgaN1 | Wikipedia (ru), «Ольга Николаевна (дочь Николая I)» | https://ru.wikipedia.org/wiki/Ольга_Николаевна_(дочь_Николая_I) |
-| RBS-AlexandraN | РБС, «Александра Николаевна» | https://ru.wikisource.org/wiki/РБС/ВТ/Александра_Николаевна |
-| ESBE-AlexandraN | ЭСБЕ, «Александра Николаевна» | https://ru.wikisource.org/wiki/ЭСБЕ/Александра_Николаевна |
-| WP-en-AlexandraN | Wikipedia (en), "Grand Duchess Alexandra Nikolaevna of Russia" | https://en.wikipedia.org/wiki/Grand_Duchess_Alexandra_Nikolaevna_of_Russia |
-| RBS-KonstN | РБС, «Константин Николаевич» | https://ru.wikisource.org/wiki/РБС/ВТ/Константин_Николаевич |
-| ESBE-KonstN | ЭСБЕ, «Константин Николаевич» | https://ru.wikisource.org/wiki/ЭСБЕ/Константин_Николаевич |
-| WP-ru-KonstN | Wikipedia (ru), «Константин Николаевич» | https://ru.wikipedia.org/wiki/Константин_Николаевич |
-| RBS-NikN | РБС, «Николай Николаевич Старший» | https://ru.wikisource.org/wiki/РБС/ВТ/Николай_Николаевич_Старший |
-| WP-ru-NikN | Wikipedia (ru), «Николай Николаевич Старший» | https://ru.wikipedia.org/wiki/Николай_Николаевич_Старший |
-| VE-MikhailN | Военная энциклопедия (Сытин), «Михаил Николаевич, Его Имп. Выс. Великий Князь», on Wikisource | https://ru.wikisource.org/wiki/ВЭ/ВТ/Михаил_Николаевич,_Его_Имп._Выс._Великий_Князь |
-| ESBE-MikhailN | ЭСБЕ, «Михаил Николаевич» | https://ru.wikisource.org/wiki/ЭСБЕ/Михаил_Николаевич |
-| WP-ru-MikhailN | Wikipedia (ru), «Михаил Николаевич» | https://ru.wikipedia.org/wiki/Михаил_Николаевич |
-| WIWH-CeciliaBaden | Women in World History (Gale), "Cecilia of Baden (1839–1891)", on Encyclopedia.com | https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/cecilia-baden-1839-1891 |
-| WP-ru-OlgaF | Wikipedia (ru), «Ольга Фёдоровна» | https://ru.wikipedia.org/wiki/Ольга_Фёдоровна |
-| VE-AlexM | Военная энциклопедия (Сытин), «Александр Михаилович», on Wikisource | https://ru.wikisource.org/wiki/ВЭ/ВТ/Александр_Михаилович |
-| ESBE-AlexM | ЭСБЕ, «Александр Михайлович, великий князь» | https://ru.wikisource.org/wiki/ЭСБЕ/Александр_Михайлович,_великий_князь |
-| AlexM-Memoirs | Великий князь Александр Михайлович, «Книга воспоминаний» (М.: Современник, 1991; first Russian ed. Paris 1933), ch. II «Мое рождение» — primary account, PDF on ImWerden | https://ImWerden.de/pdf/aleksandr_mikhajlovich_kniga_vospominany_1991__ocr.pdf |
-| Rodina-Sak | Ксения Сак, «Сегодня он играет "жаз"… Как проводил время в эмиграции великий князь Александр Михайлович», журнал «Родина» (2021, № 2), PDF on domrz.ru | https://www.domrz.ru/upload/iblock/486/486b0f77dff3ecde3aa76d3ce22aa8f6.pdf |
-| WP-ru-AlexM | Wikipedia (ru), «Александр Михайлович (внук Николая I)» | https://ru.wikipedia.org/wiki/Александр_Михайлович_(внук_Николая_I) |
-| RBS-AlexandraA | РБС, «Александра Александровна» | https://ru.wikisource.org/wiki/РБС/ВТ/Александра_Александровна |
-| WP-en-AlexandraA | Wikipedia (en), "Grand Duchess Alexandra Alexandrovna of Russia" | https://en.wikipedia.org/wiki/Grand_Duchess_Alexandra_Alexandrovna_of_Russia |
-| RBS-NikA | РБС, «Николай Александрович» (Tsesarevich) | https://ru.wikisource.org/wiki/РБС/ВТ/Николай_Александрович |
-| ESBE-NikA | ЭСБЕ, «Николай Александрович» | https://ru.wikisource.org/wiki/ЭСБЕ/Николай_Александрович |
-| WP-en-NikA | Wikipedia (en), "Nicholas Alexandrovich, Tsesarevich of Russia" | https://en.wikipedia.org/wiki/Nicholas_Alexandrovich,_Tsesarevich_of_Russia |
-| PE-Alex3 | Православная энциклопедия, «Александр III Александрович» | https://www.pravenc.ru/text/64320.html |
-| EB1911-Alex3 | Encyclopaedia Britannica, 11th ed. (1911), "Alexander III. (tsar)", on Wikisource | https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Alexander_III._(tsar) |
-| PE-MariaF2 | Православная энциклопедия, «Мария Феодоровна» (wife of Alexander III) | https://www.pravenc.ru/text/2562160.html |
-| DBL-Dagmar | Paul Læssøe Müller, "Dagmar – kejserinde", Dansk Biografisk Leksikon (lex.dk) | https://biografiskleksikon.lex.dk/Dagmar_-_kejserinde |
-| ESBE-Alex2 | ЭСБЕ, «Александр II» (vol. I, 1890, pp. 402–411), list of his children with birth dates | https://ru.wikisource.org/wiki/ЭСБЕ/Александр_II |
-| VE-VladimirA | Военная энциклопедия (Сытин), «Владимир Александрович», on Wikisource | https://ru.wikisource.org/wiki/ВЭ/ВТ/Владимир_Александрович |
-| ESBE-VladimirA | ЭСБЕ, «Владимир Александрович» | https://ru.wikisource.org/wiki/ЭСБЕ/Владимир_Александрович |
-| WP-ru-VladimirA | Wikipedia (ru), «Владимир Александрович» | https://ru.wikipedia.org/wiki/Владимир_Александрович |
-| VE-AlexeiA | Военная энциклопедия (Сытин), «Алексей Александрович», on Wikisource | https://ru.wikisource.org/wiki/ВЭ/ВТ/Алексей_Александрович |
-| WP-ru-AlexeiA | Wikipedia (ru), «Алексей Александрович» | https://ru.wikipedia.org/wiki/Алексей_Александрович |
-| WIWH-MariaA2 | Women in World History (Gale), "Marie Alexandrovna (1853–1920)", on Encyclopedia.com | https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/marie-alexandrovna-1853-1920 |
-| WP-en-MariaA2 | Wikipedia (en), "Grand Duchess Maria Alexandrovna of Russia" | https://en.wikipedia.org/wiki/Grand_Duchess_Maria_Alexandrovna_of_Russia |
-| PE-SergeiA | Православная энциклопедия, «Сергей Александрович» | https://www.pravenc.ru/text/2662580.html |
-| WP-ru-SergeiA | Wikipedia (ru), «Сергей Александрович» | https://ru.wikipedia.org/wiki/Сергей_Александрович |
-| PE-ElizF | Православная энциклопедия, «Елисавета Феодоровна, вел. кнг., прмц.» | https://pravenc.ru/text/189843.html |
-| WIWH-Ella | Women in World History (Gale), "Ella (1864–1918)", on Encyclopedia.com | https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/ella-1864-1918 |
-| WP-ru-ElizF | Wikipedia (ru), «Елизавета Фёдоровна» | https://ru.wikipedia.org/wiki/Елизавета_Фёдоровна |
-| WP-ru-PavelA | Wikipedia (ru), «Павел Александрович» | https://ru.wikipedia.org/wiki/Павел_Александрович |
-| NDB-Ludwig4 | Eckhart G. Franz, "Ludwig IV.", Neue Deutsche Biographie 15 (1987), pp. 398–400 | https://www.deutsche-biographie.de/sfz57496.html |
-| WP-en-Ludwig4 | Wikipedia (en), "Louis IV, Grand Duke of Hesse" | https://en.wikipedia.org/wiki/Louis_IV,_Grand_Duke_of_Hesse |
-| EB1911-Alice | Encyclopaedia Britannica, 11th ed. (1911), "Alice Maud Mary", on Wikisource | https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Alice_Maud_Mary |
-| DWW-Alice | Dictionary of Women Worldwide: 25,000 Women Through the Ages (Gale, 2007), "Alice Maud Mary (1843–1878)", on Encyclopedia.com | https://www.encyclopedia.com/women/dictionaries-thesauruses-pictures-and-press-releases/alice-maud-mary-1843-1878 |
-| WP-en-Alice | Wikipedia (en), "Princess Alice of the United Kingdom" | https://en.wikipedia.org/wiki/Princess_Alice_of_the_United_Kingdom |
-| PE-Nik2 | Православная энциклопедия, «Николай II Александрович» (incl. canonisation: ROCOR 1 Nov 1981; Jubilee Council of Bishops 13–16 Aug 2000, glorification 20 Aug 2000) | https://www.pravenc.ru/text/2566092.html |
-| ESBE-Alex3 | ЭСБЕ, «Александр III» (vol. I, 1890, pp. 411–413; suppl. vol. I, 1905), list of his children with birth dates | https://ru.wikisource.org/wiki/ЭСБЕ/Александр_III |
-| ENCSPB-Nik2 | Энциклопедия Санкт-Петербурга, person entry «Николай II, имп. (1868-1918)» | https://www.encspb.ru/object/2804020079?lc=ru |
-| WP-en-AlexA | Wikipedia (en), "Grand Duke Alexander Alexandrovich of Russia" (1869–1870) | https://en.wikipedia.org/wiki/Grand_Duke_Alexander_Alexandrovich_of_Russia |
-| WP-ru-GeorgiyA | Wikipedia (ru), «Георгий Александрович» | https://ru.wikipedia.org/wiki/Георгий_Александрович |
-| GeoEnc-George | Georgian Encyclopedia (I. Abashidze Main Scientific Editorial Office, Georgian National Academy of Sciences), "Romanov George" | https://georgianencyclopedia.ge/en/form_eng/65 |
-| PE-AlexandraF2 | Православная энциклопедия, «Александра Феодоровна» (wife of Nicholas II) | https://www.pravenc.ru/text/64450.html |
-| ENCSPB-AlexandraF2 | Энциклопедия Санкт-Петербурга, «Александра Федоровна, императрица» | https://www.encspb.ru/object/2853476282?lc=ru |
-| WIWH-AlexandraF2 | Women in World History (Gale), "Alexandra Feodorovna (1872–1918)", on Encyclopedia.com | https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/alexandra-feodorovna-1872-1918 |
-| WIWH-Xenia | Women in World History (Gale), "Xenia Alexandrovna (1876–1960)", on Encyclopedia.com | https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/xenia-alexandrovna-1876-1960 |
-| WP-ru-Xenia | Wikipedia (ru), «Ксения Александровна» | https://ru.wikipedia.org/wiki/Ксения_Александровна |
-| WP-en-Xenia | Wikipedia (en), "Grand Duchess Xenia Alexandrovna of Russia" | https://en.wikipedia.org/wiki/Grand_Duchess_Xenia_Alexandrovna_of_Russia |
-| ESBE-MikhailA | ЭСБЕ, «Михаил Александрович, великий князь» | https://ru.wikisource.org/wiki/ЭСБЕ/Михаил_Александрович,_великий_князь |
-| WP-ru-MikhailA | Wikipedia (ru), «Михаил Александрович (сын Александра III)» | https://ru.wikipedia.org/wiki/Михаил_Александрович_(сын_Александра_III) |
-| NovyKomp-2018 | «Новый компаньон» (Perm weekly), June 2018, p. 4, «В Перми открылась выставка "Пермский пленник"» ("Великий князь был убит в Перми в ночь с 12 на 13 июня 1918 года"), PDF | https://www.newsko.ru/media/4744541/004-fri-880.pdf |
-| WIWH-OlgaA | Women in World History (Gale), "Olga Alexandrovna (1882–1960)", on Encyclopedia.com | https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/olga-alexandrovna-1882-1960 |
-| WP-ru-OlgaA | Wikipedia (ru), «Ольга Александровна» | https://ru.wikipedia.org/wiki/Ольга_Александровна |
-| PE-OlgaN2 | Православная энциклопедия, «Ольга Николаевна» (daughter of Nicholas II) | https://www.pravenc.ru/text/2578373.html |
-| ESBE-OlgaN2 | ЭСБЕ, «Ольга Николаевна, дочь Николая II» | https://ru.wikisource.org/wiki/ЭСБЕ/Ольга_Николаевна,_дочь_Николая_II |
-| DWW-OlgaN2 | Dictionary of Women Worldwide (Gale, 2007), "Olga (1895–1918)", on Encyclopedia.com | https://www.encyclopedia.com/women/dictionaries-thesauruses-pictures-and-press-releases/olga-1895-1918 |
-| ESBE-Nik2 | ЭСБЕ, «Николай II» (vol. XXI, 1897, pp. 124–128; suppl. vol. II, 1906, p. 283: births of Tatiana, Maria, Anastasia, Alexei) | https://ru.wikisource.org/wiki/ЭСБЕ/Николай_II |
-| WP-ru-TatianaN | Wikipedia (ru), «Татьяна Николаевна» | https://ru.wikipedia.org/wiki/Татьяна_Николаевна |
-| PE-MariaN2 | Православная энциклопедия, «Мария Николаевна» (daughter of Nicholas II) | https://www.pravenc.ru/text/2562152.html |
-| PE-AnastasiaN | Православная энциклопедия, «Анастасия Николаевна» | https://www.pravenc.ru/text/114918.html |
-| WIWH-Anastasia | Women in World History (Gale), "Anastasia (1901–1918)", on Encyclopedia.com | https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/anastasia-1901-1918 |
-| PE-AlexiN | Православная энциклопедия, «Алексий Николаевич» | https://www.pravenc.ru/text/64616.html |
+| PE-Petr3 | Православная энциклопедия, «Петр III Феодорович» | <https://www.pravenc.ru/text/2580360.html> |
+| PE-Ekat2 | Православная энциклопедия, «Екатерина II Алексеевна» | <https://www.pravenc.ru/text/189613.html> |
+| PE-Pavel1 | Православная энциклопедия, «Павел I Петрович» | <https://www.pravenc.ru/text/2578535.html> |
+| NDB-Peter3 | Harm Klueting, "Peter III.", Neue Deutsche Biographie 20 (2001), pp. 226 f. (Deutsche Biographie) | <https://www.deutsche-biographie.de/sfz60341.html> |
+| EB1911-Peter3 | Encyclopaedia Britannica, 11th ed. (1911), "Peter III." (R. N. Bain), on Wikisource | <https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Peter_III.> |
+| EB1911-Cath2 | Encyclopaedia Britannica, 11th ed. (1911), "Catherine II.", on Wikisource | <https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Catherine_II.> |
+| EB1911-Paul1 | Encyclopaedia Britannica, 11th ed. (1911), "Paul I.", on Wikisource | <https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Paul_I.> |
+| ESG-Petr3 | Энциклопедический словарь Гранат, «Петр III Феодорович», on Wikisource | <https://ru.wikisource.org/wiki/ЭСГ/Петр_III_Феодорович> |
+| ESBE-Petr3 | Энциклопедический словарь Брокгауза и Ефрона (ЭСБЕ), «Петр III Федорович» | <https://ru.wikisource.org/wiki/ЭСБЕ/Петр_III_Федорович> |
+| ESBE-Ekat2 | ЭСБЕ, «Екатерина II» | <https://ru.wikisource.org/wiki/ЭСБЕ/Екатерина_II> |
+| ESBE-Pavel1 | ЭСБЕ, «Павел Петрович» | <https://ru.wikisource.org/wiki/ЭСБЕ/Павел_Петрович> |
+| ESBE-Natalia | ЭСБЕ, «Наталья Алексеевна, супруга императора Павла I» (vol. XXa, 1897, p. 673) | <https://ru.wikisource.org/wiki/ЭСБЕ/Наталья_Алексеевна,_супруга_императора_Павла_I> |
+| RBS-Pavel1 | Русский биографический словарь (РБС), «Павел I» | <https://ru.wikisource.org/wiki/РБС/ВТ/Павел_I> |
+| RBS-Natalia | РБС, «Наталья Алексеевна (великая княгиня)» | <https://ru.wikisource.org/wiki/РБС/ВТ/Наталья_Алексеевна_(великая_княгиня)> |
+| Grot-Derzh | Я. К. Грот, commentary to Derzhavin's ode «На бракосочетание великого князя Павла Петровича» (Сочинения Державина), on Wikisource | <https://ru.wikisource.org/wiki/На_бракосочетание_великого_князя_Павла_Петровича_(Державин)> |
+| DB-Wilhelmine | Deutsche Biographie, index entry "Wilhelmine von Hessen-Darmstadt" (life data, places) | <https://www.deutsche-biographie.de/sfz56473.html> |
+| ENCSPB-Petr3 | Энциклопедия Санкт-Петербурга, person entry «Петр III» | <https://www.encspb.ru/object/2804020158?lc=ru> |
+| WP-ru-Petr3 | Wikipedia (ru), «Пётр III» (cross-check only) | <https://ru.wikipedia.org/wiki/Пётр_III> |
+| WP-ru-Pavel1 | Wikipedia (ru), «Павел I» (cross-check only) | <https://ru.wikipedia.org/wiki/Павел_I> |
+| WP-ru-Natalia | Wikipedia (ru), «Наталья Алексеевна (великая княгиня)» | <https://ru.wikipedia.org/wiki/Наталья_Алексеевна_(великая_княгиня)> |
+| NDB-MariaF1 | Bernhard Schalhorn, "Maria Feodorowna, geborene Prinzessin Sophie Dorothee von Württemberg", Neue Deutsche Biographie 16 (1990), pp. 196–197 | <https://www.deutsche-biographie.de/sfz58357.html> |
+| PE-MariaF1 | Православная энциклопедия, «Мария Феодоровна» (супруга Павла I) | <https://www.pravenc.ru/text/2562158.html> |
+| WP-ru-MariaF1 | Wikipedia (ru), «Мария Фёдоровна (жена Павла I)» | <https://ru.wikipedia.org/wiki/Мария_Фёдоровна_(жена_Павла_I)> |
+| RBS-Alex1 | РБС, «Александр I» | <https://ru.wikisource.org/wiki/РБС/ВТ/Александр_I> |
+| PE-Alex1 | Православная энциклопедия, «Александр I Павлович» | <https://www.pravenc.ru/text/64316.html> |
+| ENCSPB-PPS | Энциклопедия Санкт-Петербурга, «Петропавловский собор» (list of persons with life dates in article headings) | <https://www.encspb.ru/object/2804010248?lc=ru> |
+| WP-ru-Alex1 | Wikipedia (ru), «Александр I» | <https://ru.wikipedia.org/wiki/Александр_I> |
+| ESBE-ElizA | ЭСБЕ, «Елизавета Алексеевна» | <https://ru.wikisource.org/wiki/ЭСБЕ/Елизавета_Алексеевна> |
+| Privalikhina | Sofia Privalikhina, "Das russische Schicksal einer badischen Prinzessin: die Kaiserin Elisabeth Alexiewna (1779–1826)", Badische Heimat 86, pp. 60–75 (Badische Landesbibliothek, doi 10.57962/regionalia-120) | <https://regionalia.blb-karlsruhe.de/files/120/BLB_Privalikhina_Kaiserin_Elisabeth_Alexiewna.pdf> |
+| DB-LuiseBaden | Deutsche Biographie, index entry for Elisabeth Alexejewna (Luise of Baden): Karlsruhe 1779 – Beljow 1826 | <https://www.deutsche-biographie.de/pnd118529919.html> |
+| WP-ru-ElizA | Wikipedia (ru), «Елизавета Алексеевна» | <https://ru.wikipedia.org/wiki/Елизавета_Алексеевна> |
+| RBS-KonstP | РБС, «Константин Павлович» | <https://ru.wikisource.org/wiki/РБС/ВТ/Константин_Павлович> |
+| EB1911-KonstP | Encyclopaedia Britannica, 11th ed. (1911), "Constantine Pavlovich", on Wikisource | <https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Constantine_Pavlovich> |
+| RBS-AlexandraP | РБС, «Александра Павловна» | <https://ru.wikisource.org/wiki/РБС/ВТ/Александра_Павловна> |
+| ESBE-AlexandraP | ЭСБЕ, «Александра Павловна» | <https://ru.wikisource.org/wiki/ЭСБЕ/Александра_Павловна> |
+| Pavlovsk-AlexandraP | State Museum-Reserve "Pavlovsk", «241 год со дня рождения великой княгини Александры Павловны» (Aug 2024) | <https://pavlovskmuseum.ru/news/calendar/3449/> |
+| Pavlovsk-ElenaP | State Museum-Reserve "Pavlovsk", «Тарелки из приданого Елены Павловны вернулись в Павловск» | <https://pavlovskmuseum.ru/news/calendar/3812/> |
+| WIWH-ElenaP | Women in World History: A Biographical Encyclopedia (Gale), "Helena Pavlovna (1784–1803)", on Encyclopedia.com | <https://encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/helena-pavlovna-1784-1803> |
+| WP-ru-ElenaP | Wikipedia (ru), «Елена Павловна (великая княжна)» | <https://ru.wikipedia.org/wiki/Елена_Павловна_(великая_княжна)> |
+| ESBE-MariaP | ЭСБЕ, «Мария Павловна, дочь Павла I» | <https://ru.wikisource.org/wiki/ЭСБЕ/Мария_Павловна,_дочь_Павла_I> |
+| WIWH-MariaP | Women in World History (Gale), "Marie Pavlovna (1786–1859)", on Encyclopedia.com | <https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/marie-pavlovna-1786-1859> |
+| ADB-KarlFriedrich | Allgemeine Deutsche Biographie, "Karl Friedrich (Großherzog von Sachsen-Weimar-Eisenach)", on Wikisource | <https://de.wikisource.org/wiki/ADB:Karl_Friedrich_(Großherzog_von_Sachsen-Weimar-Eisenach)> |
+| WP-ru-MariaP | Wikipedia (ru), «Мария Павловна (1786—1859)» | <https://ru.wikipedia.org/wiki/Мария_Павловна_(1786—1859)> |
+| WP-en-MariaP | Wikipedia (en), "Grand Duchess Maria Pavlovna of Russia (1786–1859)" | <https://en.wikipedia.org/wiki/Grand_Duchess_Maria_Pavlovna_of_Russia_(1786–1859)> |
+| ESBE-EkatP | ЭСБЕ, «Екатерина Павловна» | <https://ru.wikisource.org/wiki/ЭСБЕ/Екатерина_Павловна> |
+| WIWH-EkatP | Women in World History (Gale), "Catherine of Russia (1788–1819)", on Encyclopedia.com | <https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/catherine-russia-1788-1819> |
+| WP-ru-EkatP | Wikipedia (ru), «Екатерина Павловна» | <https://ru.wikipedia.org/wiki/Екатерина_Павловна> |
+| LMW-MK2187 | Landesmuseum Württemberg, Münzkabinett MK 2187, mourning cross "Gedächtniskreuz auf den Tod Königin Katharina" (inscription "LANDESTRAUER / DEN 9 IAN 1819"), on museum-digital | <https://bawue.museum-digital.de/object/123563> |
+| DB-KatharinaP | Deutsche Biographie, index entry "Katharina" (Pawlowna): born Puschkin (Tsarskoye Selo), died Stuttgart, 1788–1819 | <https://www.deutsche-biographie.de/sfz57349.html> |
+| NDB-WilhelmI | Marc von Knorring, "Friedrich Wilhelm Karl I.", Neue Deutsche Biographie 28 (2024), pp. 159–160 (genealogy: ⚭ 2) St. Petersburg 1816 Katharina Pawlowna) | <https://www.deutsche-biographie.de/sfz60661.html> |
+| Grot-OlgaP | Я. К. Грот, commentary to Derzhavin's «На кончину великой княжны Ольги Павловны» (Сочинения Державина, т. 1, СПб., 1864, pp. 654–661), on Wikisource | <https://ru.wikisource.org/wiki/На_кончину_великой_княжны_Ольги_Павловны_(Державин)> |
+| WP-en-OlgaP | Wikipedia (en), "Grand Duchess Olga Pavlovna of Russia" | <https://en.wikipedia.org/wiki/Grand_Duchess_Olga_Pavlovna_of_Russia> |
+| Pavlovsk-Family | State Museum-Reserve "Pavlovsk", «Павловск — дом семейного счастья и любви» | <https://pavlovskmuseum.ru/news/family/3351/> |
+| RBS-AnnaP | РБС, «Анна Павловна» | <https://ru.wikisource.org/wiki/РБС/ВТ/Анна_Павловна> |
+| WIWH-AnnaP | Women in World History (Gale), "Anna Pavlovna (1795–1865)", on Encyclopedia.com | <https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/anna-pavlovna-1795-1865> |
+| PE-Nik1 | Православная энциклопедия, «Николай I Павлович» | <https://www.pravenc.ru/text/2566090.html> |
+| EB1911-Nik1 | Encyclopaedia Britannica, 11th ed. (1911), "Nicholas I." (W. A. Phillips), on Wikisource | <https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Nicholas_I.> |
+| RBS-AlexandraF1 | РБС, «Александра Феодоровна» (wife of Nicholas I) | <https://ru.wikisource.org/wiki/РБС/ВТ/Александра_Феодоровна> |
+| ESBE-AlexandraF1 | ЭСБЕ, «Александра Феодоровна, супруга Николая I» | <https://ru.wikisource.org/wiki/ЭСБЕ/Александра_Феодоровна,_супруга_Николая_I> |
+| WIWH-CharlottePr | Women in World History (Gale), "Charlotte of Prussia (1798–1860)", on Encyclopedia.com | <https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/charlotte-prussia-1798-1860> |
+| ENCSPB-AlexandraF1 | Энциклопедия Санкт-Петербурга, person entry «Александра Федоровна, имп. (1798-1860)» | <https://www.encspb.ru/object/2804019968?lc=ru> |
+| WP-ru-AlexandraF1 | Wikipedia (ru), «Александра Фёдоровна (жена Николая I)» | <https://ru.wikipedia.org/wiki/Александра_Фёдоровна_(жена_Николая_I)> |
+| VE-MikhailP | Военная энциклопедия (Сытин, 1911–1915), «Михаил Павлович, Его Имп. Выс. Великий Князь», on Wikisource | <https://ru.wikisource.org/wiki/ВЭ/ВТ/Михаил_Павлович,_Его_Имп._Выс._Великий_Князь> |
+| ESBE-MikhailP | ЭСБЕ, «Михаил Павлович» | <https://ru.wikisource.org/wiki/ЭСБЕ/Михаил_Павлович> |
+| ENCSPB-MikhailP | Энциклопедия Санкт-Петербурга, person entry «Михаил Павлович, вел. князь (1798-1849)» | <https://www.encspb.ru/object/2804020468?lc=ru> |
+| WP-ru-MikhailP | Wikipedia (ru), «Михаил Павлович» | <https://ru.wikipedia.org/wiki/Михаил_Павлович> |
+| RBS-Alex2 | РБС, «Александр II» | <https://ru.wikisource.org/wiki/РБС/ВТ/Александр_II> |
+| PE-Alex2 | Православная энциклопедия, «Александр II Николаевич» | <https://www.pravenc.ru/text/64318.html> |
+| EB1911-Alex2 | Encyclopaedia Britannica, 11th ed. (1911), "Alexander II. (tsar)", on Wikisource | <https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Alexander_II._(tsar)> |
+| WP-ru-Alex2 | Wikipedia (ru), «Александр II» | <https://ru.wikipedia.org/wiki/Александр_II> |
+| PE-MariaA | Православная энциклопедия, «Мария Александровна» (wife of Alexander II) | <https://www.pravenc.ru/text/2562128.html> |
+| WIWH-MarieHesse | Women in World History (Gale), "Marie of Hesse-Darmstadt (1824–1880)", on Encyclopedia.com | <https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/marie-hesse-darmstadt-1824-1880> |
+| WIWH-Dolgorukova | Women in World History (Gale), "Dolgorukova, Ekaterina (1847–1922)", on Encyclopedia.com | <https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/dolgorukova-ekaterina-1847-1922> |
+| WP-ru-Yurievskaya | Wikipedia (ru), «Юрьевская, Екатерина Михайловна» | <https://ru.wikipedia.org/wiki/Юрьевская,_Екатерина_Михайловна> |
+| ESBE-MariaN | ЭСБЕ, «Мария Николаевна» (daughter of Nicholas I) | <https://ru.wikisource.org/wiki/ЭСБЕ/Мария_Николаевна> |
+| WIWH-MariaN | Women in World History (Gale), "Maria Nikolaevna (1819–1876)", on Encyclopedia.com | <https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/maria-nikolaevna-1819-1876> |
+| WP-ru-MariaN | Wikipedia (ru), «Мария Николаевна (дочь Николая I)» | <https://ru.wikipedia.org/wiki/Мария_Николаевна_(дочь_Николая_I)> |
+| ESBE-OlgaN1 | ЭСБЕ, «Ольга Николаевна, дочь Николая I» | <https://ru.wikisource.org/wiki/ЭСБЕ/Ольга_Николаевна,_дочь_Николая_I> |
+| WIWH-OlgaN1 | Women in World History (Gale), "Olga of Russia (1822–1892)", on Encyclopedia.com | <https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/olga-russia-1822-1892> |
+| WP-ru-OlgaN1 | Wikipedia (ru), «Ольга Николаевна (дочь Николая I)» | <https://ru.wikipedia.org/wiki/Ольга_Николаевна_(дочь_Николая_I)> |
+| RBS-AlexandraN | РБС, «Александра Николаевна» | <https://ru.wikisource.org/wiki/РБС/ВТ/Александра_Николаевна> |
+| ESBE-AlexandraN | ЭСБЕ, «Александра Николаевна» | <https://ru.wikisource.org/wiki/ЭСБЕ/Александра_Николаевна> |
+| WP-en-AlexandraN | Wikipedia (en), "Grand Duchess Alexandra Nikolaevna of Russia" | <https://en.wikipedia.org/wiki/Grand_Duchess_Alexandra_Nikolaevna_of_Russia> |
+| RBS-KonstN | РБС, «Константин Николаевич» | <https://ru.wikisource.org/wiki/РБС/ВТ/Константин_Николаевич> |
+| ESBE-KonstN | ЭСБЕ, «Константин Николаевич» | <https://ru.wikisource.org/wiki/ЭСБЕ/Константин_Николаевич> |
+| WP-ru-KonstN | Wikipedia (ru), «Константин Николаевич» | <https://ru.wikipedia.org/wiki/Константин_Николаевич> |
+| RBS-NikN | РБС, «Николай Николаевич Старший» | <https://ru.wikisource.org/wiki/РБС/ВТ/Николай_Николаевич_Старший> |
+| WP-ru-NikN | Wikipedia (ru), «Николай Николаевич Старший» | <https://ru.wikipedia.org/wiki/Николай_Николаевич_Старший> |
+| VE-MikhailN | Военная энциклопедия (Сытин), «Михаил Николаевич, Его Имп. Выс. Великий Князь», on Wikisource | <https://ru.wikisource.org/wiki/ВЭ/ВТ/Михаил_Николаевич,_Его_Имп._Выс._Великий_Князь> |
+| ESBE-MikhailN | ЭСБЕ, «Михаил Николаевич» | <https://ru.wikisource.org/wiki/ЭСБЕ/Михаил_Николаевич> |
+| WP-ru-MikhailN | Wikipedia (ru), «Михаил Николаевич» | <https://ru.wikipedia.org/wiki/Михаил_Николаевич> |
+| WIWH-CeciliaBaden | Women in World History (Gale), "Cecilia of Baden (1839–1891)", on Encyclopedia.com | <https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/cecilia-baden-1839-1891> |
+| WP-ru-OlgaF | Wikipedia (ru), «Ольга Фёдоровна» | <https://ru.wikipedia.org/wiki/Ольга_Фёдоровна> |
+| VE-AlexM | Военная энциклопедия (Сытин), «Александр Михаилович», on Wikisource | <https://ru.wikisource.org/wiki/ВЭ/ВТ/Александр_Михаилович> |
+| ESBE-AlexM | ЭСБЕ, «Александр Михайлович, великий князь» | <https://ru.wikisource.org/wiki/ЭСБЕ/Александр_Михайлович,_великий_князь> |
+| AlexM-Memoirs | Великий князь Александр Михайлович, «Книга воспоминаний» (М.: Современник, 1991; first Russian ed. Paris 1933), ch. II «Мое рождение» — primary account, PDF on ImWerden | <https://ImWerden.de/pdf/aleksandr_mikhajlovich_kniga_vospominany_1991__ocr.pdf> |
+| Rodina-Sak | Ксения Сак, «Сегодня он играет "жаз"… Как проводил время в эмиграции великий князь Александр Михайлович», журнал «Родина» (2021, № 2), PDF on domrz.ru | <https://www.domrz.ru/upload/iblock/486/486b0f77dff3ecde3aa76d3ce22aa8f6.pdf> |
+| WP-ru-AlexM | Wikipedia (ru), «Александр Михайлович (внук Николая I)» | <https://ru.wikipedia.org/wiki/Александр_Михайлович_(внук_Николая_I)> |
+| RBS-AlexandraA | РБС, «Александра Александровна» | <https://ru.wikisource.org/wiki/РБС/ВТ/Александра_Александровна> |
+| WP-en-AlexandraA | Wikipedia (en), "Grand Duchess Alexandra Alexandrovna of Russia" | <https://en.wikipedia.org/wiki/Grand_Duchess_Alexandra_Alexandrovna_of_Russia> |
+| RBS-NikA | РБС, «Николай Александрович» (Tsesarevich) | <https://ru.wikisource.org/wiki/РБС/ВТ/Николай_Александрович> |
+| ESBE-NikA | ЭСБЕ, «Николай Александрович» | <https://ru.wikisource.org/wiki/ЭСБЕ/Николай_Александрович> |
+| WP-en-NikA | Wikipedia (en), "Nicholas Alexandrovich, Tsesarevich of Russia" | <https://en.wikipedia.org/wiki/Nicholas_Alexandrovich,_Tsesarevich_of_Russia> |
+| PE-Alex3 | Православная энциклопедия, «Александр III Александрович» | <https://www.pravenc.ru/text/64320.html> |
+| EB1911-Alex3 | Encyclopaedia Britannica, 11th ed. (1911), "Alexander III. (tsar)", on Wikisource | <https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Alexander_III._(tsar)> |
+| PE-MariaF2 | Православная энциклопедия, «Мария Феодоровна» (wife of Alexander III) | <https://www.pravenc.ru/text/2562160.html> |
+| DBL-Dagmar | Paul Læssøe Müller, "Dagmar – kejserinde", Dansk Biografisk Leksikon (lex.dk) | <https://biografiskleksikon.lex.dk/Dagmar_-_kejserinde> |
+| ESBE-Alex2 | ЭСБЕ, «Александр II» (vol. I, 1890, pp. 402–411), list of his children with birth dates | <https://ru.wikisource.org/wiki/ЭСБЕ/Александр_II> |
+| VE-VladimirA | Военная энциклопедия (Сытин), «Владимир Александрович», on Wikisource | <https://ru.wikisource.org/wiki/ВЭ/ВТ/Владимир_Александрович> |
+| ESBE-VladimirA | ЭСБЕ, «Владимир Александрович» | <https://ru.wikisource.org/wiki/ЭСБЕ/Владимир_Александрович> |
+| WP-ru-VladimirA | Wikipedia (ru), «Владимир Александрович» | <https://ru.wikipedia.org/wiki/Владимир_Александрович> |
+| VE-AlexeiA | Военная энциклопедия (Сытин), «Алексей Александрович», on Wikisource | <https://ru.wikisource.org/wiki/ВЭ/ВТ/Алексей_Александрович> |
+| WP-ru-AlexeiA | Wikipedia (ru), «Алексей Александрович» | <https://ru.wikipedia.org/wiki/Алексей_Александрович> |
+| WIWH-MariaA2 | Women in World History (Gale), "Marie Alexandrovna (1853–1920)", on Encyclopedia.com | <https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/marie-alexandrovna-1853-1920> |
+| WP-en-MariaA2 | Wikipedia (en), "Grand Duchess Maria Alexandrovna of Russia" | <https://en.wikipedia.org/wiki/Grand_Duchess_Maria_Alexandrovna_of_Russia> |
+| PE-SergeiA | Православная энциклопедия, «Сергей Александрович» | <https://www.pravenc.ru/text/2662580.html> |
+| WP-ru-SergeiA | Wikipedia (ru), «Сергей Александрович» | <https://ru.wikipedia.org/wiki/Сергей_Александрович> |
+| PE-ElizF | Православная энциклопедия, «Елисавета Феодоровна, вел. кнг., прмц.» | <https://pravenc.ru/text/189843.html> |
+| WIWH-Ella | Women in World History (Gale), "Ella (1864–1918)", on Encyclopedia.com | <https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/ella-1864-1918> |
+| WP-ru-ElizF | Wikipedia (ru), «Елизавета Фёдоровна» | <https://ru.wikipedia.org/wiki/Елизавета_Фёдоровна> |
+| WP-ru-PavelA | Wikipedia (ru), «Павел Александрович» | <https://ru.wikipedia.org/wiki/Павел_Александрович> |
+| NDB-Ludwig4 | Eckhart G. Franz, "Ludwig IV.", Neue Deutsche Biographie 15 (1987), pp. 398–400 | <https://www.deutsche-biographie.de/sfz57496.html> |
+| WP-en-Ludwig4 | Wikipedia (en), "Louis IV, Grand Duke of Hesse" | <https://en.wikipedia.org/wiki/Louis_IV,_Grand_Duke_of_Hesse> |
+| EB1911-Alice | Encyclopaedia Britannica, 11th ed. (1911), "Alice Maud Mary", on Wikisource | <https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Alice_Maud_Mary> |
+| DWW-Alice | Dictionary of Women Worldwide: 25,000 Women Through the Ages (Gale, 2007), "Alice Maud Mary (1843–1878)", on Encyclopedia.com | <https://www.encyclopedia.com/women/dictionaries-thesauruses-pictures-and-press-releases/alice-maud-mary-1843-1878> |
+| WP-en-Alice | Wikipedia (en), "Princess Alice of the United Kingdom" | <https://en.wikipedia.org/wiki/Princess_Alice_of_the_United_Kingdom> |
+| PE-Nik2 | Православная энциклопедия, «Николай II Александрович» (incl. canonisation: ROCOR 1 Nov 1981; Jubilee Council of Bishops 13–16 Aug 2000, glorification 20 Aug 2000) | <https://www.pravenc.ru/text/2566092.html> |
+| ESBE-Alex3 | ЭСБЕ, «Александр III» (vol. I, 1890, pp. 411–413; suppl. vol. I, 1905), list of his children with birth dates | <https://ru.wikisource.org/wiki/ЭСБЕ/Александр_III> |
+| ENCSPB-Nik2 | Энциклопедия Санкт-Петербурга, person entry «Николай II, имп. (1868-1918)» | <https://www.encspb.ru/object/2804020079?lc=ru> |
+| WP-en-AlexA | Wikipedia (en), "Grand Duke Alexander Alexandrovich of Russia" (1869–1870) | <https://en.wikipedia.org/wiki/Grand_Duke_Alexander_Alexandrovich_of_Russia> |
+| WP-ru-GeorgiyA | Wikipedia (ru), «Георгий Александрович» | <https://ru.wikipedia.org/wiki/Георгий_Александрович> |
+| GeoEnc-George | Georgian Encyclopedia (I. Abashidze Main Scientific Editorial Office, Georgian National Academy of Sciences), "Romanov George" | <https://georgianencyclopedia.ge/en/form_eng/65> |
+| PE-AlexandraF2 | Православная энциклопедия, «Александра Феодоровна» (wife of Nicholas II) | <https://www.pravenc.ru/text/64450.html> |
+| ENCSPB-AlexandraF2 | Энциклопедия Санкт-Петербурга, «Александра Федоровна, императрица» | <https://www.encspb.ru/object/2853476282?lc=ru> |
+| WIWH-AlexandraF2 | Women in World History (Gale), "Alexandra Feodorovna (1872–1918)", on Encyclopedia.com | <https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/alexandra-feodorovna-1872-1918> |
+| WIWH-Xenia | Women in World History (Gale), "Xenia Alexandrovna (1876–1960)", on Encyclopedia.com | <https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/xenia-alexandrovna-1876-1960> |
+| WP-ru-Xenia | Wikipedia (ru), «Ксения Александровна» | <https://ru.wikipedia.org/wiki/Ксения_Александровна> |
+| WP-en-Xenia | Wikipedia (en), "Grand Duchess Xenia Alexandrovna of Russia" | <https://en.wikipedia.org/wiki/Grand_Duchess_Xenia_Alexandrovna_of_Russia> |
+| ESBE-MikhailA | ЭСБЕ, «Михаил Александрович, великий князь» | <https://ru.wikisource.org/wiki/ЭСБЕ/Михаил_Александрович,_великий_князь> |
+| WP-ru-MikhailA | Wikipedia (ru), «Михаил Александрович (сын Александра III)» | <https://ru.wikipedia.org/wiki/Михаил_Александрович_(сын_Александра_III)> |
+| NovyKomp-2018 | «Новый компаньон» (Perm weekly), June 2018, p. 4, «В Перми открылась выставка "Пермский пленник"» ("Великий князь был убит в Перми в ночь с 12 на 13 июня 1918 года"), PDF | <https://www.newsko.ru/media/4744541/004-fri-880.pdf> |
+| WIWH-OlgaA | Women in World History (Gale), "Olga Alexandrovna (1882–1960)", on Encyclopedia.com | <https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/olga-alexandrovna-1882-1960> |
+| WP-ru-OlgaA | Wikipedia (ru), «Ольга Александровна» | <https://ru.wikipedia.org/wiki/Ольга_Александровна> |
+| PE-OlgaN2 | Православная энциклопедия, «Ольга Николаевна» (daughter of Nicholas II) | <https://www.pravenc.ru/text/2578373.html> |
+| ESBE-OlgaN2 | ЭСБЕ, «Ольга Николаевна, дочь Николая II» | <https://ru.wikisource.org/wiki/ЭСБЕ/Ольга_Николаевна,_дочь_Николая_II> |
+| DWW-OlgaN2 | Dictionary of Women Worldwide (Gale, 2007), "Olga (1895–1918)", on Encyclopedia.com | <https://www.encyclopedia.com/women/dictionaries-thesauruses-pictures-and-press-releases/olga-1895-1918> |
+| ESBE-Nik2 | ЭСБЕ, «Николай II» (vol. XXI, 1897, pp. 124–128; suppl. vol. II, 1906, p. 283: births of Tatiana, Maria, Anastasia, Alexei) | <https://ru.wikisource.org/wiki/ЭСБЕ/Николай_II> |
+| WP-ru-TatianaN | Wikipedia (ru), «Татьяна Николаевна» | <https://ru.wikipedia.org/wiki/Татьяна_Николаевна> |
+| PE-MariaN2 | Православная энциклопедия, «Мария Николаевна» (daughter of Nicholas II) | <https://www.pravenc.ru/text/2562152.html> |
+| PE-AnastasiaN | Православная энциклопедия, «Анастасия Николаевна» | <https://www.pravenc.ru/text/114918.html> |
+| WIWH-Anastasia | Women in World History (Gale), "Anastasia (1901–1918)", on Encyclopedia.com | <https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/anastasia-1901-1918> |
+| PE-AlexiN | Православная энциклопедия, «Алексий Николаевич» | <https://www.pravenc.ru/text/64616.html> |
 
 
 ### People
