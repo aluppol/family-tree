@@ -38,8 +38,10 @@ export function useCandidatePicker(source: CandidateSource, personId: number, on
   const t = useT();
   const [query, setQuery] = useState('');
   const [selectedPerson, setSelectedPerson] = useState<PersonSummary | null>(null);
-  const search = useDebouncedValue(query.trim(), SEARCH_DELAY_IN_MILLISECONDS);
+  const typedText = query.trim();
+  const search = useDebouncedValue(typedText, SEARCH_DELAY_IN_MILLISECONDS);
   const candidates = useCandidates(source, { personId, search });
+  const isAnswerForTypedText = search === typedText && !candidates.isPending;
   function handleQueryChange(nextQuery: string): void {
     setQuery(nextQuery);
     setSelectedPerson(null);
@@ -55,11 +57,15 @@ export function useCandidatePicker(source: CandidateSource, personId: number, on
   return {
     query,
     onQueryChange: handleQueryChange,
-    options: [...(candidates.data ?? []).map((person) => personOption(t, person)), ...newPersonOptions(t, selectedPerson === null ? query.trim() : '')],
+    options: isAnswerForTypedText ? answerOptions(t, candidates.data ?? [], selectedPerson === null ? typedText : '') : [],
     onSelect: handleSelect,
-    isLoading: candidates.isFetching,
+    isLoading: !isAnswerForTypedText,
     selectedPerson,
   };
+}
+
+function answerOptions(t: Translate, people: readonly PersonSummary[], typedName: string): CandidateOption[] {
+  return [...people.map((person) => personOption(t, person)), ...newPersonOptions(t, typedName)];
 }
 
 function personOption(t: Translate, person: PersonSummary): PersonOption {

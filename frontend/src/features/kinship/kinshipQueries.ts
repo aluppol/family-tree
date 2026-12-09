@@ -1,4 +1,4 @@
-import { type QueryClient, type UseMutationResult, type UseQueryResult, keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, type UseMutationResult, type UseQueryResult, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   type CandidateSearch,
   type NewRelativeRequest,
@@ -33,7 +33,6 @@ export function useCandidates(source: CandidateSource, search: CandidateSearch):
   return useQuery({
     queryKey: candidatesKey({ list: source.list, ...search }),
     queryFn: () => source.fetchCandidates(search),
-    placeholderData: keepPreviousData,
   });
 }
 
