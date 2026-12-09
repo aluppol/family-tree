@@ -89,6 +89,36 @@ jobs:
           IDENTITY_JWKS_URL: https://identity.invalid/jwks
       - name: Tests with coverage
         run: python -m pytest --cov --cov-report=term
+      - name: Timing tests without a tracer
+        run: |
+          timing_tests=()
+          while IFS= read -r test_file; do timing_tests+=("$test_file"); done < <(grep -rl --include='*.py' 'sys.gettrace()' tests | sort)
+          if [ "${#timing_tests[@]}" -eq 0 ]; then
+            echo "::error title=Timing tests::no test file guarded by sys.gettrace() was found"
+            exit 1
+          fi
+          pytest_status=0
+          python -m pytest -p no:cacheprovider --junitxml="$RUNNER_TEMP/timing.xml" "${timing_tests[@]}" || pytest_status=$?
+          python - "$RUNNER_TEMP/timing.xml" <<'REPORT'
+          import sys
+          import xml.etree.ElementTree as ElementTree
+
+
+          def outcome_of(case):
+              return next((tag for tag in ("failure", "error", "skipped") if case.find(tag) is not None), "passed")
+
+
+          cases = list(ElementTree.parse(sys.argv[1]).getroot().iter("testcase"))
+          rows = [(outcome_of(case), float(case.get("time", "0")), f'{case.get("classname")}::{case.get("name")}') for case in cases]
+          lines = [f"{outcome} {seconds:.2f} s {name}" for outcome, seconds, name in rows]
+          passed = sum(outcome == "passed" for outcome, _, _ in rows)
+          print("\n".join(lines))
+          print(f"::notice title=Timing tests: {passed} of {len(rows)} passed without a tracer::" + "%0A".join(lines))
+          if not rows or passed < len(rows):
+              print(f"::error title=Timing tests::{len(rows) - passed} of {len(rows)} did not pass; a skip means a tracer was on")
+              sys.exit(1)
+          REPORT
+          exit "$pytest_status"
 
   test-ui:
     runs-on: ubuntu-24.04
