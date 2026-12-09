@@ -8,7 +8,7 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   forbidOnly: isContinuousIntegration,
-  retries: isContinuousIntegration ? 1 : 0,
+  retries: 0,
   reporter: isContinuousIntegration ? [['list'], ['github']] : [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:8080',
