@@ -20,16 +20,19 @@ Element.prototype.releasePointerCapture = vi.fn();
 
 Element.prototype.hasPointerCapture = vi.fn(() => false);
 
-window.matchMedia = (query: string): MediaQueryList => ({
-  matches: false,
-  media: query,
-  onchange: null,
-  addListener: vi.fn(),
-  removeListener: vi.fn(),
-  addEventListener: vi.fn(),
-  removeEventListener: vi.fn(),
-  dispatchEvent: () => false,
-});
+window.matchMedia = (query: string): MediaQueryList => {
+  const mediaQueryList = {
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: () => false,
+  };
+  return mediaQueryList;
+};
 
 window.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape' || event.defaultPrevented) {

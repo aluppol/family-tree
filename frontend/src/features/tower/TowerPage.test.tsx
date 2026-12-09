@@ -257,7 +257,7 @@ function lastFocus(): SceneFocus {
 }
 
 function phoneMediaList(query: string): MediaQueryList {
-  return {
+  const mediaQueryList = {
     matches: PHONE_QUERIES.has(query),
     media: query,
     onchange: null,
@@ -267,6 +267,7 @@ function phoneMediaList(query: string): MediaQueryList {
     removeEventListener: vi.fn(),
     dispatchEvent: () => false,
   };
+  return mediaQueryList;
 }
 
 function swipe(handle: HTMLElement, distance: number): void {
