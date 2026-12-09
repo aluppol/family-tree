@@ -36,3 +36,5 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@testing-library/jest-dom"
         update-types: ["version-update:semver-major"]
+      - dependency-name: "@axe-core/playwright"
+        versions: [">=4.14.0"]
