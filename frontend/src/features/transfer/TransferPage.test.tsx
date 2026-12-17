@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react';
-import { http } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { expect, test } from 'vitest';
 import { darwinFamily } from '../../test/fixtures';
 import { apiErrorResponse } from '../../test/handlers';
@@ -25,6 +25,20 @@ test('a file is previewed with its counts and skipped records before it is impor
   expect(screen.getByRole('link', { name: 'Show the tree' })).toHaveAttribute('href', expect.stringMatching(/^\/tower\/\d+$/));
   await user.click(screen.getByRole('button', { name: 'Import another file' }));
   expect(screen.getByLabelText('Choose a file')).toBeInTheDocument();
+});
+
+test('a report that lists only the first skipped records says how many more there are', async () => {
+  const skipped = [
+    { location: '@F1@ HUSB', reason: 'The family has 2 HUSB lines; a family has one, so only the first is imported.' },
+    { location: '@F2@ CHIL', reason: 'The family lists 102 children; only the first 100 are imported.' },
+  ];
+  const report = { people_count: 3, parent_link_count: 2, partnership_count: 1, photo_count: 0, skipped, skipped_count: 250 };
+  mockServer.use(http.post('/api/gedcom/preview/', () => HttpResponse.json(report)));
+  const { user } = renderApp('/transfer');
+  await user.upload(await screen.findByLabelText('Choose a file'), SMALL_GEDCOM);
+  expect(await screen.findByText('250 records will be skipped')).toBeInTheDocument();
+  expect(screen.getByText('@F2@ CHIL')).toBeInTheDocument();
+  expect(screen.getByText('and 248 more records')).toBeInTheDocument();
 });
 
 test('an unreadable file is explained and another file can be chosen', async () => {

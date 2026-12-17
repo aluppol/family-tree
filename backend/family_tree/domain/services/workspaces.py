@@ -12,7 +12,7 @@ from family_tree.domain.enums import OwnerKind
 from family_tree.domain.errors import NotFound, WorkspaceAlreadyExists
 from family_tree.domain.identifiers import PersonId
 from family_tree.domain.import_vetting import vet_document
-from family_tree.domain.interchange import InterchangeDocument
+from family_tree.domain.interchange import InterchangeDocument, ReadingLimits
 from family_tree.domain.ports import (
     DemoFamilySource,
     FamilyTreeRepository,
@@ -102,6 +102,9 @@ class WorkspaceService:
 
     def ensure_upload_within_allowance(self, principal: Principal, upload_bytes: int) -> None:
         ensure_upload_allowed(allowance_of(principal), upload_bytes)
+
+    def reading_limits_of(self, principal: Principal) -> ReadingLimits:
+        return allowance_of(principal).reading_limits()
 
     def _provision_member_workspace(self, owner: WorkspaceOwner) -> None:
         self._trees.add(owner)

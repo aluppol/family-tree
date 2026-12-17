@@ -4,11 +4,18 @@ import zipfile
 
 import pytest
 
-from family_tree.adapters.gedcom.reader import GedcomReader
 from family_tree.domain.enums import PhotoType
 from family_tree.domain.errors import InvalidInput
+from family_tree.domain.interchange import NOTHING_SKIPPED
 from family_tree.domain.photos import Photo
-from tests.adapters.gedcom.builders import gedcom_bytes, gedzip_bytes, jpeg_bytes, png_bytes, webp_bytes
+from tests.adapters.gedcom.builders import (
+    gedcom_bytes,
+    gedzip_bytes,
+    jpeg_bytes,
+    png_bytes,
+    read_gedcom,
+    webp_bytes,
+)
 from tests.contract import ContractCase, case_ids
 
 MEGABYTE = 1024 * 1024
@@ -153,10 +160,10 @@ PHOTO_CASES: list[ContractCase] = [
 
 @pytest.mark.parametrize("case", PHOTO_CASES, ids=case_ids(PHOTO_CASES))
 def test_gedzip_photos_follow_the_contract(case: ContractCase) -> None:
-    document = GedcomReader().read(case["input_overrides"]["payload"])
+    document = read_gedcom(case["input_overrides"]["payload"])
     actual = {
         "photo": document.people[0].photo,
-        "skipped": tuple((record.location, record.reason) for record in document.skipped),
+        "skipped": tuple((record.location, record.reason) for record in document.skipped.listed),
     }
     assert actual == case["expected_overrides"]
 
@@ -210,14 +217,14 @@ ARCHIVE_CASES: list[ContractCase] = [
 @pytest.mark.parametrize("case", ARCHIVE_CASES, ids=case_ids(ARCHIVE_CASES))
 def test_gedzip_archives_are_checked_before_reading(case: ContractCase) -> None:
     with pytest.raises(InvalidInput) as raised:
-        GedcomReader().read(_zip(case["input_overrides"]["members"]))
+        read_gedcom(_zip(case["input_overrides"]["members"]))
     assert {"code": raised.value.code, "message": raised.value.message} == case["expected_overrides"]
 
 
 def test_gedzip_that_unpacks_beyond_two_hundred_megabytes_is_rejected() -> None:
     archive = gedzip_bytes(gedcom_bytes(HEADER, "0 TRLR"), {"media/anne.jpg": jpeg_bytes()})
     with pytest.raises(InvalidInput) as raised:
-        GedcomReader().read(_declaring_unpacked_size(archive, 201 * MEGABYTE))
+        read_gedcom(_declaring_unpacked_size(archive, 201 * MEGABYTE))
     expected = ("gedcom.too_large", "The GEDZIP file unpacks to more than 200 MB.")
     assert (raised.value.code, raised.value.message) == expected
 
@@ -225,7 +232,7 @@ def test_gedzip_that_unpacks_beyond_two_hundred_megabytes_is_rejected() -> None:
 def test_truncated_gedzip_is_reported_as_damaged() -> None:
     archive = gedzip_bytes(gedcom_bytes(HEADER, "0 TRLR"), {"media/anne.jpg": jpeg_bytes()})
     with pytest.raises(InvalidInput) as raised:
-        GedcomReader().read(archive[: len(archive) // 2])
+        read_gedcom(archive[: len(archive) // 2])
     assert (raised.value.code, raised.value.message) == ("gedcom.unreadable", DAMAGED)
 
 
@@ -233,7 +240,7 @@ def test_gedzip_with_a_corrupted_member_is_reported_as_damaged() -> None:
     gedcom = gedcom_bytes(HEADER, "0 @I1@ INDI", "1 NAME Anne /Darwin/", "0 TRLR")
     archive = _zip({"gedcom.ged": gedcom}, zipfile.ZIP_STORED)
     with pytest.raises(InvalidInput) as raised:
-        GedcomReader().read(archive.replace(b"Anne", b"Emma"))
+        read_gedcom(archive.replace(b"Anne", b"Emma"))
     assert (raised.value.code, raised.value.message) == ("gedcom.unreadable", DAMAGED)
 
 
@@ -242,8 +249,11 @@ def test_media_that_no_photo_link_uses_are_never_read() -> None:
         HEADER, "0 @I1@ INDI", "1 NAME Anne /Darwin/", "1 OBJE", "2 FILE media/anne.png", "0 TRLR"
     )
     archive = _stored({"gedcom.ged": gedcom, "media/anne.png": png_bytes(), "media/unused.jpg": UNUSED_PHOTO})
-    document = GedcomReader().read(_corrupted(archive, UNUSED_PHOTO))
-    assert (document.people[0].photo, document.skipped) == (Photo(PhotoType.PNG, png_bytes()), ())
+    document = read_gedcom(_corrupted(archive, UNUSED_PHOTO))
+    assert (document.people[0].photo, document.skipped) == (
+        Photo(PhotoType.PNG, png_bytes()),
+        NOTHING_SKIPPED,
+    )
 
 
 def test_photo_declared_over_two_megabytes_is_skipped_without_being_read() -> None:
@@ -252,21 +262,21 @@ def test_photo_declared_over_two_megabytes_is_skipped_without_being_read() -> No
         HEADER, "0 @I1@ INDI", "1 NAME Anne /Darwin/", "1 OBJE", "2 FILE media/large.jpg", "0 TRLR"
     )
     archive = _stored({"gedcom.ged": gedcom, "media/large.jpg": oversized})
-    document = GedcomReader().read(_corrupted(archive, UNUSED_PHOTO))
+    document = read_gedcom(_corrupted(archive, UNUSED_PHOTO))
     reason = "'media/large.jpg' is larger than 2 MB, so the photo is skipped."
-    assert [(record.location, record.reason) for record in document.skipped] == [("@I1@ OBJE", reason)]
+    assert [(record.location, record.reason) for record in document.skipped.listed] == [("@I1@ OBJE", reason)]
 
 
-def test_photos_that_add_up_beyond_sixty_megabytes_are_rejected_before_reading() -> None:
+def test_photos_that_add_up_beyond_twice_the_largest_file_are_rejected_before_reading() -> None:
     photo = jpeg_bytes() + b"\x00" * (2 * MEGABYTE - len(jpeg_bytes()))
     people = [f"0 @I{number}@ INDI\n1 OBJE\n2 FILE media/{number}.jpg" for number in range(1, 31)]
     gedcom = gedcom_bytes(HEADER, *people, "0 TRLR")
     archive = gedzip_bytes(gedcom, {f"media/{number}.jpg": photo for number in range(1, 31)})
     with pytest.raises(InvalidInput) as raised:
-        GedcomReader().read(archive)
+        read_gedcom(archive)
     expected = (
         "gedcom.too_large",
-        "The family tree and photos in the GEDZIP file add up to more than 60 MB.",
+        "The family tree and photos in the GEDZIP file add up to more than 40 MB.",
     )
     assert (raised.value.code, raised.value.message) == expected
 
@@ -274,7 +284,7 @@ def test_photos_that_add_up_beyond_sixty_megabytes_are_rejected_before_reading()
 def test_gedcom_file_over_twenty_megabytes_inside_a_gedzip_is_rejected() -> None:
     gedcom = gedcom_bytes(HEADER, "1 NOTE " + "x" * (20 * MEGABYTE), "0 TRLR")
     with pytest.raises(InvalidInput) as raised:
-        GedcomReader().read(gedzip_bytes(gedcom, {}))
+        read_gedcom(gedzip_bytes(gedcom, {}))
     expected = ("gedcom.too_large", "The gedcom.ged in the GEDZIP file is larger than 20 MB.")
     assert (raised.value.code, raised.value.message) == expected
 

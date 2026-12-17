@@ -1,7 +1,7 @@
 import pytest
 
-from family_tree.adapters.gedcom.reader import GedcomReader
 from family_tree.domain.errors import InvalidInput
+from tests.adapters.gedcom.builders import read_gedcom
 from tests.contract import ContractCase, case_ids
 
 UTF16_LITTLE_ENDIAN_MARK = b"\xff\xfe"
@@ -126,7 +126,7 @@ UNREADABLE_CASES: list[ContractCase] = [
 
 @pytest.mark.parametrize("case", DECODING_CASES, ids=case_ids(DECODING_CASES))
 def test_reader_decodes_every_supported_charset(case: ContractCase) -> None:
-    profile = GedcomReader().read(case["input_overrides"]["payload"]).people[0].profile
+    profile = read_gedcom(case["input_overrides"]["payload"]).people[0].profile
     actual = {"given_names": profile.given_names, "surname": profile.surname}
     assert actual == case["expected_overrides"]
 
@@ -134,7 +134,7 @@ def test_reader_decodes_every_supported_charset(case: ContractCase) -> None:
 @pytest.mark.parametrize("case", UNREADABLE_CASES, ids=case_ids(UNREADABLE_CASES))
 def test_reader_rejects_undecodable_text(case: ContractCase) -> None:
     with pytest.raises(InvalidInput) as raised:
-        GedcomReader().read(case["input_overrides"]["payload"])
+        read_gedcom(case["input_overrides"]["payload"])
     assert (raised.value.code, raised.value.message) == (
         "gedcom.unreadable",
         case["expected_overrides"]["message"],

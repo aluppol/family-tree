@@ -226,6 +226,7 @@ class ImportReportSerializer(serializers.Serializer[ImportReport]):
     partnership_count = serializers.IntegerField()
     photo_count = serializers.IntegerField()
     skipped = SkippedRecordSerializer(many=True)
+    skipped_count = serializers.IntegerField()
 
 
 class ImportResultSerializer(serializers.Serializer[ImportOutcome]):
@@ -234,6 +235,7 @@ class ImportResultSerializer(serializers.Serializer[ImportOutcome]):
     partnership_count = serializers.IntegerField(source="report.partnership_count")
     photo_count = serializers.IntegerField(source="report.photo_count")
     skipped = SkippedRecordSerializer(source="report.skipped", many=True)
+    skipped_count = serializers.IntegerField(source="report.skipped_count")
     home_person_id = serializers.IntegerField(allow_null=True)
 
 

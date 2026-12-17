@@ -63,5 +63,6 @@ def report_of(document: InterchangeDocument) -> ImportReport:
         parent_link_count=len(document.parent_links),
         partnership_count=len(document.partnerships),
         photo_count=sum(person.photo is not None for person in document.people),
-        skipped=document.skipped,
+        skipped=document.skipped.listed,
+        skipped_count=document.skipped.count(),
     )

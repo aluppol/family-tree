@@ -2,12 +2,11 @@ from collections.abc import Mapping
 
 import pytest
 
-from family_tree.adapters.gedcom.reader import GedcomReader
 from family_tree.domain.enums import DateQualifier, ParentLinkKind, PartnershipEndReason, PartnershipKind, Sex
 from family_tree.domain.interchange import InterchangeDocument
 from family_tree.domain.people import LifeEvent
 from family_tree.domain.relationships import PartnershipEnd, PartnershipTerms
-from tests.adapters.gedcom.builders import between, exact, gedcom_bytes, qualified
+from tests.adapters.gedcom.builders import between, exact, gedcom_bytes, qualified, read_gedcom
 from tests.contract import ContractCase, case_ids
 
 ABSENT = "<absent>"
@@ -486,6 +485,17 @@ DATE_CASES: list[ContractCase] = [
 
 NOTE_CASES: list[ContractCase] = [
     {
+        "id": "a_shared_note_used_a_thousand_times_is_cut_at_the_biography_limit",
+        "input_overrides": {
+            **named_subject(*["1 NOTE @N1@"] * 1_000),
+            "@N1@": record("0 @N1@ NOTE " + "a" * 6_000),
+        },
+        "expected_overrides": {
+            **expected_subject(biography="a" * 6_000 + "\n\n" + "a" * 3_998),
+            "skipped": (("@I4@ NOTE", "The notes are shortened to 10,000 characters."),),
+        },
+    },
+    {
         "id": "inline_note_becomes_the_biography",
         "input_overrides": named_subject("1 NOTE Loved beetles."),
         "expected_overrides": expected_subject(biography="Loved beetles."),
@@ -562,6 +572,42 @@ NOTE_CASES: list[ContractCase] = [
 ]
 
 FAMILY_CASES: list[ContractCase] = [
+    {
+        "id": "a_second_husband_is_reported_and_left_out",
+        "input_overrides": {**marriage("1 HUSB @I4@"), **named_subject()},
+        "expected_overrides": {
+            "partnerships": (("@I1@", "@I2@", MARRIED_WITHOUT_DETAILS),),
+            **expected_subject(),
+            "skipped": (
+                (
+                    "@F1@ HUSB",
+                    "The family has 2 HUSB lines; a family has one, so only the first is imported.",
+                ),
+            ),
+        },
+    },
+    {
+        "id": "a_second_wife_is_reported_and_left_out",
+        "input_overrides": {**marriage("1 WIFE @I4@"), **named_subject()},
+        "expected_overrides": {
+            "partnerships": (("@I1@", "@I2@", MARRIED_WITHOUT_DETAILS),),
+            **expected_subject(),
+            "skipped": (
+                (
+                    "@F1@ WIFE",
+                    "The family has 2 WIFE lines; a family has one, so only the first is imported.",
+                ),
+            ),
+        },
+    },
+    {
+        "id": "children_past_one_hundred_are_reported_and_left_out",
+        "input_overrides": marriage(*["1 CHIL @I3@"] * 101),
+        "expected_overrides": {
+            "partnerships": (("@I1@", "@I2@", MARRIED_WITHOUT_DETAILS),),
+            "skipped": (("@F1@ CHIL", "The family lists 102 children; only the first 100 are imported."),),
+        },
+    },
     {
         "id": "family_without_a_marriage_event_is_still_a_marriage",
         "input_overrides": marriage(),
@@ -1048,7 +1094,7 @@ CASES = [*PERSON_CASES, *DATE_CASES, *NOTE_CASES, *FAMILY_CASES, *MEMBERSHIP_CAS
 def test_reader_maps_gedcom_by_contract(case: ContractCase) -> None:
     records = {**_base_input(), **case["input_overrides"]}
     expected = {**_base_expected(), **case["expected_overrides"]}
-    actual = _flattened(GedcomReader().read(_payload(records)))
+    actual = _flattened(read_gedcom(_payload(records)))
     mismatches = [
         f"{key}: expected {expected.get(key, ABSENT)!r}, got {actual.get(key, ABSENT)!r}"
         for key in sorted(expected.keys() | actual.keys())
@@ -1078,5 +1124,5 @@ def _flattened(document: InterchangeDocument) -> dict[str, object]:
             (partnership.first_partner_key, partnership.second_partner_key, partnership.terms)
             for partnership in document.partnerships
         ),
-        "skipped": tuple((record.location, record.reason) for record in document.skipped),
+        "skipped": tuple((record.location, record.reason) for record in document.skipped.listed),
     }

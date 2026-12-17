@@ -1,10 +1,11 @@
 from collections.abc import Mapping, Sequence
+from contextlib import AbstractContextManager
 from types import TracebackType
 from typing import Protocol, Self
 
 from family_tree.domain.enums import ParentLinkKind, UsageMeasure
 from family_tree.domain.identifiers import ParentLinkId, PartnershipId, PersonId, TreeId
-from family_tree.domain.interchange import InterchangeDocument, TreeSnapshot
+from family_tree.domain.interchange import InterchangeDocument, ReadingLimits, TreeSnapshot
 from family_tree.domain.members import InactivityPeriod, MemberActivity
 from family_tree.domain.people import Person, PersonProfile
 from family_tree.domain.photos import Photo
@@ -160,7 +161,11 @@ class TokenVerifier(Protocol):
 
 
 class InterchangeReader(Protocol):
-    def read(self, payload: bytes) -> InterchangeDocument: ...
+    def read(self, payload: bytes, limits: ReadingLimits) -> InterchangeDocument: ...
+
+
+class InterchangeGate(Protocol):
+    def admit(self) -> AbstractContextManager[None]: ...
 
 
 class InterchangeWriter(Protocol):

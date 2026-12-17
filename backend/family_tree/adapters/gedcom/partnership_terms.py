@@ -13,7 +13,7 @@ def map_partnership_terms(family: GedcomNode, key: str) -> Mapped[PartnershipTer
     end = _partnership_end(family, key)
     return Mapped(
         PartnershipTerms(kind=PartnershipKind.MARRIAGE, start=start.value, end=end.value),
-        (*start.skipped, *end.skipped),
+        start.skipped.followed_by(end.skipped),
     )
 
 

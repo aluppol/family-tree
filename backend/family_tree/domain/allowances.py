@@ -4,7 +4,7 @@ from types import MappingProxyType
 
 from family_tree.domain.enums import OwnerKind, UsageMeasure
 from family_tree.domain.errors import InvalidInput, RuleViolation
-from family_tree.domain.interchange import InterchangeDocument
+from family_tree.domain.interchange import InterchangeDocument, ReadingLimits
 
 MEGABYTE = 1024 * 1024
 QUANTITY_PHRASES: Mapping[UsageMeasure, Callable[[int], str]] = MappingProxyType(
@@ -25,6 +25,15 @@ class WorkspaceAllowance:
     workspace_phrase: str
     ceilings: Mapping[UsageMeasure, int]
     largest_upload_bytes: int
+    most_upload_lines: int
+
+    def reading_limits(self) -> ReadingLimits:
+        return ReadingLimits(
+            largest_upload_bytes=self.largest_upload_bytes,
+            most_upload_lines=self.most_upload_lines,
+            people_ceiling=self.ceilings[UsageMeasure.PEOPLE],
+            most_note_characters=self.largest_upload_bytes,
+        )
 
 
 MEMBER_ALLOWANCE = WorkspaceAllowance(
@@ -37,11 +46,13 @@ MEMBER_ALLOWANCE = WorkspaceAllowance(
         }
     ),
     largest_upload_bytes=20 * MEGABYTE,
+    most_upload_lines=200_000,
 )
 ADMINISTRATOR_ALLOWANCE = WorkspaceAllowance(
     workspace_phrase="A family tree here",
     ceilings=MappingProxyType({UsageMeasure.PEOPLE: 50_000}),
     largest_upload_bytes=20 * MEGABYTE,
+    most_upload_lines=500_000,
 )
 GUEST_ALLOWANCE = WorkspaceAllowance(
     workspace_phrase="The demo sandbox",
@@ -53,6 +64,7 @@ GUEST_ALLOWANCE = WorkspaceAllowance(
         }
     ),
     largest_upload_bytes=2 * MEGABYTE,
+    most_upload_lines=50_000,
 )
 ALLOWANCES: Mapping[OwnerKind, WorkspaceAllowance] = MappingProxyType(
     {OwnerKind.MEMBER: MEMBER_ALLOWANCE, OwnerKind.GUEST: GUEST_ALLOWANCE}

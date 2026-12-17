@@ -35,5 +35,9 @@ class IdentityUnavailable(DomainError):
     pass
 
 
+class ServiceBusy(DomainError):
+    pass
+
+
 class WorkspaceAlreadyExists(DomainError):
     pass

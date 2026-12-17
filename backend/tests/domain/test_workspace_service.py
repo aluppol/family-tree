@@ -8,7 +8,7 @@ from family_tree.domain.allowances import MEGABYTE
 from family_tree.domain.enums import OwnerKind, Role, Sex, UsageMeasure
 from family_tree.domain.errors import InvalidInput, RuleViolation, WorkspaceAlreadyExists
 from family_tree.domain.identifiers import PersonId, TreeId
-from family_tree.domain.interchange import InterchangeDocument, InterchangePerson
+from family_tree.domain.interchange import NOTHING_SKIPPED, InterchangeDocument, InterchangePerson
 from family_tree.domain.people import LifeEvent, PersonProfile
 from family_tree.domain.ports import DemoFamilySource, FamilyTreeRepository, PersonRepository, WorkspaceMeter
 from family_tree.domain.services.importing import DocumentImporter
@@ -49,7 +49,7 @@ ONE_PERSON = InterchangeDocument(
     ),
     parent_links=(),
     partnerships=(),
-    skipped=(),
+    skipped=NOTHING_SKIPPED,
 )
 
 
@@ -171,11 +171,13 @@ def test_a_document_is_judged_together_with_what_the_tree_holds() -> None:
         )
 
 
-@pytest.mark.parametrize(("principal", "largest_bytes"), [(MEMBER, 20 * MEGABYTE), (GUEST, 2 * MEGABYTE)])
+@pytest.mark.parametrize(
+    ("principal", "largest_upload_bytes"), [(MEMBER, 20 * MEGABYTE), (GUEST, 2 * MEGABYTE)]
+)
 def test_uploads_are_judged_by_the_allowance_of_the_principal(
-    principal: Principal, largest_bytes: int
+    principal: Principal, largest_upload_bytes: int
 ) -> None:
     service = service_with(create_autospec(FamilyTreeRepository, instance=True), meter_reading(0))
-    service.ensure_upload_within_allowance(principal, largest_bytes)
+    service.ensure_upload_within_allowance(principal, largest_upload_bytes)
     with pytest.raises(InvalidInput, match="The file is larger than"):
-        service.ensure_upload_within_allowance(principal, largest_bytes + 1)
+        service.ensure_upload_within_allowance(principal, largest_upload_bytes + 1)

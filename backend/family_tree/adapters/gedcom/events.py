@@ -12,7 +12,7 @@ from family_tree.domain.people import MAX_PLACE_LENGTH, LifeEvent
 def map_life_event(event: GedcomNode | None, location: str) -> Mapped[LifeEvent]:
     date = map_event_date(event, location)
     place = map_event_place(event, location)
-    return Mapped(LifeEvent(date=date.value, place=place.value), (*date.skipped, *place.skipped))
+    return Mapped(LifeEvent(date=date.value, place=place.value), date.skipped.followed_by(place.skipped))
 
 
 def map_event_date(event: GedcomNode | None, location: str) -> Mapped[GenealogicalDate | None]:

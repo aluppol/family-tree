@@ -59,6 +59,10 @@ export const en = {
       unknown_format: '{message}',
       unreadable: '{message}',
       unsupported_date: '{message}',
+      too_many_lines: '{message}',
+      line_too_long: '{message}',
+      too_complex: 'The family links in this file are too tangled to check.',
+      busy: 'Another family tree file is being read right now; try again in a minute.',
     },
     kinship: {
       cycle: 'The child is already an ancestor of this parent.',
@@ -483,5 +487,6 @@ export const en = {
     marriages: 'Marriages',
     photos: 'Photos',
     skipped: { one: '{count} record will be skipped', other: '{count} records will be skipped' },
+    skippedMore: { one: 'and {count} more record', other: 'and {count} more records' },
   },
 } as const satisfies CatalogueSection;

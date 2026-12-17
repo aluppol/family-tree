@@ -3,13 +3,12 @@ from pathlib import Path
 
 import pytest
 
-from family_tree.adapters.gedcom.reader import GedcomReader
 from family_tree.domain.dates import GenealogicalDate
 from family_tree.domain.enums import DateQualifier, ParentLinkKind, PartnershipKind, Sex
 from family_tree.domain.interchange import InterchangeDocument
 from family_tree.domain.people import LifeEvent, PersonProfile
 from family_tree.domain.relationships import PartnershipTerms
-from tests.adapters.gedcom.builders import exact, qualified
+from tests.adapters.gedcom.builders import exact, qualified, read_gedcom
 
 FIXTURE = Path(__file__).with_name("fixtures") / "darwin_wedgwood.ged"
 DOWN_HOUSE = "Down House, Downe, Kent, England"
@@ -17,7 +16,7 @@ DOWN_HOUSE = "Down House, Downe, Kent, England"
 
 @pytest.fixture(scope="module")
 def darwin_wedgwood() -> InterchangeDocument:
-    return GedcomReader().read(FIXTURE.read_bytes())
+    return read_gedcom(FIXTURE.read_bytes())
 
 
 def test_fixture_yields_every_person_link_and_marriage(darwin_wedgwood: InterchangeDocument) -> None:
@@ -84,7 +83,7 @@ def test_charles_and_emma_are_the_birth_parents_of_their_children(
 
 
 def test_unsupported_data_is_reported_once_per_kind(darwin_wedgwood: InterchangeDocument) -> None:
-    assert [(record.location, record.reason) for record in darwin_wedgwood.skipped] == [
+    assert [(record.location, record.reason) for record in darwin_wedgwood.skipped.listed] == [
         ("@I8@ NAME", "Only the first name is imported; 'Elizabeth /Pole/' is skipped."),
         ("INDI.OCCU", "6 occupation facts are not imported."),
         ("INDI.OBJE", "1 photo is not imported. Photos need a GEDZIP file."),

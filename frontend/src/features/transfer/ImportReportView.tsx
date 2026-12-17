@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import type { ImportReport, SkippedRecord } from '../../api/types';
 import { useT } from '../../i18n/languageContext';
 import { localeOf } from '../../i18n/languages';
+import { unlistedSkipCount } from './importReport';
 import styles from './Transfer.module.scss';
 
 export interface ImportReportViewProps {
@@ -22,7 +23,9 @@ export function ImportReportView({ fileName, report }: ImportReportViewProps): R
         <Count term={t('transfer.marriages')} count={report.partnership_count} />
         <Count term={t('transfer.photos')} count={report.photo_count} />
       </dl>
-      {report.skipped.length > 0 && <SkippedRecords skipped={report.skipped} />}
+      {report.skipped_count > 0 && (
+        <SkippedRecords skipped={report.skipped} total={report.skipped_count} unlisted={unlistedSkipCount(report)} />
+      )}
     </div>
   );
 }
@@ -37,17 +40,24 @@ function Count({ term, count }: { term: string; count: number }): ReactElement {
   );
 }
 
-function SkippedRecords({ skipped }: { skipped: readonly SkippedRecord[] }): ReactElement {
+interface SkippedRecordsProps {
+  skipped: readonly SkippedRecord[];
+  total: number;
+  unlisted: number;
+}
+
+function SkippedRecords({ skipped, total, unlisted }: SkippedRecordsProps): ReactElement {
   const t = useT();
   return (
     <details className={styles.skipped}>
-      <summary>{t('transfer.skipped', { count: skipped.length })}</summary>
+      <summary>{t('transfer.skipped', { count: total })}</summary>
       <ul className={styles.skippedList}>
         {skipped.map((record, index) => (
           <li key={`${record.location}-${String(index)}`}>
             <span className={styles.skippedLocation}>{record.location}</span> {record.reason}
           </li>
         ))}
+        {unlisted > 0 && <li>{t('transfer.skippedMore', { count: unlisted })}</li>}
       </ul>
     </details>
   );

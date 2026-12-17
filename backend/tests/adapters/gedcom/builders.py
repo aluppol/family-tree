@@ -5,10 +5,12 @@ import zipfile
 import zlib
 from collections.abc import Mapping, Sequence
 
+from family_tree.adapters.gedcom.reader import GedcomReader
+from family_tree.domain.allowances import ADMINISTRATOR_ALLOWANCE
 from family_tree.domain.dates import CalendarDate, GenealogicalDate
 from family_tree.domain.enums import DateQualifier, ParentLinkKind, PartnershipKind, Sex
 from family_tree.domain.identifiers import ParentLinkId, PartnershipId, PersonId, TreeId
-from family_tree.domain.interchange import TreeSnapshot
+from family_tree.domain.interchange import InterchangeDocument, TreeSnapshot
 from family_tree.domain.people import LifeEvent, Person, PersonProfile
 from family_tree.domain.photos import Photo
 from family_tree.domain.relationships import ParentLink, Partnership, PartnershipEnd, PartnershipTerms
@@ -134,3 +136,7 @@ def webp_bytes() -> bytes:
 
 def _png_chunk(kind: bytes, payload: bytes) -> bytes:
     return struct.pack(">I", len(payload)) + kind + payload + struct.pack(">I", zlib.crc32(kind + payload))
+
+
+def read_gedcom(payload: bytes) -> InterchangeDocument:
+    return GedcomReader().read(payload, ADMINISTRATOR_ALLOWANCE.reading_limits())

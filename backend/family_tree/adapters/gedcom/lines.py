@@ -1,15 +1,15 @@
 import re
-from collections.abc import Sequence
+import sys
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
-from itertools import pairwise
 
 from family_tree.adapters.gedcom.errors import unreadable
 
-_LINE_BREAK = re.compile(r"\r\n|\r|\n")
 _LINE = re.compile(
     r"[ \t]*(?P<level>\d{1,2})[ \t]+(?:(?P<xref>@[^@\s]+@)[ \t]+)?(?P<tag>[A-Za-z0-9_]+)(?: (?P<value>.*))?"
 )
 _PREVIEW_LENGTH = 40
+_LONGEST_INTERNED_POINTER = 24
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -21,38 +21,47 @@ class GedcomLine:
     value: str
 
 
-def parse_lines(text: str) -> tuple[GedcomLine, ...]:
-    lines = tuple(
-        _parse_line(number, content)
-        for number, content in enumerate(_LINE_BREAK.split(text), start=1)
-        if content and not content.isspace()
-    )
-    _require_header_first(lines)
-    _require_consecutive_levels(lines)
-    return lines
+def parse_lines(texts: Iterable[str]) -> Iterator[GedcomLine]:
+    lines = _content_lines(texts)
+    previous = next(lines, None)
+    if previous is None:
+        raise unreadable("Line 1 must be '0 HEAD': a GEDCOM file starts with its header.")
+    _require_header_first(previous)
+    yield previous
+    for line in lines:
+        _require_consecutive_level(previous, line)
+        previous = line
+        yield line
 
 
-def count_lines(text: str) -> int:
-    return len(_LINE_BREAK.findall(text)) + 1
+def _content_lines(texts: Iterable[str]) -> Iterator[GedcomLine]:
+    for number, content in enumerate(texts, start=1):
+        if content and not content.isspace():
+            yield _parse_line(number, content)
 
 
 def _parse_line(number: int, content: str) -> GedcomLine:
     match = _LINE.fullmatch(content)
     if match is None:
         raise unreadable(f"Line {number} is not a GEDCOM line: '{content[:_PREVIEW_LENGTH]}'.")
-    level, xref, tag, value = match.groups()
-    return GedcomLine(number=number, level=int(level), xref=xref, tag=tag.upper(), value=value or "")
+    return GedcomLine(
+        number=number,
+        level=int(match["level"]),
+        xref=match["xref"],
+        tag=sys.intern(match["tag"].upper()),
+        value=_interned_if_pointer(match["value"] or ""),
+    )
 
 
-def _require_header_first(lines: Sequence[GedcomLine]) -> None:
-    if not lines or lines[0].level != 0 or lines[0].tag != "HEAD":
-        number = lines[0].number if lines else 1
-        raise unreadable(f"Line {number} must be '0 HEAD': a GEDCOM file starts with its header.")
+def _interned_if_pointer(value: str) -> str:
+    return sys.intern(value) if len(value) <= _LONGEST_INTERNED_POINTER and value.startswith("@") else value
 
 
-def _require_consecutive_levels(lines: Sequence[GedcomLine]) -> None:
-    for previous, current in pairwise(lines):
-        if current.level > previous.level + 1:
-            raise unreadable(
-                f"Line {current.number} jumps from level {previous.level} to level {current.level}."
-            )
+def _require_header_first(line: GedcomLine) -> None:
+    if line.level != 0 or line.tag != "HEAD":
+        raise unreadable(f"Line {line.number} must be '0 HEAD': a GEDCOM file starts with its header.")
+
+
+def _require_consecutive_level(previous: GedcomLine, line: GedcomLine) -> None:
+    if line.level > previous.level + 1:
+        raise unreadable(f"Line {line.number} jumps from level {previous.level} to level {line.level}.")

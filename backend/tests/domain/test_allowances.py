@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from typing import Any
 
 import pytest
@@ -26,10 +27,12 @@ from family_tree.domain.enums import (
 )
 from family_tree.domain.errors import InvalidInput, RuleViolation
 from family_tree.domain.interchange import (
+    NOTHING_SKIPPED,
     InterchangeDocument,
     InterchangeParentLink,
     InterchangePartnership,
     InterchangePerson,
+    ReadingLimits,
 )
 from family_tree.domain.people import LifeEvent, PersonProfile
 from family_tree.domain.photos import Photo
@@ -186,6 +189,49 @@ def test_usage_with_an_addition_adds_every_measure_of_the_usage() -> None:
     assert usage_with(usage, addition) == {UsageMeasure.PEOPLE: 67, UsageMeasure.STORED_BYTES: 1_500}
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class RoleReading:
+    allowance: WorkspaceAllowance
+    reading_limits: ReadingLimits
+
+
+READING_BY_ROLE: dict[str, RoleReading] = {
+    "guest": RoleReading(
+        allowance=GUEST_ALLOWANCE,
+        reading_limits=ReadingLimits(
+            largest_upload_bytes=2 * MEGABYTE,
+            most_upload_lines=50_000,
+            people_ceiling=300,
+            most_note_characters=2 * MEGABYTE,
+        ),
+    ),
+    "member": RoleReading(
+        allowance=MEMBER_ALLOWANCE,
+        reading_limits=ReadingLimits(
+            largest_upload_bytes=20 * MEGABYTE,
+            most_upload_lines=200_000,
+            people_ceiling=2_000,
+            most_note_characters=20 * MEGABYTE,
+        ),
+    ),
+    "administrator": RoleReading(
+        allowance=ADMINISTRATOR_ALLOWANCE,
+        reading_limits=ReadingLimits(
+            largest_upload_bytes=20 * MEGABYTE,
+            most_upload_lines=500_000,
+            people_ceiling=50_000,
+            most_note_characters=20 * MEGABYTE,
+        ),
+    ),
+}
+
+
+@pytest.mark.parametrize("role", READING_BY_ROLE)
+def test_each_allowance_bounds_the_files_it_reads(role: str) -> None:
+    reading = READING_BY_ROLE[role]
+    assert reading.allowance.reading_limits() == reading.reading_limits
+
+
 def test_every_kind_of_owner_has_an_allowance() -> None:
     assert set(ALLOWANCES) == set(OwnerKind)
 
@@ -212,5 +258,5 @@ def two_partners_with_a_child() -> InterchangeDocument:
         partnerships=(
             InterchangePartnership(first_partner_key="@I1@", second_partner_key="@I2@", terms=terms),
         ),
-        skipped=(),
+        skipped=NOTHING_SKIPPED,
     )

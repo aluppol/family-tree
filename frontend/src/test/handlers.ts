@@ -30,6 +30,7 @@ const SAMPLE_IMPORT_REPORT: ImportReport = {
   partnership_count: 1,
   photo_count: 0,
   skipped: [{ location: 'line 42', reason: 'Unknown tag _MILT was ignored.' }],
+  skipped_count: 1,
 };
 
 export function familyHandlers(backend: FakeFamilyBackend): HttpHandler[] {

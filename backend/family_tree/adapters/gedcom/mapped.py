@@ -1,20 +1,37 @@
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
 from family_tree.adapters.gedcom.nodes import GedcomNode
-from family_tree.domain.interchange import SkippedRecord
+from family_tree.domain.interchange import NOTHING_SKIPPED, SkippedRecord, SkippedRecords
 
 
 @dataclass(frozen=True, slots=True)
 class Mapped[T]:
     value: T
-    skipped: tuple[SkippedRecord, ...] = ()
+    skipped: SkippedRecords = NOTHING_SKIPPED
 
 
-def skipped_at(location: str, reason: str) -> tuple[SkippedRecord, ...]:
-    return (SkippedRecord(location=location, reason=reason),)
+@dataclass(frozen=True, slots=True)
+class Collected[T]:
+    values: tuple[T, ...]
+    skipped: SkippedRecords
 
 
-def broken_reference(location: str, pointer: str, record_noun: str) -> tuple[SkippedRecord, ...]:
+def collected[Source, T](sources: Iterable[Source], mapping: Callable[[Source], Mapped[T]]) -> Collected[T]:
+    values: list[T] = []
+    skipped = NOTHING_SKIPPED
+    for source in sources:
+        mapped = mapping(source)
+        values.append(mapped.value)
+        skipped = skipped.followed_by(mapped.skipped)
+    return Collected(tuple(values), skipped)
+
+
+def skipped_at(location: str, reason: str) -> SkippedRecords:
+    return SkippedRecords(listed=(SkippedRecord(location=location, reason=reason),))
+
+
+def broken_reference(location: str, pointer: str, record_noun: str) -> SkippedRecords:
     return skipped_at(
         location, f"{pointer} does not point to a {record_noun} in this file, so the link is skipped."
     )

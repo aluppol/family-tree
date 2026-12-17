@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from family_tree.adapters.gedcom.mapped import Mapped, skipped_at
 from family_tree.adapters.gedcom.nodes import GedcomNode
-from family_tree.domain.interchange import SkippedRecord
+from family_tree.domain.interchange import SkippedRecord, skipped_records_of
 from family_tree.domain.people import MAX_NAME_LENGTH
 
 
@@ -19,7 +19,7 @@ _NO_NAME = PersonName(given_names="", surname="")
 def map_name(individual: GedcomNode, key: str) -> Mapped[PersonName]:
     names = individual.children_tagged("NAME")
     usable = _usable_name(_name_parts(names[0]) if names else _NO_NAME, key)
-    return Mapped(usable.value, (*usable.skipped, *_other_names(names[1:], key)))
+    return Mapped(usable.value, usable.skipped.followed_by(skipped_records_of(_other_names(names[1:], key))))
 
 
 def _usable_name(parts: PersonName, key: str) -> Mapped[PersonName]:

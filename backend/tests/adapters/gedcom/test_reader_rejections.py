@@ -3,9 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from family_tree.adapters.gedcom.reader import GedcomReader
 from family_tree.domain.errors import InvalidInput
-from tests.adapters.gedcom.builders import gedcom_bytes
+from tests.adapters.gedcom.builders import gedcom_bytes, read_gedcom
 from tests.contract import ContractCase, case_ids
 
 MEGABYTE = 1024 * 1024
@@ -63,7 +62,7 @@ MALFORMED_CASES: list[ContractCase] = [
 @pytest.mark.parametrize("case", MALFORMED_CASES, ids=case_ids(MALFORMED_CASES))
 def test_reader_rejects_malformed_files(case: ContractCase) -> None:
     with pytest.raises(InvalidInput) as raised:
-        GedcomReader().read(case["input_overrides"]["payload"])
+        read_gedcom(case["input_overrides"]["payload"])
     assert (raised.value.code, raised.value.message) == (
         "gedcom.unreadable",
         case["expected_overrides"]["message"],
@@ -72,29 +71,40 @@ def test_reader_rejects_malformed_files(case: ContractCase) -> None:
 
 def test_reader_accepts_every_line_break_and_indentation() -> None:
     payload = b"0 HEAD\r\n1 GEDC\r2 VERS 5.5.1\n  0 @I1@ INDI\n\t1 NAME Anne /Darwin/\r\n\n0 TRLR"
-    people = GedcomReader().read(payload).people
+    people = read_gedcom(payload).people
     assert [(person.key, person.profile.full_name()) for person in people] == [("@I1@", "Anne Darwin")]
 
 
 def test_reader_rejects_a_payload_over_twenty_megabytes() -> None:
     payload = gedcom_bytes(HEADER, "0 TRLR") + b" " * (20 * MEGABYTE)
     with pytest.raises(InvalidInput) as raised:
-        GedcomReader().read(payload)
+        read_gedcom(payload)
     assert (raised.value.code, raised.value.message) == ("gedcom.too_large", "The file is larger than 20 MB.")
 
 
 def test_reader_accepts_a_payload_of_exactly_twenty_megabytes() -> None:
-    frame = gedcom_bytes(HEADER, "1 NOTE ", "0 TRLR")
-    payload = frame.replace(b"1 NOTE ", b"1 NOTE " + b"x" * (20 * MEGABYTE - len(frame)))
+    full_line = "2 CONC " + "x" * (MEGABYTE - len("2 CONC ") - 1)
+    frame = gedcom_bytes(HEADER, "1 NOTE", *[full_line] * 19, "2 CONC ", "0 TRLR")
+    filler = b"x" * (20 * MEGABYTE - len(frame))
+    payload = frame.replace(b"2 CONC \n0 TRLR", b"2 CONC " + filler + b"\n0 TRLR")
     assert len(payload) == 20 * MEGABYTE
-    assert GedcomReader().read(payload).people == ()
+    assert read_gedcom(payload).people == ()
+
+
+def test_a_line_longer_than_a_megabyte_is_refused_before_it_is_decoded() -> None:
+    frame = gedcom_bytes(HEADER, "1 NOTE ", "0 TRLR")
+    payload = frame.replace(b"1 NOTE ", b"1 NOTE \xff" + b"x" * MEGABYTE)
+    with pytest.raises(InvalidInput) as raised:
+        read_gedcom(payload)
+    expected = ("gedcom.line_too_long", "Line 5 is longer than 1 MB.")
+    assert (raised.value.code, raised.value.message) == expected
 
 
 def test_reader_rejects_more_than_fifty_thousand_people() -> None:
     individuals = (f"0 @I{number}@ INDI" for number in range(1, 50_002))
     with pytest.raises(InvalidInput) as raised:
-        GedcomReader().read(gedcom_bytes(HEADER, *individuals, "0 TRLR"))
-    expected = "The file has 50,001 people; at most 50,000 can be imported at once."
+        read_gedcom(gedcom_bytes(HEADER, *individuals, "0 TRLR"))
+    expected = "The file has more than 50,000 people; at most 50,000 can be imported at once."
     assert (raised.value.code, raised.value.message) == ("gedcom.too_large", expected)
 
 
@@ -124,7 +134,7 @@ def _with_line_one_level_deeper(lines: list[bytes], index: int) -> bytes:
 
 def _outcome(payload: bytes) -> str:
     try:
-        GedcomReader().read(payload)
+        read_gedcom(payload)
     except InvalidInput as error:
         return error.code
     return "read"

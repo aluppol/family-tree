@@ -162,6 +162,7 @@ export interface ImportReport {
   partnership_count: number;
   photo_count: number;
   skipped: SkippedRecord[];
+  skipped_count: number;
 }
 
 export interface ImportResult extends ImportReport {

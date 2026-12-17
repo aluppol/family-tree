@@ -8,6 +8,7 @@ from family_tree.adapters.gedcom.limits import MEGABYTE
 from family_tree.adapters.gedcom.mapped import Mapped, broken_reference, skipped_at
 from family_tree.adapters.gedcom.nodes import VOID_POINTER, GedcomFile, GedcomNode
 from family_tree.domain.errors import InvalidInput
+from family_tree.domain.interchange import NOTHING_SKIPPED
 from family_tree.domain.photos import MAX_PHOTO_BYTES, Photo, photo_from_bytes
 
 
@@ -37,7 +38,7 @@ class ArchivePhotoSource(PhotoSource):
     def photo_of(self, individual: GedcomNode) -> Mapped[Photo | None]:
         choice = self.choices[individual.reference()]
         photo = self._photo(choice.value, f"{individual.reference()} OBJE")
-        return Mapped(photo.value, (*choice.skipped, *photo.skipped))
+        return Mapped(photo.value, choice.skipped.followed_by(photo.skipped))
 
     def _photo(self, chosen: ChosenFile | None, location: str) -> Mapped[Photo | None]:
         if chosen is None:
@@ -66,9 +67,14 @@ def _chosen_file(
     individual: GedcomNode, gedcom: GedcomFile, member_sizes: Mapping[str, int]
 ) -> Mapped[ChosenFile | None]:
     location = f"{individual.reference()} OBJE"
-    links = [_linked_files(link, gedcom, location) for link in individual.children_tagged("OBJE")]
-    chosen = _first_archived([path for link in links for path in link.value], member_sizes, location)
-    return Mapped(chosen.value, (*(record for link in links for record in link.skipped), *chosen.skipped))
+    file_paths: list[str] = []
+    skipped = NOTHING_SKIPPED
+    for link in individual.children_tagged("OBJE"):
+        linked = _linked_files(link, gedcom, location)
+        file_paths.extend(linked.value)
+        skipped = skipped.followed_by(linked.skipped)
+    chosen = _first_archived(file_paths, member_sizes, location)
+    return Mapped(chosen.value, skipped.followed_by(chosen.skipped))
 
 
 def _first_archived(

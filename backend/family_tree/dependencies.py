@@ -11,6 +11,7 @@ from family_tree.adapters.gedcom.registry import writer_for
 from family_tree.adapters.identity.development import DevelopmentIdentity
 from family_tree.adapters.identity.development import write_development_identity as write_identity_files
 from family_tree.adapters.identity.tokens import JwtTokenVerifier, signing_keys_at
+from family_tree.adapters.persistence.gate import PostgresInterchangeGate
 from family_tree.adapters.persistence.graph import PostgresKinshipGraph
 from family_tree.adapters.persistence.health import is_database_reachable
 from family_tree.adapters.persistence.members import DjangoMemberActivityRepository
@@ -28,7 +29,7 @@ from family_tree.domain.ports import TokenVerifier
 from family_tree.domain.services.charts import ChartService
 from family_tree.domain.services.demo import DemoSandboxService
 from family_tree.domain.services.importing import DocumentImporter
-from family_tree.domain.services.interchange import InterchangeService
+from family_tree.domain.services.interchange import InterchangeRepositories, InterchangeService
 from family_tree.domain.services.kinship import KinshipService
 from family_tree.domain.services.members import MemberService
 from family_tree.domain.services.people import PeopleService
@@ -63,6 +64,7 @@ class _Adapters:
     graph: PostgresKinshipGraph
     meter: PostgresWorkspaceMeter
     member_activity: DjangoMemberActivityRepository
+    interchange_gate: PostgresInterchangeGate
 
 
 @cache
@@ -103,6 +105,7 @@ def _adapters(database_alias: str) -> _Adapters:
         graph=PostgresKinshipGraph(database_alias),
         meter=PostgresWorkspaceMeter(database_alias),
         member_activity=DjangoMemberActivityRepository(database_alias),
+        interchange_gate=PostgresInterchangeGate(database_alias),
     )
 
 
@@ -160,9 +163,15 @@ def _interchange_service(adapters: _Adapters, workspaces: WorkspaceService) -> I
     return InterchangeService(
         unit_of_work=adapters.unit_of_work,
         workspaces=workspaces,
+        gate=adapters.interchange_gate,
         reader=GedcomReader(),
         writer_for=writer_for,
         importer=_importer(adapters),
-        trees=adapters.trees,
-        repositories=(adapters.people, adapters.parent_links, adapters.partnerships, adapters.photos),
+        repositories=InterchangeRepositories(
+            trees=adapters.trees,
+            people=adapters.people,
+            parent_links=adapters.parent_links,
+            partnerships=adapters.partnerships,
+            photos=adapters.photos,
+        ),
     )

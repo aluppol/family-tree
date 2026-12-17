@@ -7,12 +7,8 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 
 from family_tree.adapters.gedcom.errors import too_large, unreadable
-from family_tree.adapters.gedcom.limits import (
-    MAX_ARCHIVE_BYTES,
-    MAX_ARCHIVE_READ_BYTES,
-    MAX_PAYLOAD_BYTES,
-    MEGABYTE,
-)
+from family_tree.adapters.gedcom.limits import MAX_ARCHIVE_BYTES, MEGABYTE, UNPACKED_READ_FACTOR
+from family_tree.domain.interchange import ReadingLimits
 
 GEDZIP_GEDCOM_NAME = "gedcom.ged"
 _ZIP_SIGNATURES = (b"PK\x03\x04", b"PK\x05\x06")
@@ -32,11 +28,12 @@ class GedzipArchive:
     payload: bytes
     gedcom: bytes
     member_sizes: Mapping[str, int]
+    largest_read_bytes: int
 
     def read_members(self, names: Collection[str]) -> Mapping[str, bytes]:
         unpacked = len(self.gedcom) + sum(self.member_sizes[name] for name in names)
-        if unpacked > MAX_ARCHIVE_READ_BYTES:
-            limit = MAX_ARCHIVE_READ_BYTES // MEGABYTE
+        if unpacked > self.largest_read_bytes:
+            limit = self.largest_read_bytes // MEGABYTE
             raise too_large(f"The family tree and photos in the GEDZIP file add up to more than {limit} MB.")
         return _guarded(_read_members, self.payload, sorted(names))
 
@@ -45,15 +42,20 @@ def is_gedzip(payload: bytes) -> bool:
     return payload.startswith(_ZIP_SIGNATURES)
 
 
-def open_gedzip(payload: bytes) -> GedzipArchive:
+def open_gedzip(payload: bytes, limits: ReadingLimits) -> GedzipArchive:
     members = _guarded(_file_members, payload)
     _require_safe_paths(members)
     _require_unpacked_size_within_limit(members)
     member_sizes = {member.filename: member.file_size for member in members}
-    _require_gedcom_member(member_sizes)
+    _require_gedcom_member(member_sizes, limits.largest_upload_bytes)
     gedcom = _guarded(_read_members, payload, [GEDZIP_GEDCOM_NAME])[GEDZIP_GEDCOM_NAME]
     media_sizes = {name: size for name, size in member_sizes.items() if name != GEDZIP_GEDCOM_NAME}
-    return GedzipArchive(payload=payload, gedcom=gedcom, member_sizes=media_sizes)
+    return GedzipArchive(
+        payload=payload,
+        gedcom=gedcom,
+        member_sizes=media_sizes,
+        largest_read_bytes=UNPACKED_READ_FACTOR * limits.largest_upload_bytes,
+    )
 
 
 def _guarded[**P, T](unzip: Callable[P, T], *arguments: P.args, **keywords: P.kwargs) -> T:
@@ -90,9 +92,9 @@ def _require_unpacked_size_within_limit(members: Sequence[zipfile.ZipInfo]) -> N
         raise too_large(f"The GEDZIP file unpacks to more than {MAX_ARCHIVE_BYTES // MEGABYTE} MB.")
 
 
-def _require_gedcom_member(sizes: Mapping[str, int]) -> None:
+def _require_gedcom_member(sizes: Mapping[str, int], largest_upload_bytes: int) -> None:
     if GEDZIP_GEDCOM_NAME not in sizes:
         raise unreadable(f"The GEDZIP file has no {GEDZIP_GEDCOM_NAME}.")
-    if sizes[GEDZIP_GEDCOM_NAME] > MAX_PAYLOAD_BYTES:
-        limit = MAX_PAYLOAD_BYTES // MEGABYTE
+    if sizes[GEDZIP_GEDCOM_NAME] > largest_upload_bytes:
+        limit = largest_upload_bytes // MEGABYTE
         raise too_large(f"The {GEDZIP_GEDCOM_NAME} in the GEDZIP file is larger than {limit} MB.")

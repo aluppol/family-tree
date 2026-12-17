@@ -12,11 +12,13 @@ from family_tree.domain.errors import (
     InvalidInput,
     NotFound,
     RuleViolation,
+    ServiceBusy,
     Unauthenticated,
     WorkspaceAlreadyExists,
 )
 
 AUTHENTICATION_CHALLENGE = 'Bearer realm="family-tree"'
+RETRY_AFTER_SECONDS = 60
 
 STATUS_BY_DOMAIN_ERROR: Mapping[type[DomainError], int] = {
     InvalidInput: status.HTTP_400_BAD_REQUEST,
@@ -25,6 +27,7 @@ STATUS_BY_DOMAIN_ERROR: Mapping[type[DomainError], int] = {
     AccessDenied: status.HTTP_403_FORBIDDEN,
     Unauthenticated: status.HTTP_401_UNAUTHORIZED,
     IdentityUnavailable: status.HTTP_503_SERVICE_UNAVAILABLE,
+    ServiceBusy: status.HTTP_503_SERVICE_UNAVAILABLE,
     WorkspaceAlreadyExists: status.HTTP_409_CONFLICT,
 }
 
@@ -76,7 +79,10 @@ def server_error(_request: HttpRequest) -> JsonResponse:
 def _domain_error_response(error: DomainError) -> Response:
     fields = error.fields if isinstance(error, InvalidInput) else None
     status_code = STATUS_BY_DOMAIN_ERROR[type(error)]
-    return _challenged(Response(error_body(error.code, error.message, fields), status=status_code))
+    response = _challenged(Response(error_body(error.code, error.message, fields), status=status_code))
+    if isinstance(error, ServiceBusy):
+        response["Retry-After"] = str(RETRY_AFTER_SECONDS)
+    return response
 
 
 def _validation_error_response(exception: exceptions.ValidationError) -> Response:

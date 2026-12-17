@@ -216,9 +216,10 @@ def test_a_member_fills_the_tree_up_to_its_people_limit(member: APIClient) -> No
 
 def test_a_file_with_more_people_than_a_member_tree_has_room_for_adds_nobody(member: APIClient) -> None:
     response = upload(member, "/api/gedcom/import/", visitors_gedcom(MEMBER_PEOPLE_CEILING + 1))
-    assert (response.status_code, error_message(response), people_count(member)) == (
+    assert (response.status_code, error_code(response), error_message(response), people_count(member)) == (
         400,
-        "A family tree here holds at most 2,000 people.",
+        "gedcom.too_large",
+        "The file has more than 2,000 people; at most 2,000 can be imported at once.",
         0,
     )
 
