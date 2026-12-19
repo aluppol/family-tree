@@ -1,7 +1,7 @@
 from collections.abc import Mapping
 
 from django.core.files.uploadedfile import UploadedFile
-from django.http import HttpResponse
+from django.http import FileResponse
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
@@ -34,7 +34,7 @@ class GedcomPreviewView(WorkspaceApiView):
 
     @extend_schema(request={"multipart/form-data": UploadSerializer}, responses=ImportReportSerializer)
     def post(self, request: Request) -> Response:
-        report = container().interchange.preview(principal_of(request), uploaded_bytes(request))
+        report = container().interchange_import.preview(principal_of(request), uploaded_bytes(request))
         return Response(ImportReportSerializer(report).data)
 
 
@@ -43,7 +43,7 @@ class GedcomImportView(WorkspaceApiView):
 
     @extend_schema(request={"multipart/form-data": UploadSerializer}, responses={201: ImportResultSerializer})
     def post(self, request: Request) -> Response:
-        outcome = container().interchange.import_file(principal_of(request), uploaded_bytes(request))
+        outcome = container().interchange_import.import_file(principal_of(request), uploaded_bytes(request))
         return Response(ImportResultSerializer(outcome).data, status=status.HTTP_201_CREATED)
 
 
@@ -51,17 +51,16 @@ class GedcomExportView(WorkspaceApiView):
     @extend_schema(
         parameters=[ExportQuerySerializer], responses={(200, "application/octet-stream"): OpenApiTypes.BINARY}
     )
-    def get(self, request: Request) -> HttpResponse:
+    def get(self, request: Request) -> FileResponse:
         interchange_format = validated(ExportQuerySerializer, request.query_params)
-        content = container().interchange.export(principal_of(request), interchange_format)
+        export_file = container().interchange_export.export(principal_of(request), interchange_format)
         filename, content_type = DOWNLOADS[interchange_format]
-        return HttpResponse(
-            content,
+        return FileResponse(
+            export_file,
+            as_attachment=True,
+            filename=filename,
             content_type=content_type,
-            headers={
-                "Content-Disposition": f'attachment; filename="{filename}"',
-                "Cache-Control": "no-store",
-            },
+            headers={"Cache-Control": "no-store"},
         )
 
 

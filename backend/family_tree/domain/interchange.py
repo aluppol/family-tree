@@ -1,10 +1,10 @@
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable
 from dataclasses import dataclass
 from itertools import islice
 
 from family_tree.domain.enums import ParentLinkKind
 from family_tree.domain.identifiers import PersonId
-from family_tree.domain.people import Person, PersonProfile
+from family_tree.domain.people import PersonProfile
 from family_tree.domain.photos import Photo
 from family_tree.domain.relationships import ParentLink, Partnership, PartnershipTerms
 
@@ -83,11 +83,15 @@ class InterchangeDocument:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class TreeSnapshot:
-    people: tuple[Person, ...]
+class TreeRelationships:
     parent_links: tuple[ParentLink, ...]
     partnerships: tuple[Partnership, ...]
-    photos: Mapping[PersonId, Photo]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class PersonPhoto:
+    person_id: PersonId
+    photo: Photo
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

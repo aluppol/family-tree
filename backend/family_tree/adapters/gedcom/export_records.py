@@ -1,18 +1,17 @@
 from collections import defaultdict
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
-from operator import attrgetter
 
 from family_tree.adapters.gedcom.export_dialect import ExportDialect
 from family_tree.adapters.gedcom.family_events import SEPARATION_TYPE
-from family_tree.adapters.gedcom.family_plan import PlannedFamily, plan_families
+from family_tree.adapters.gedcom.family_plan import PlannedFamily
 from family_tree.adapters.gedcom.structures import Structure, individual_xref, media_xref
 from family_tree.domain.date_notation import format_date_notation
 from family_tree.domain.dates import GenealogicalDate
 from family_tree.domain.enums import ParentLinkKind, PartnershipEndReason, PhotoType
 from family_tree.domain.identifiers import PersonId
-from family_tree.domain.interchange import TreeSnapshot
 from family_tree.domain.people import LifeEvent, Person, PersonProfile
+from family_tree.domain.ports import ExportedTree
 from family_tree.domain.relationships import PartnershipEnd, PartnershipTerms
 
 TRAILER = Structure(tag="TRLR")
@@ -34,18 +33,18 @@ class _Memberships:
 
 
 def export_records(
-    snapshot: TreeSnapshot, dialect: ExportDialect, media_files: Mapping[PersonId, MediaFile]
-) -> tuple[Structure, ...]:
-    families = plan_families(snapshot)
+    tree: ExportedTree,
+    families: Sequence[PlannedFamily],
+    dialect: ExportDialect,
+    media_files: Mapping[PersonId, MediaFile],
+) -> Iterator[Structure]:
     memberships = _memberships(families)
-    people = sorted(snapshot.people, key=attrgetter("id"))
-    return (
-        *dialect.header,
-        *(_individual(person, memberships, dialect, media_files.get(person.id)) for person in people),
-        *(_family(family) for family in families),
-        *(_media(media_files[person_id]) for person_id in sorted(media_files)),
-        TRAILER,
-    )
+    yield from dialect.header
+    for person in tree.people_in_id_order():
+        yield _individual(person, memberships, dialect, media_files.get(person.id))
+    yield from (_family(family) for family in families)
+    yield from (_media(media_files[person_id]) for person_id in sorted(media_files))
+    yield TRAILER
 
 
 def _individual(

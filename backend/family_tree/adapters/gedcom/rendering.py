@@ -1,19 +1,26 @@
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 
 from family_tree.adapters.gedcom.continuation import LINE_TERMINATOR, TextLines
 from family_tree.adapters.gedcom.export_dialect import ExportDialect
 from family_tree.adapters.gedcom.export_records import MediaFile, export_records
+from family_tree.adapters.gedcom.family_plan import plan_families
 from family_tree.adapters.gedcom.structures import Structure
 from family_tree.domain.identifiers import PersonId
-from family_tree.domain.interchange import TreeSnapshot
+from family_tree.domain.ports import ExportedTree
 
 
 def render_gedcom(
-    snapshot: TreeSnapshot, dialect: ExportDialect, media_files: Mapping[PersonId, MediaFile]
-) -> bytes:
-    records = export_records(snapshot, dialect, media_files)
-    lines = [line for record in records for line in _structure_lines(record, 0, dialect.text_lines)]
-    return (dialect.preamble + "".join(f"{line}{LINE_TERMINATOR}" for line in lines)).encode("utf-8")
+    tree: ExportedTree, dialect: ExportDialect, media_files: Mapping[PersonId, MediaFile]
+) -> Iterator[bytes]:
+    families = plan_families(tree.relationships(), tree.sex_by_person_id())
+    yield dialect.preamble.encode("utf-8")
+    for record in export_records(tree, families, dialect, media_files):
+        yield _record_bytes(record, dialect.text_lines)
+
+
+def _record_bytes(record: Structure, text_lines: TextLines) -> bytes:
+    lines = _structure_lines(record, 0, text_lines)
+    return "".join(f"{line}{LINE_TERMINATOR}" for line in lines).encode("utf-8")
 
 
 def _structure_lines(structure: Structure, level: int, text_lines: TextLines) -> list[str]:

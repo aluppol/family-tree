@@ -11,6 +11,12 @@ from tests.api.builders import error_code, profile_payload
 from tests.conftest import ClientFactory
 from tests.identity import access_token_claims, signed_token
 
+NESTING_DEPTH = 100_000
+MALFORMED_JSON_BODIES = [
+    pytest.param("{not json", id="broken"),
+    pytest.param("[" * NESTING_DEPTH + "]" * NESTING_DEPTH, id="nested 100,000 deep"),
+]
+
 
 def test_the_api_requires_a_token(anonymous: APIClient) -> None:
     response = anonymous.get("/api/people/")
@@ -102,8 +108,9 @@ def test_unsupported_methods_and_media_types_answer_in_json(member: APIClient) -
     assert (plain_text.status_code, error_code(plain_text)) == (415, "request.unsupported_media_type")
 
 
-def test_a_malformed_json_body_is_explained(member: APIClient) -> None:
-    response = member.post("/api/people/", "{not json", content_type="application/json")
+@pytest.mark.parametrize("body", MALFORMED_JSON_BODIES)
+def test_a_malformed_json_body_is_explained(member: APIClient, body: str) -> None:
+    response = member.post("/api/people/", body, content_type="application/json")
     assert (response.status_code, error_code(response)) == (400, "request.malformed")
 
 

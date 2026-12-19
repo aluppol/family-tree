@@ -6,7 +6,7 @@ from operator import attrgetter
 
 from family_tree.domain.enums import ParentLinkKind, Sex
 from family_tree.domain.identifiers import PartnershipId, PersonId
-from family_tree.domain.interchange import TreeSnapshot
+from family_tree.domain.interchange import TreeRelationships
 from family_tree.domain.relationships import ParentLink, Partnership, PartnershipTerms
 
 type Couple = frozenset[PersonId]
@@ -41,18 +41,18 @@ class _FamilyDraft:
     children: tuple[PlannedChild, ...]
 
 
-def plan_families(snapshot: TreeSnapshot) -> tuple[PlannedFamily, ...]:
-    sexes = {person.id: person.profile.sex for person in snapshot.people}
-    known = [partnership for partnership in snapshot.partnerships if _are_known(partnership, sexes)]
-    partnerships = sorted(known, key=attrgetter("id"))
-    links = [link for link in snapshot.parent_links if {link.parent_id, link.child_id} <= sexes.keys()]
-    children_by_parents = _children_by_parents(links, partnerships)
+def plan_families(
+    relationships: TreeRelationships, sex_by_person_id: Mapping[PersonId, Sex]
+) -> tuple[PlannedFamily, ...]:
+    partnerships = sorted(relationships.partnerships, key=attrgetter("id"))
+    children_by_parents = _children_by_parents(relationships.parent_links, partnerships)
     drafts = [
         *_partnership_drafts(partnerships, children_by_parents),
         *_parents_only_drafts(partnerships, children_by_parents),
     ]
     return tuple(
-        _planned_family(f"@F{number}@", draft, sexes) for number, draft in enumerate(drafts, start=1)
+        _planned_family(f"@F{number}@", draft, sex_by_person_id)
+        for number, draft in enumerate(drafts, start=1)
     )
 
 
@@ -134,20 +134,22 @@ def _first_partnership_ids(partnerships: Sequence[Partnership]) -> dict[Couple, 
     return {_couple(partnership): partnership.id for partnership in reversed(partnerships)}
 
 
-def _planned_family(xref: str, draft: _FamilyDraft, sexes: Mapping[PersonId, Sex]) -> PlannedFamily:
-    husband_id, wife_id = _slots(draft.parents, sexes)
+def _planned_family(
+    xref: str, draft: _FamilyDraft, sex_by_person_id: Mapping[PersonId, Sex]
+) -> PlannedFamily:
+    husband_id, wife_id = _slots(draft.parents, sex_by_person_id)
     return PlannedFamily(
         xref=xref, husband_id=husband_id, wife_id=wife_id, terms=draft.terms, children=draft.children
     )
 
 
 def _slots(
-    parents: Sequence[PersonId], sexes: Mapping[PersonId, Sex]
+    parents: Sequence[PersonId], sex_by_person_id: Mapping[PersonId, Sex]
 ) -> tuple[PersonId | None, PersonId | None]:
-    ordered = sorted(parents, key=lambda parent: _SLOT_ORDER[sexes[parent]])
+    ordered = sorted(parents, key=lambda parent: _SLOT_ORDER[sex_by_person_id[parent]])
     if len(ordered) == 2:
         return ordered[0], ordered[1]
-    return (None, ordered[0]) if sexes[ordered[0]] is Sex.FEMALE else (ordered[0], None)
+    return (None, ordered[0]) if sex_by_person_id[ordered[0]] is Sex.FEMALE else (ordered[0], None)
 
 
 def _partners(partnership: Partnership) -> tuple[PersonId, PersonId]:
@@ -156,7 +158,3 @@ def _partners(partnership: Partnership) -> tuple[PersonId, PersonId]:
 
 def _couple(partnership: Partnership) -> Couple:
     return frozenset(_partners(partnership))
-
-
-def _are_known(partnership: Partnership, sexes: Mapping[PersonId, Sex]) -> bool:
-    return all(partner in sexes for partner in _partners(partnership))

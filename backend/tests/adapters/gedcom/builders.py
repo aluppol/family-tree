@@ -3,16 +3,19 @@ import io
 import struct
 import zipfile
 import zlib
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import dataclass
+from operator import attrgetter
 
 from family_tree.adapters.gedcom.reader import GedcomReader
 from family_tree.domain.allowances import ADMINISTRATOR_ALLOWANCE
 from family_tree.domain.dates import CalendarDate, GenealogicalDate
-from family_tree.domain.enums import DateQualifier, ParentLinkKind, PartnershipKind, Sex
+from family_tree.domain.enums import DateQualifier, ParentLinkKind, PartnershipKind, PhotoType, Sex
 from family_tree.domain.identifiers import ParentLinkId, PartnershipId, PersonId, TreeId
-from family_tree.domain.interchange import InterchangeDocument, TreeSnapshot
+from family_tree.domain.interchange import InterchangeDocument, PersonPhoto, TreeRelationships
 from family_tree.domain.people import LifeEvent, Person, PersonProfile
 from family_tree.domain.photos import Photo
+from family_tree.domain.ports import ExportedTree, InterchangeWriter
 from family_tree.domain.relationships import ParentLink, Partnership, PartnershipEnd, PartnershipTerms
 
 TREE_ID = TreeId(1)
@@ -89,18 +92,49 @@ def terms(
     return PartnershipTerms(kind=kind, start=start or LifeEvent(), end=end)
 
 
-def snapshot(
+@dataclass(frozen=True, slots=True, kw_only=True)
+class SampleTree:
+    people: tuple[Person, ...]
+    parent_links: tuple[ParentLink, ...]
+    partnerships: tuple[Partnership, ...]
+    photos: Mapping[PersonId, Photo]
+
+    def sex_by_person_id(self) -> Mapping[PersonId, Sex]:
+        return {person.id: person.profile.sex for person in self.people}
+
+    def relationships(self) -> TreeRelationships:
+        return TreeRelationships(parent_links=self.parent_links, partnerships=self.partnerships)
+
+    def people_in_id_order(self) -> Iterator[Person]:
+        return iter(sorted(self.people, key=attrgetter("id")))
+
+    def photo_type_by_person_id(self) -> Mapping[PersonId, PhotoType]:
+        return {person_id: photo.media_type for person_id, photo in self.photos.items()}
+
+    def photos_in_id_order(self) -> Iterator[PersonPhoto]:
+        return (
+            PersonPhoto(person_id=person_id, photo=self.photos[person_id])
+            for person_id in sorted(self.photos)
+        )
+
+
+def exported_tree(
     people: Sequence[Person],
     parent_links: Sequence[ParentLink] = (),
     partnerships: Sequence[Partnership] = (),
     photos: Mapping[int, Photo] | None = None,
-) -> TreeSnapshot:
-    return TreeSnapshot(
+) -> SampleTree:
+    return SampleTree(
         people=tuple(people),
         parent_links=tuple(parent_links),
         partnerships=tuple(partnerships),
         photos={PersonId(person_id): photo for person_id, photo in (photos or {}).items()},
     )
+
+
+def written_bytes(writer: InterchangeWriter, tree: ExportedTree) -> bytes:
+    with writer.write(tree) as export_file:
+        return export_file.read()
 
 
 def gedcom_bytes(*records: str) -> bytes:

@@ -1,7 +1,5 @@
-import math
 import sys
 import time
-import tracemalloc
 from collections.abc import Callable
 
 import pytest
@@ -12,11 +10,11 @@ from family_tree.domain.errors import InvalidInput
 from family_tree.domain.import_vetting import vet_document
 from family_tree.domain.interchange import ReadingLimits
 from tests.adapters.gedcom.builders import gedcom_bytes, gedzip_bytes
+from tests.memory_costs import MEGABYTE, memory_ceiling_megabytes, peak_megabytes
 
 type Shape = Callable[[ReadingLimits], bytes]
 
 HEADER = "0 HEAD\n1 GEDC\n2 VERS 5.5.1\n1 CHAR UTF-8"
-MEGABYTE = 1024 * 1024
 ROOM = 64
 ROLES = {
     "guest": GUEST_ALLOWANCE.reading_limits(),
@@ -24,9 +22,6 @@ ROLES = {
     "administrator": ADMINISTRATOR_ALLOWANCE.reading_limits(),
 }
 CPU_SECONDS_PER_ALLOWED_LINE = 0.0002
-MEMORY_CEILING_FACTOR = 1.5
-SMALLEST_MEMORY_CEILING_MEGABYTES = 4
-LARGEST_MEMORY_CEILING_MEGABYTES = 200
 EVERY_SHAPE_ROLES = ("guest", "member")
 ADMINISTRATOR = "administrator"
 ADMINISTRATOR_WORST_MEMORY_SHAPE = "distinct unsupported tags"
@@ -185,18 +180,14 @@ TIME_CASES = [
 @pytest.mark.parametrize(("shape", "role"), MEMORY_CASES)
 def test_reading_and_vetting_a_file_stays_within_the_memory_ceiling(shape: str, role: str) -> None:
     payload = SHAPES[shape](ROLES[role])
-    assert peak_megabytes(lambda: read_and_vet(payload, ROLES[role])) <= memory_ceiling_megabytes(shape, role)
+    ceiling = memory_ceiling_megabytes(MEASURED_PEAK_MEGABYTES[shape][role])
+    assert peak_megabytes(lambda: read_and_vet(payload, ROLES[role])) <= ceiling
 
 
 @pytest.mark.parametrize(("shape", "role"), TIME_CASES)
 def test_reading_and_vetting_a_file_stays_within_the_time_ceiling(shape: str, role: str) -> None:
     payload = SHAPES[shape](ROLES[role])
     assert cpu_seconds(lambda: read_and_vet(payload, ROLES[role])) <= cpu_ceiling_seconds(role)
-
-
-def memory_ceiling_megabytes(shape: str, role: str) -> int:
-    ceiling = math.ceil(MEASURED_PEAK_MEGABYTES[shape][role] * MEMORY_CEILING_FACTOR)
-    return min(max(ceiling, SMALLEST_MEMORY_CEILING_MEGABYTES), LARGEST_MEMORY_CEILING_MEGABYTES)
 
 
 def cpu_ceiling_seconds(role: str) -> float:
@@ -208,16 +199,6 @@ def read_and_vet(payload: bytes, limits: ReadingLimits) -> None:
         vet_document(GedcomReader().read(payload, limits))
     except InvalidInput:
         return
-
-
-def peak_megabytes(action: Callable[[], None]) -> float:
-    tracemalloc.start()
-    try:
-        action()
-        peak = tracemalloc.get_traced_memory()[1]
-    finally:
-        tracemalloc.stop()
-    return peak / MEGABYTE
 
 
 def cpu_seconds(action: Callable[[], None]) -> float:

@@ -1,11 +1,16 @@
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager
 from types import TracebackType
-from typing import Protocol, Self
+from typing import BinaryIO, Protocol, Self
 
-from family_tree.domain.enums import ParentLinkKind, UsageMeasure
+from family_tree.domain.enums import ParentLinkKind, PhotoType, Sex, UsageMeasure
 from family_tree.domain.identifiers import ParentLinkId, PartnershipId, PersonId, TreeId
-from family_tree.domain.interchange import InterchangeDocument, ReadingLimits, TreeSnapshot
+from family_tree.domain.interchange import (
+    InterchangeDocument,
+    PersonPhoto,
+    ReadingLimits,
+    TreeRelationships,
+)
 from family_tree.domain.members import InactivityPeriod, MemberActivity
 from family_tree.domain.people import Person, PersonProfile
 from family_tree.domain.photos import Photo
@@ -85,8 +90,6 @@ class PersonRepository(Protocol):
 
     def first_person_id(self, tree_id: TreeId) -> PersonId | None: ...
 
-    def all(self, tree_id: TreeId) -> list[Person]: ...
-
 
 class ParentLinkRepository(Protocol):
     def get(self, tree_id: TreeId, link_id: ParentLinkId) -> ParentLink: ...
@@ -107,8 +110,6 @@ class ParentLinkRepository(Protocol):
 
     def children_of(self, tree_id: TreeId, parent_id: PersonId) -> list[ParentLink]: ...
 
-    def all(self, tree_id: TreeId) -> list[ParentLink]: ...
-
 
 class PartnershipRepository(Protocol):
     def get(self, tree_id: TreeId, partnership_id: PartnershipId) -> Partnership: ...
@@ -126,8 +127,6 @@ class PartnershipRepository(Protocol):
     def delete(self, tree_id: TreeId, partnership_id: PartnershipId) -> None: ...
 
     def of_person(self, tree_id: TreeId, person_id: PersonId) -> list[Partnership]: ...
-
-    def all(self, tree_id: TreeId) -> list[Partnership]: ...
 
 
 class KinshipGraph(Protocol):
@@ -153,8 +152,6 @@ class PhotoStore(Protocol):
 
     def has_photo(self, tree_id: TreeId, person_id: PersonId) -> bool: ...
 
-    def all(self, tree_id: TreeId) -> Mapping[PersonId, Photo]: ...
-
 
 class TokenVerifier(Protocol):
     def verify(self, token: str) -> Principal: ...
@@ -168,8 +165,24 @@ class InterchangeGate(Protocol):
     def admit(self) -> AbstractContextManager[None]: ...
 
 
+class ExportedTree(Protocol):
+    def sex_by_person_id(self) -> Mapping[PersonId, Sex]: ...
+
+    def relationships(self) -> TreeRelationships: ...
+
+    def people_in_id_order(self) -> Iterator[Person]: ...
+
+    def photo_type_by_person_id(self) -> Mapping[PersonId, PhotoType]: ...
+
+    def photos_in_id_order(self) -> Iterator[PersonPhoto]: ...
+
+
+class ExportedTrees(Protocol):
+    def reading(self, tree_id: TreeId) -> AbstractContextManager[ExportedTree]: ...
+
+
 class InterchangeWriter(Protocol):
-    def write(self, snapshot: TreeSnapshot) -> bytes: ...
+    def write(self, tree: ExportedTree) -> BinaryIO: ...
 
 
 class DemoFamilySource(Protocol):

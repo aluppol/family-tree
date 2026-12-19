@@ -1,9 +1,12 @@
+from typing import BinaryIO
+
 from family_tree.adapters.gedcom.continuation import gedcom551_text_lines
 from family_tree.adapters.gedcom.export_dialect import SOURCE_SYSTEM, ExportDialect
+from family_tree.adapters.gedcom.export_files import export_file_written_by
 from family_tree.adapters.gedcom.rendering import render_gedcom
 from family_tree.adapters.gedcom.structures import Structure
 from family_tree.domain.enums import ParentLinkKind, Sex
-from family_tree.domain.interchange import TreeSnapshot
+from family_tree.domain.ports import ExportedTree
 
 SUBMITTER_XREF = "@U1@"
 
@@ -38,5 +41,7 @@ GEDCOM_551_DIALECT = ExportDialect(
 
 
 class Gedcom551Writer:
-    def write(self, snapshot: TreeSnapshot) -> bytes:
-        return render_gedcom(snapshot, GEDCOM_551_DIALECT, {})
+    def write(self, tree: ExportedTree) -> BinaryIO:
+        return export_file_written_by(
+            lambda export_file: export_file.writelines(render_gedcom(tree, GEDCOM_551_DIALECT, {}))
+        )

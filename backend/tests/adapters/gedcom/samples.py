@@ -3,13 +3,14 @@ from collections.abc import Sequence
 
 from family_tree.domain.dates import GenealogicalDate
 from family_tree.domain.enums import DateQualifier, ParentLinkKind, PartnershipEndReason, PartnershipKind, Sex
-from family_tree.domain.interchange import TreeSnapshot
 from family_tree.domain.people import LifeEvent, Person, PersonProfile
 from family_tree.domain.photos import photo_from_bytes
 from family_tree.domain.relationships import ParentLink, Partnership, PartnershipEnd, PartnershipTerms
 from tests.adapters.gedcom.builders import (
+    SampleTree,
     between,
     exact,
+    exported_tree,
     jpeg_bytes,
     parent_link,
     partnership,
@@ -17,14 +18,13 @@ from tests.adapters.gedcom.builders import (
     png_bytes,
     profile,
     qualified,
-    snapshot,
     terms,
     webp_bytes,
 )
 
 
-def darwin_household() -> TreeSnapshot:
-    return snapshot(_household_people(), _household_links(), _household_partnerships())
+def darwin_household() -> SampleTree:
+    return exported_tree(_household_people(), _household_links(), _household_partnerships())
 
 
 def _household_people() -> list[Person]:
@@ -75,14 +75,14 @@ def _household_partnerships() -> list[Partnership]:
     ]
 
 
-def every_feature_snapshot() -> TreeSnapshot:
+def every_feature_tree() -> SampleTree:
     people = [*_darwin_people(), *_edge_case_people(), *_other_family_people()]
     photos = {
         1: photo_from_bytes(jpeg_bytes()),
         2: photo_from_bytes(png_bytes()),
         9: photo_from_bytes(webp_bytes()),
     }
-    return snapshot(people, _every_link(), _every_partnership(), photos)
+    return exported_tree(people, _every_link(), _every_partnership(), photos)
 
 
 def _darwin_people() -> list[Person]:
@@ -264,7 +264,7 @@ _WORDS = (
 )
 
 
-def random_snapshot(seed: int, size: int) -> TreeSnapshot:
+def random_tree(seed: int, size: int) -> SampleTree:
     numbers = range(1, size + 1)
     people = [person(number, _random_profile(f"{seed}/{number}")) for number in numbers]
     partnerships = [
@@ -279,7 +279,7 @@ def random_snapshot(seed: int, size: int) -> TreeSnapshot:
     ]
     photographed = [number for number in numbers if _chance(f"{seed}/photo/{number}", 0.1)]
     photos = dict.fromkeys(photographed, photo_from_bytes(jpeg_bytes()))
-    return snapshot(
+    return exported_tree(
         people, [parent_link(number, *link) for number, link in enumerate(links, 1)], partnerships, photos
     )
 

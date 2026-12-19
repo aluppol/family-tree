@@ -63,6 +63,7 @@ export const en = {
       line_too_long: '{message}',
       too_complex: 'The family links in this file are too tangled to check.',
       busy: 'Another family tree file is being read right now; try again in a minute.',
+      export_busy: 'Another family tree is being exported right now; try again in a minute.',
     },
     kinship: {
       cycle: 'The child is already an ancestor of this parent.',

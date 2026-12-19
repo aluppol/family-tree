@@ -9,20 +9,28 @@ from family_tree.adapters.gedcom.gedcom7_writer import Gedcom7Writer
 from family_tree.adapters.gedcom.gedcom551_writer import Gedcom551Writer
 from family_tree.adapters.gedcom.gedzip_writer import GedzipWriter
 from family_tree.domain.enums import ParentLinkKind, PartnershipKind, Sex
-from family_tree.domain.interchange import InterchangeDocument, TreeSnapshot
+from family_tree.domain.interchange import InterchangeDocument
 from family_tree.domain.people import LifeEvent, PersonProfile
 from family_tree.domain.ports import InterchangeWriter
 from family_tree.domain.relationships import PartnershipTerms
-from tests.adapters.gedcom.builders import parent_link, person, profile, read_gedcom, snapshot
-from tests.adapters.gedcom.samples import darwin_household, every_feature_snapshot, random_snapshot
+from tests.adapters.gedcom.builders import (
+    SampleTree,
+    exported_tree,
+    parent_link,
+    person,
+    profile,
+    read_gedcom,
+    written_bytes,
+)
+from tests.adapters.gedcom.samples import darwin_household, every_feature_tree, random_tree
 
 type Comparable = dict[str, object]
-type Expectation = Callable[[TreeSnapshot], Comparable]
+type Expectation = Callable[[SampleTree], Comparable]
 
-SAMPLES: list[Callable[[], TreeSnapshot]] = [
+SAMPLES: list[Callable[[], SampleTree]] = [
     darwin_household,
-    every_feature_snapshot,
-    *(partial(random_snapshot, seed=seed, size=150) for seed in range(1, 5)),
+    every_feature_tree,
+    *(partial(random_tree, seed=seed, size=150) for seed in range(1, 5)),
 ]
 SAMPLE_IDS = ["darwin_household", "every_feature", *(f"random_{seed}" for seed in range(1, 5))]
 
@@ -42,7 +50,7 @@ def comparable(document: InterchangeDocument) -> Comparable:
     }
 
 
-def as_gedcom551(sample: TreeSnapshot) -> Comparable:
+def as_gedcom551(sample: SampleTree) -> Comparable:
     people = {
         key: replace(profile, sex=Sex.UNKNOWN) if profile.sex is Sex.OTHER else profile
         for key, profile in _profiles(sample).items()
@@ -50,11 +58,11 @@ def as_gedcom551(sample: TreeSnapshot) -> Comparable:
     return {**_relationships(sample), "people": people, "photos": {}}
 
 
-def as_gedcom7(sample: TreeSnapshot) -> Comparable:
+def as_gedcom7(sample: SampleTree) -> Comparable:
     return {**_relationships(sample), "people": _profiles(sample), "photos": {}}
 
 
-def as_gedzip(sample: TreeSnapshot) -> Comparable:
+def as_gedzip(sample: SampleTree) -> Comparable:
     photos = {f"@I{person_id}@": photo for person_id, photo in sample.photos.items()}
     return {**_relationships(sample), "people": _profiles(sample), "photos": photos}
 
@@ -69,21 +77,21 @@ FORMATS: list[tuple[InterchangeWriter, Expectation]] = [
 @pytest.mark.parametrize("sample", SAMPLES, ids=SAMPLE_IDS)
 @pytest.mark.parametrize(("writer", "expectation"), FORMATS, ids=["gedcom-5.5.1", "gedcom-7.0", "gedzip"])
 def test_reading_what_was_written_reproduces_the_tree(
-    writer: InterchangeWriter, expectation: Expectation, sample: Callable[[], TreeSnapshot]
+    writer: InterchangeWriter, expectation: Expectation, sample: Callable[[], SampleTree]
 ) -> None:
     tree = sample()
-    assert comparable(read_gedcom(writer.write(tree))) == expectation(tree)
+    assert comparable(read_gedcom(written_bytes(writer, tree))) == expectation(tree)
 
 
 @pytest.mark.parametrize("writer", [Gedcom551Writer(), Gedcom7Writer()], ids=["gedcom-5.5.1", "gedcom-7.0"])
 def test_text_that_cannot_be_split_between_words_survives_intact(writer: InterchangeWriter) -> None:
     biography = " ".join(["a @ b"] * 200) + " " * 600 + "@" * 555 + "\n" + "\n@" * 3
-    tree = snapshot([person(1, profile("Anne", "Darwin", biography=biography))])
-    assert read_gedcom(writer.write(tree)).people[0].profile.biography == biography
+    tree = exported_tree([person(1, profile("Anne", "Darwin", biography=biography))])
+    assert read_gedcom(written_bytes(writer, tree)).people[0].profile.biography == biography
 
 
 def test_co_parents_without_a_recorded_marriage_come_back_married() -> None:
-    tree = snapshot(
+    tree = exported_tree(
         [
             person(1, profile("Anne", "Darwin")),
             person(2, profile("Erasmus", "Darwin")),
@@ -91,18 +99,18 @@ def test_co_parents_without_a_recorded_marriage_come_back_married() -> None:
         ],
         [parent_link(1, 1, 3, ParentLinkKind.BIRTH), parent_link(2, 2, 3, ParentLinkKind.BIRTH)],
     )
-    partnerships = read_gedcom(Gedcom7Writer().write(tree)).partnerships
+    partnerships = read_gedcom(written_bytes(Gedcom7Writer(), tree)).partnerships
     married = PartnershipTerms(kind=PartnershipKind.MARRIAGE, start=LifeEvent())
     assert [(each.first_partner_key, each.second_partner_key, each.terms) for each in partnerships] == [
         ("@I1@", "@I2@", married)
     ]
 
 
-def _profiles(sample: TreeSnapshot) -> dict[str, PersonProfile]:
+def _profiles(sample: SampleTree) -> dict[str, PersonProfile]:
     return {f"@I{person.id}@": person.profile for person in sample.people}
 
 
-def _relationships(sample: TreeSnapshot) -> Comparable:
+def _relationships(sample: SampleTree) -> Comparable:
     links = sorted((f"@I{link.parent_id}@", f"@I{link.child_id}@", link.kind) for link in sample.parent_links)
     partnerships = Counter(
         (

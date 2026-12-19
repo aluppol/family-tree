@@ -11,7 +11,12 @@ from family_tree.adapters.gedcom.registry import writer_for
 from family_tree.adapters.identity.development import DevelopmentIdentity
 from family_tree.adapters.identity.development import write_development_identity as write_identity_files
 from family_tree.adapters.identity.tokens import JwtTokenVerifier, signing_keys_at
-from family_tree.adapters.persistence.gate import PostgresInterchangeGate
+from family_tree.adapters.persistence.exported_trees import DjangoExportedTrees
+from family_tree.adapters.persistence.gate import (
+    ONE_EXPORT_AT_A_TIME,
+    ONE_FILE_READ_AT_A_TIME,
+    PostgresInterchangeGate,
+)
 from family_tree.adapters.persistence.graph import PostgresKinshipGraph
 from family_tree.adapters.persistence.health import is_database_reachable
 from family_tree.adapters.persistence.members import DjangoMemberActivityRepository
@@ -29,7 +34,8 @@ from family_tree.domain.ports import TokenVerifier
 from family_tree.domain.services.charts import ChartService
 from family_tree.domain.services.demo import DemoSandboxService
 from family_tree.domain.services.importing import DocumentImporter
-from family_tree.domain.services.interchange import InterchangeRepositories, InterchangeService
+from family_tree.domain.services.interchange_export import InterchangeExportService
+from family_tree.domain.services.interchange_import import InterchangeImportService
 from family_tree.domain.services.kinship import KinshipService
 from family_tree.domain.services.members import MemberService
 from family_tree.domain.services.people import PeopleService
@@ -47,7 +53,8 @@ class Container:
     kinship: KinshipService
     charts: ChartService
     photos: PhotoService
-    interchange: InterchangeService
+    interchange_import: InterchangeImportService
+    interchange_export: InterchangeExportService
     demo: DemoSandboxService
     members: MemberService
     database_probe: Callable[[], bool]
@@ -64,7 +71,9 @@ class _Adapters:
     graph: PostgresKinshipGraph
     meter: PostgresWorkspaceMeter
     member_activity: DjangoMemberActivityRepository
-    interchange_gate: PostgresInterchangeGate
+    file_reading_gate: PostgresInterchangeGate
+    export_gate: PostgresInterchangeGate
+    exported_trees: DjangoExportedTrees
 
 
 @cache
@@ -83,7 +92,8 @@ def container() -> Container:
             people=adapters.people,
             photos=adapters.photos,
         ),
-        interchange=_interchange_service(adapters, workspaces),
+        interchange_import=_interchange_import_service(adapters, workspaces),
+        interchange_export=_interchange_export_service(adapters, workspaces),
         demo=DemoSandboxService(unit_of_work=adapters.unit_of_work, trees=adapters.trees),
         members=MemberService(unit_of_work=adapters.unit_of_work, activity=adapters.member_activity),
         database_probe=partial(is_database_reachable, DATABASE_ALIAS),
@@ -105,7 +115,9 @@ def _adapters(database_alias: str) -> _Adapters:
         graph=PostgresKinshipGraph(database_alias),
         meter=PostgresWorkspaceMeter(database_alias),
         member_activity=DjangoMemberActivityRepository(database_alias),
-        interchange_gate=PostgresInterchangeGate(database_alias),
+        file_reading_gate=PostgresInterchangeGate(database_alias, ONE_FILE_READ_AT_A_TIME),
+        export_gate=PostgresInterchangeGate(database_alias, ONE_EXPORT_AT_A_TIME),
+        exported_trees=DjangoExportedTrees(database_alias),
     )
 
 
@@ -159,19 +171,25 @@ def _kinship_service(adapters: _Adapters, workspaces: WorkspaceService) -> Kinsh
     )
 
 
-def _interchange_service(adapters: _Adapters, workspaces: WorkspaceService) -> InterchangeService:
-    return InterchangeService(
+def _interchange_import_service(
+    adapters: _Adapters, workspaces: WorkspaceService
+) -> InterchangeImportService:
+    return InterchangeImportService(
         unit_of_work=adapters.unit_of_work,
         workspaces=workspaces,
-        gate=adapters.interchange_gate,
+        gate=adapters.file_reading_gate,
         reader=GedcomReader(),
-        writer_for=writer_for,
         importer=_importer(adapters),
-        repositories=InterchangeRepositories(
-            trees=adapters.trees,
-            people=adapters.people,
-            parent_links=adapters.parent_links,
-            partnerships=adapters.partnerships,
-            photos=adapters.photos,
-        ),
+        trees=adapters.trees,
+    )
+
+
+def _interchange_export_service(
+    adapters: _Adapters, workspaces: WorkspaceService
+) -> InterchangeExportService:
+    return InterchangeExportService(
+        workspaces=workspaces,
+        gate=adapters.export_gate,
+        exported_trees=adapters.exported_trees,
+        writer_for=writer_for,
     )

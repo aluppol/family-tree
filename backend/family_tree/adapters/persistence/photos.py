@@ -1,5 +1,3 @@
-from collections.abc import Mapping
-
 from django.db.models import QuerySet
 from django.db.models.functions import Now
 
@@ -29,9 +27,6 @@ class DjangoPhotoStore:
 
     def has_photo(self, tree_id: TreeId, person_id: PersonId) -> bool:
         return self._in_tree(tree_id).filter(person_id=person_id).exists()
-
-    def all(self, tree_id: TreeId) -> Mapping[PersonId, Photo]:
-        return {PersonId(record.person_id): PhotoMapper.to_photo(record) for record in self._in_tree(tree_id)}
 
     def _records(self) -> QuerySet[PersonPhotoRecord]:
         return PersonPhotoRecord.objects.using(self._database)

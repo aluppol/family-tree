@@ -4,6 +4,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from django.db import connections
+from django.test.utils import CaptureQueriesContext
 from rest_framework.test import APIClient
 
 from family_tree.adapters.demo.bundled import DEMO_FAMILY_FILE
@@ -41,6 +43,7 @@ SMALL_FAMILY = b"""0 HEAD
 2 DATE 18 APR 1796
 0 TRLR
 """
+SMALL_PHOTO = b"\xff\xd8\xff" + bytes(32)
 
 
 def test_preview_reports_without_saving(member: APIClient) -> None:
@@ -88,6 +91,7 @@ def test_rejects_a_request_without_a_file(member: APIClient) -> None:
     assert (response.status_code, list(response.json()["error"]["fields"])) == (400, ["file"])
 
 
+@pytest.mark.django_db(transaction=True)
 @pytest.mark.parametrize(
     ("export_format", "filename", "content_type"),
     [
@@ -96,37 +100,61 @@ def test_rejects_a_request_without_a_file(member: APIClient) -> None:
         ("gedzip", "family-tree.gdz", "application/zip"),
     ],
 )
-def test_exports_download_as_files(
+def test_exports_download_as_files_of_the_length_they_announce(
     member: APIClient, export_format: str, filename: str, content_type: str
 ) -> None:
     upload(member, "/api/gedcom/import/", SMALL_FAMILY)
     response = member.get("/api/gedcom/export/", {"format": export_format})
     assert (response.status_code, response["Content-Type"]) == (200, content_type)
-    assert response["Content-Disposition"] == f'attachment; filename="{filename}"'
+    assert (response["Content-Disposition"], response["Cache-Control"]) == (
+        f'attachment; filename="{filename}"',
+        "no-store",
+    )
+    assert int(response["Content-Length"]) == len(response.getvalue())
 
 
 def test_rejects_an_unknown_export_format(member: APIClient) -> None:
     assert member.get("/api/gedcom/export/", {"format": "csv"}).status_code == 400
 
 
+@pytest.mark.django_db(transaction=True)
 @pytest.mark.parametrize("export_format", ["gedcom-5.5.1", "gedcom-7.0", "gedzip"])
 def test_an_export_imports_back_without_losses(
     member: APIClient, other_member: APIClient, export_format: str
 ) -> None:
     upload(member, "/api/gedcom/import/", DEMO_FAMILY_FILE.read_bytes())
-    exported = member.get("/api/gedcom/export/", {"format": export_format}).content
+    exported = member.get("/api/gedcom/export/", {"format": export_format}).getvalue()
     response = upload(other_member, "/api/gedcom/import/", exported, name="export.bin")
     assert (response.status_code, response.json()["skipped"]) == (201, [])
     assert snapshot(other_member) == snapshot(member)
 
 
+@pytest.mark.django_db(transaction=True)
 def test_a_gedzip_export_carries_photos(member: APIClient) -> None:
     upload(member, "/api/gedcom/import/", SMALL_FAMILY)
-    home = member.get("/api/workspace/").json()["home_person_id"]
-    member.put(f"/api/people/{home}/photo/", b"\xff\xd8\xff" + bytes(32), content_type="image/jpeg")
-    archive = zipfile.ZipFile(io.BytesIO(member.get("/api/gedcom/export/", {"format": "gedzip"}).content))
+    add_a_photo_to_the_home_person(member)
+    archive = zipfile.ZipFile(io.BytesIO(member.get("/api/gedcom/export/", {"format": "gedzip"}).getvalue()))
     photos = [Path(name).suffix for name in archive.namelist() if name != "gedcom.ged"]
     assert photos == [".jpg"]
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize(
+    ("export_format", "reads_photos"), [("gedcom-5.5.1", False), ("gedcom-7.0", False), ("gedzip", True)]
+)
+def test_only_a_gedzip_export_reads_photos(member: APIClient, export_format: str, reads_photos: bool) -> None:
+    upload(member, "/api/gedcom/import/", SMALL_FAMILY)
+    add_a_photo_to_the_home_person(member)
+    with CaptureQueriesContext(connections["default"]) as queries:
+        response = member.get("/api/gedcom/export/", {"format": export_format})
+    photo_queries = [query["sql"] for query in queries.captured_queries if "person_photo" in query["sql"]]
+    assert (response.status_code, bool(photo_queries)) == (200, reads_photos)
+    assert response.getvalue()
+
+
+def add_a_photo_to_the_home_person(client: APIClient) -> None:
+    home = client.get("/api/workspace/").json()["home_person_id"]
+    assert client.put(f"/api/people/{home}/photo/", SMALL_PHOTO, content_type="image/jpeg").status_code == 204
 
 
 def snapshot(client: APIClient) -> list[tuple[Any, ...]]:

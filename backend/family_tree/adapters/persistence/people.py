@@ -56,8 +56,5 @@ class DjangoPersonRepository:
         first_id = self._in_tree(tree_id).order_by(*NAME_ORDER).values_list("id", flat=True).first()
         return None if first_id is None else PersonId(first_id)
 
-    def all(self, tree_id: TreeId) -> list[Person]:
-        return [PersonMapper.to_entity(record) for record in self._in_tree(tree_id).order_by("id")]
-
     def _in_tree(self, tree_id: TreeId) -> QuerySet[PersonRecord]:
         return PersonRecord.objects.using(self._database).filter(tree_id=tree_id)
