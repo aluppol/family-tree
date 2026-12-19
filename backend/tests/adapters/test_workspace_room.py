@@ -1,4 +1,5 @@
 import secrets
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, wait
 
 import pytest
@@ -29,7 +30,7 @@ from family_tree.domain.photos import photo_from_bytes
 from family_tree.domain.relationships import PartnershipTerms
 from family_tree.domain.services.workspaces import MAX_GUEST_WORKSPACES
 from family_tree.domain.workspaces import WorkspaceOwner
-from tests.api.builders import random_jpeg
+from tests.api.builders import PHOTO_CONTENTS, random_jpeg
 from tests.concurrency import STILL_WAITING_SECONDS, WAIT_SECONDS, held_open, run_and_commit
 
 DATABASE = "default"
@@ -57,12 +58,13 @@ def test_counts_the_people_and_relationships_of_one_tree_only() -> None:
 
 
 @pytest.mark.django_db
-def test_stored_bytes_grow_by_the_size_of_a_photo() -> None:
+@pytest.mark.parametrize("jpeg_of_size", PHOTO_CONTENTS)
+def test_stored_bytes_grow_by_the_size_of_a_photo(jpeg_of_size: Callable[[int], bytes]) -> None:
     tree = new_tree("photographed")
     assert usage(tree, UsageMeasure.STORED_BYTES) == 0
     person = DjangoPersonRepository(DATABASE).add(tree, profile())
     before = usage(tree, UsageMeasure.STORED_BYTES)
-    DjangoPhotoStore(DATABASE).save(tree, person.id, photo_from_bytes(random_jpeg(PHOTO_BYTES)))
+    DjangoPhotoStore(DATABASE).save(tree, person.id, photo_from_bytes(jpeg_of_size(PHOTO_BYTES)))
     growth = usage(tree, UsageMeasure.STORED_BYTES) - before
     assert PHOTO_BYTES <= growth <= PHOTO_BYTES + PHOTO_SIZE_OVERHEAD
 

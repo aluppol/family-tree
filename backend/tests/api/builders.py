@@ -2,6 +2,7 @@ import io
 import os
 from typing import Any
 
+import pytest
 from rest_framework.test import APIClient
 
 from family_tree.adapters.persistence.trees import DjangoFamilyTreeRepository
@@ -103,6 +104,16 @@ def put_photo(client: APIClient, person_id: int, content: bytes, content_type: s
 
 def random_jpeg(size: int) -> bytes:
     return JPEG_SIGNATURE + os.urandom(size - len(JPEG_SIGNATURE))
+
+
+def compressible_jpeg(size: int) -> bytes:
+    return JPEG_SIGNATURE + bytes(size - len(JPEG_SIGNATURE))
+
+
+PHOTO_CONTENTS = [
+    pytest.param(random_jpeg, id="random photo"),
+    pytest.param(compressible_jpeg, id="photo that compresses"),
+]
 
 
 def open_sandbox(client_for: ClientFactory, session_id: str) -> tuple[APIClient, FamilyTree]:

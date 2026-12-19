@@ -20,6 +20,7 @@ from family_tree.domain.people import LifeEvent, PersonProfile
 from family_tree.domain.photos import MAX_PHOTO_BYTES, photo_from_bytes
 from family_tree.domain.workspaces import FamilyTree, Principal, WorkspaceOwner
 from tests.api.builders import (
+    PHOTO_CONTENTS,
     add_person,
     error_code,
     error_message,
@@ -150,12 +151,15 @@ def test_a_guest_links_people_up_to_the_relationship_limit(client_for: ClientFac
     assert measured(tree, UsageMeasure.RELATIONSHIPS) == RELATIONSHIP_CEILING
 
 
-def test_a_photo_that_would_overfill_the_sandbox_is_refused(client_for: ClientFactory) -> None:
+@pytest.mark.parametrize("jpeg_of_size", PHOTO_CONTENTS)
+def test_a_photo_that_would_overfill_the_sandbox_is_refused(
+    client_for: ClientFactory, jpeg_of_size: Callable[[int], bytes]
+) -> None:
     visitor, _ = open_sandbox(client_for, "photos-1")
     first, second = add_person(visitor, "First"), add_person(visitor, "Second")
-    assert put_photo(visitor, first, random_jpeg(LARGE_PHOTO_BYTES)) == 204
+    assert put_photo(visitor, first, jpeg_of_size(LARGE_PHOTO_BYTES)) == 204
     refused = visitor.put(
-        f"/api/people/{second}/photo/", random_jpeg(LARGE_PHOTO_BYTES), content_type="image/jpeg"
+        f"/api/people/{second}/photo/", jpeg_of_size(LARGE_PHOTO_BYTES), content_type="image/jpeg"
     )
     assert (refused.status_code, error_code(refused), error_message(refused)) == (
         400,
@@ -236,12 +240,15 @@ def test_a_member_links_people_up_to_the_relationship_limit(member: APIClient) -
     )
 
 
-def test_a_photo_that_would_overfill_a_member_tree_is_refused(client_for: ClientFactory) -> None:
+@pytest.mark.parametrize("jpeg_of_size", PHOTO_CONTENTS)
+def test_a_photo_that_would_overfill_a_member_tree_is_refused(
+    client_for: ClientFactory, jpeg_of_size: Callable[[int], bytes]
+) -> None:
     photographer = client_for("photographer")
     newcomer = add_person(photographer, "Newcomer")
     fill_with_photos(member_tree("photographer"), room_left=LARGE_PHOTO_BYTES - 1)
     refused = photographer.put(
-        f"/api/people/{newcomer}/photo/", random_jpeg(LARGE_PHOTO_BYTES), content_type="image/jpeg"
+        f"/api/people/{newcomer}/photo/", jpeg_of_size(LARGE_PHOTO_BYTES), content_type="image/jpeg"
     )
     assert (refused.status_code, error_code(refused), error_message(refused)) == (
         400,

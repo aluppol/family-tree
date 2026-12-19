@@ -17,7 +17,7 @@ SELECT (SELECT count(*) FROM parent_link WHERE tree_id = %(tree)s)
 SELECT (SELECT coalesce(sum(pg_column_size(person.*)), 0) FROM person WHERE tree_id = %(tree)s)
      + (SELECT coalesce(sum(pg_column_size(parent_link.*)), 0) FROM parent_link WHERE tree_id = %(tree)s)
      + (SELECT coalesce(sum(pg_column_size(partnership.*)), 0) FROM partnership WHERE tree_id = %(tree)s)
-     + (SELECT coalesce(sum(pg_column_size(content)), 0) FROM person_photo WHERE tree_id = %(tree)s)
+     + (SELECT coalesce(sum(octet_length(content)), 0) FROM person_photo WHERE tree_id = %(tree)s)
 """,
     }
 )
