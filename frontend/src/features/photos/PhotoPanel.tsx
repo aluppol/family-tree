@@ -7,9 +7,9 @@ import { useRemovePhoto, useUploadPhoto } from './photoMutations';
 import { PhotoView } from './PhotoView';
 import { usePhotoPreparation } from './usePhotoPreparation';
 
-export function PhotoPanel({ person }: { person: Person }): ReactElement {
+export function PhotoPanel({ treeId, person }: { treeId: number; person: Person }): ReactElement {
   const { preparation, prepare, discard } = usePhotoPreparation();
-  const uploadPhoto = useUploadPhoto();
+  const uploadPhoto = useUploadPhoto(treeId);
   const [isConfirmingRemoval, setIsConfirmingRemoval] = useState(false);
   function handleSave(): void {
     if (preparation.status === 'prepared' && !uploadPhoto.isPending) {
@@ -23,6 +23,7 @@ export function PhotoPanel({ person }: { person: Person }): ReactElement {
   return (
     <>
       <PhotoView
+        treeId={treeId}
         person={person}
         preparation={preparation}
         isSaving={uploadPhoto.isPending}
@@ -32,14 +33,14 @@ export function PhotoPanel({ person }: { person: Person }): ReactElement {
         onDiscard={discard}
         onRemove={() => { setIsConfirmingRemoval(true); }}
       />
-      {isConfirmingRemoval && <RemovePhotoDialog person={person} onClose={() => { setIsConfirmingRemoval(false); }} />}
+      {isConfirmingRemoval && <RemovePhotoDialog treeId={treeId} person={person} onClose={() => { setIsConfirmingRemoval(false); }} />}
     </>
   );
 }
 
-function RemovePhotoDialog({ person, onClose }: { person: Person; onClose: () => void }): ReactElement {
+function RemovePhotoDialog({ treeId, person, onClose }: { treeId: number; person: Person; onClose: () => void }): ReactElement {
   const t = useT();
-  const removePhoto = useRemovePhoto();
+  const removePhoto = useRemovePhoto(treeId);
   function handleConfirm(): void {
     removePhoto.mutate(person, { onSuccess: onClose });
   }

@@ -23,6 +23,7 @@ const EXPORT_CHOICES: readonly ExportChoice[] = [
 ];
 
 export interface TransferViewProps {
+  treeId: number;
   step: ImportStep;
   largestUploadBytes: number | undefined;
   onFileSelect: (file: File) => void;
@@ -30,7 +31,7 @@ export interface TransferViewProps {
   onStartOver: () => void;
 }
 
-export function TransferView({ step, largestUploadBytes, onFileSelect, onImport, onStartOver }: TransferViewProps): ReactElement {
+export function TransferView({ treeId, step, largestUploadBytes, onFileSelect, onImport, onStartOver }: TransferViewProps): ReactElement {
   const t = useT();
   return (
     <PageContainer>
@@ -38,9 +39,9 @@ export function TransferView({ step, largestUploadBytes, onFileSelect, onImport,
       <div className={styles.columns}>
         <CardSection title={t('transfer.importSection')}>
           <p className={styles.explanation}>{importExplanation(t, largestUploadBytes)}</p>
-          <ImportStepView step={step} onFileSelect={onFileSelect} onImport={onImport} onStartOver={onStartOver} />
+          <ImportStepView treeId={treeId} step={step} onFileSelect={onFileSelect} onImport={onImport} onStartOver={onStartOver} />
         </CardSection>
-        <ExportSection />
+        <ExportSection treeId={treeId} />
       </div>
     </PageContainer>
   );
@@ -50,7 +51,7 @@ function importExplanation(t: Translate, largestUploadBytes: number | undefined)
   return largestUploadBytes === undefined ? t('transfer.importExplanation') : t('transfer.importExplanationWithLimit', { megabytes: largestUploadBytes / MEGABYTE });
 }
 
-function ExportSection(): ReactElement {
+function ExportSection({ treeId }: { treeId: number }): ReactElement {
   const t = useT();
   return (
     <CardSection title={t('transfer.exportSection')}>
@@ -58,7 +59,7 @@ function ExportSection(): ReactElement {
       <ul className={styles.exportChoices}>
         {EXPORT_CHOICES.map((choice) => (
           <li key={choice.format} className={styles.exportChoice}>
-            <ButtonAnchor href={gedcomExportUrl(choice.format)} download>
+            <ButtonAnchor href={gedcomExportUrl(treeId, choice.format)} download>
               <Icon name="download" />
               {choice.label}
             </ButtonAnchor>

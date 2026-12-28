@@ -1,0 +1,78 @@
+@use '../../design/media';
+
+.treeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+
+  @include media.narrow {
+    grid-template-columns: 1fr;
+  }
+}
+
+.treeCard {
+  display: grid;
+  gap: var(--space-1);
+  height: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+
+  &:hover {
+    border-color: var(--color-accent);
+    box-shadow: var(--shadow-raised);
+  }
+}
+
+.treeName {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.peopleCount {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.memberNames {
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.loadMore {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-6);
+}
+
+.startForm {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.startActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.startRefusal {
+  margin: 0;
+}
+
+.inviteHint {
+  margin: var(--space-5) 0 0;
+  color: var(--color-text-muted);
+}

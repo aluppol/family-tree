@@ -2,6 +2,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, test } from 'vitest';
 import { LANGUAGE_STORAGE_KEY } from '../../i18n/languageMemory';
+import { DARWIN_TREE_PATH } from '../../test/fixtures';
 import { setUpMockServer } from '../../test/mockServer';
 import { renderApp } from '../../test/renderApp';
 import { LanguageFlag } from './LanguageFlag';
@@ -19,7 +20,7 @@ function languageButtons(): HTMLElement[] {
 }
 
 test('the header shows three flags, English first and chosen on a first visit', async () => {
-  renderApp('/people');
+  renderApp(`${DARWIN_TREE_PATH}/people`);
   expect(await screen.findByRole('heading', { level: 1, name: 'People' })).toBeInTheDocument();
   const buttons = languageButtons();
   expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual(['English', 'Русский', 'Српски']);
@@ -31,14 +32,14 @@ test('the header shows three flags, English first and chosen on a first visit', 
 });
 
 test('one click switches the whole page to Russian on the same address and remembers it', async () => {
-  const { user, router } = renderApp('/people');
+  const { user, router } = renderApp(`${DARWIN_TREE_PATH}/people`);
   expect(await screen.findByRole('heading', { level: 1, name: 'People' })).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Русский' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Люди' })).toBeInTheDocument();
   expect(within(screen.getByRole('navigation', { name: 'Основная навигация' })).getByRole('link', { name: 'Импорт и экспорт' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Русский' })).toHaveAttribute('aria-current', 'true');
   expect(screen.getByRole('button', { name: 'English' })).not.toHaveAttribute('aria-current');
-  expect(router.state.location.pathname).toBe('/people');
+  expect(router.state.location.pathname).toBe(`${DARWIN_TREE_PATH}/people`);
   expect(document.documentElement.lang).toBe('ru');
   await waitFor(() => {
     expect(document.title).toBe('Люди · Семейное древо');
@@ -47,17 +48,17 @@ test('one click switches the whole page to Russian on the same address and remem
 });
 
 test('switching keeps what was typed into a form', async () => {
-  const { user, router } = renderApp('/people/new');
+  const { user, router } = renderApp(`${DARWIN_TREE_PATH}/people/new`);
   const givenNames = await screen.findByRole('textbox', { name: 'Given names' });
   await user.type(givenNames, 'Ljubica');
   await user.click(screen.getByRole('button', { name: 'Српски' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Нова особа' })).toBeInTheDocument();
   expect(screen.getByRole('textbox', { name: 'Име' })).toHaveValue('Ljubica');
-  expect(router.state.location.pathname).toBe('/people/new');
+  expect(router.state.location.pathname).toBe(`${DARWIN_TREE_PATH}/people/new`);
 });
 
 test('a client-side form message follows the language after a failed submit', async () => {
-  const { user } = renderApp('/people/new');
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/new`);
   await user.click(await screen.findByRole('button', { name: 'Add person' }));
   expect(screen.getByText('Enter a given name or a surname.')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Русский' }));
@@ -65,10 +66,10 @@ test('a client-side form message follows the language after a failed submit', as
 });
 
 test('the chosen language is used again after a reload', async () => {
-  const first = renderApp('/people');
+  const first = renderApp(`${DARWIN_TREE_PATH}/people`);
   await first.user.click(await screen.findByRole('button', { name: 'Српски' }));
   cleanup();
-  renderApp('/people');
+  renderApp(`${DARWIN_TREE_PATH}/people`);
   expect(await screen.findByRole('heading', { level: 1, name: 'Особе' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Српски' })).toHaveAttribute('aria-current', 'true');
   expect(document.documentElement.lang).toBe('sr');

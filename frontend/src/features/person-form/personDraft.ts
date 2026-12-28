@@ -46,6 +46,8 @@ const SERVER_FIELD_PATHS: readonly (readonly [string, PersonDraftField])[] = [
 
 const NO_DATE: DateParse = { date: null, problem: null };
 
+const PERSON_CHANGED_MEANWHILE = 'person.changed_meanwhile';
+
 export function draftFromProfile(profile: PersonProfile): PersonDraft {
   return {
     givenNames: profile.given_names,
@@ -86,6 +88,10 @@ export function serverFieldErrors(error: unknown): PersonFormErrors {
     }
   }
   return errors;
+}
+
+export function hasPersonChangedMeanwhile(error: unknown): boolean {
+  return error instanceof ApiError && error.code === PERSON_CHANGED_MEANWHILE;
 }
 
 function profileOf(draft: PersonDraft, birthDate: DateParse, deathDate: DateParse): PersonProfile {

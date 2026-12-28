@@ -8,16 +8,17 @@ import { useChangeParentLinkKind } from './kinshipQueries';
 import { type ParentLinkRelation, parentLinkKindOptions } from './relations';
 
 export interface ChangeParentLinkKindDialogProps {
+  treeId: number;
   person: Person;
   relation: ParentLinkRelation;
   relative: ParentRelation;
   onClose: () => void;
 }
 
-export function ChangeParentLinkKindDialog({ person, relation, relative, onClose }: ChangeParentLinkKindDialogProps): ReactElement {
+export function ChangeParentLinkKindDialog({ treeId, person, relation, relative, onClose }: ChangeParentLinkKindDialogProps): ReactElement {
   const t = useT();
   const [kind, setKind] = useState<ParentLinkKind>(relative.kind);
-  const changeKind = useChangeParentLinkKind();
+  const changeKind = useChangeParentLinkKind(treeId);
   function handleSubmit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
     if (!changeKind.isPending) {

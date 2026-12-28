@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import datetime
 
 from family_tree.domain.dates import GenealogicalDate
 from family_tree.domain.enums import Sex
@@ -52,6 +53,13 @@ class Person:
     id: PersonId
     tree_id: TreeId
     profile: PersonProfile
+    updated_at: datetime
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class PersonChange:
+    profile: PersonProfile
+    edited_version: datetime
 
 
 def _require_a_name(given_names: str, surname: str) -> None:

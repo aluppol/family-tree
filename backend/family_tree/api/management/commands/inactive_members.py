@@ -18,7 +18,7 @@ class Command(BaseCommand):
     def handle(self, *_args: Any, **options: Any) -> None:
         period = inactivity_period_of(options["days"])
         members = container().members
-        inactive = members.inactive_members(period)
+        inactive = members.list_inactive_members(period)
         self.stdout.write(f"Members: {members.count_members()}.")
         self.stdout.write(f"Inactive for at least {period.days} day(s): {len(inactive)}.")
         for activity in inactive:

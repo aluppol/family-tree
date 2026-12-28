@@ -18,6 +18,7 @@ export interface RelativeEntry {
 }
 
 export interface RelativesViewProps {
+  treeId: number;
   title: string;
   addLabel: string;
   emptyText: string;
@@ -26,7 +27,7 @@ export interface RelativesViewProps {
   onAdd: () => void;
 }
 
-export function RelativesView({ title, addLabel, emptyText, editLabel, entries, onAdd }: RelativesViewProps): ReactElement {
+export function RelativesView({ treeId, title, addLabel, emptyText, editLabel, entries, onAdd }: RelativesViewProps): ReactElement {
   const addButtonRef = useRef<HTMLButtonElement>(null);
   useFocusRescueAfterRemoval(entries.length, addButtonRef);
   const addButton = (
@@ -42,7 +43,7 @@ export function RelativesView({ title, addLabel, emptyText, editLabel, entries, 
       ) : (
         <ul className={styles.relatives}>
           {entries.map((entry) => (
-            <RelativeRow key={entry.key} entry={entry} editLabel={editLabel} />
+            <RelativeRow key={entry.key} treeId={treeId} entry={entry} editLabel={editLabel} />
           ))}
         </ul>
       )}
@@ -50,15 +51,15 @@ export function RelativesView({ title, addLabel, emptyText, editLabel, entries, 
   );
 }
 
-function RelativeRow({ entry, editLabel }: { entry: RelativeEntry; editLabel: string }): ReactElement {
+function RelativeRow({ treeId, entry, editLabel }: { treeId: number; entry: RelativeEntry; editLabel: string }): ReactElement {
   const t = useT();
   const name = fullName(t, entry.person);
   const lifeYears = formatLifeYears(t, entry.person);
   return (
     <li className={styles.relative}>
-      <Avatar person={entry.person} size="small" />
+      <Avatar treeId={treeId} person={entry.person} size="small" />
       <div className={styles.relativeText}>
-        <Link to={profilePath(entry.person.id)} className={styles.relativeName}>
+        <Link to={profilePath(treeId, entry.person.id)} className={styles.relativeName}>
           {name}
         </Link>
         <span className={styles.relativeMeta}>

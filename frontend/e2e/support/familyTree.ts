@@ -1,8 +1,17 @@
 import { type Locator, type Page, expect } from '@playwright/test';
+import type { FamilyTreeChoice } from '../../src/api/types';
 
 export const HOME_PERSON_NAME = 'Nicholas Alexandrovich Romanov';
 
 export const TOWER_TIMEOUT = 20_000;
+
+export async function sandboxPath(page: Page, pagePath: string): Promise<string> {
+  const response = await page.request.get('/api/trees/');
+  expect(response.status()).toBe(200);
+  const familyTreeChoice = (await response.json()) as FamilyTreeChoice;
+  expect(familyTreeChoice.last_opened_tree_id).not.toBeNull();
+  return `/trees/${String(familyTreeChoice.last_opened_tree_id)}${pagePath}`;
+}
 
 export async function openHomeTower(page: Page): Promise<void> {
   await page.goto('/');
@@ -19,7 +28,7 @@ export async function openHomeCards(page: Page): Promise<void> {
 
 export async function switchToCards(page: Page): Promise<void> {
   await page.getByRole('navigation', { name: 'Tree view' }).getByRole('link', { name: 'Cards' }).click();
-  await page.waitForURL(/\/tree\/\d+$/);
+  await page.waitForURL(/\/cards\/\d+$/);
 }
 
 export function familyTreeOf(page: Page, focusName: string): Locator {
@@ -45,7 +54,7 @@ export async function deleteEveryoneMatching(page: Page, search: string): Promis
 }
 
 async function countMatches(page: Page, search: string): Promise<number> {
-  await page.goto(`/people?search=${encodeURIComponent(search)}`);
+  await page.goto(await sandboxPath(page, `/people?search=${encodeURIComponent(search)}`));
   const status = page.getByText(new RegExp(`(Showing \\d+ of (\\d+) people matching “${search}”)|(No one matches “${search}”)`)).first();
   await expect(status).toBeVisible();
   const total = /of (\d+) people/.exec(await status.innerText())?.[1];

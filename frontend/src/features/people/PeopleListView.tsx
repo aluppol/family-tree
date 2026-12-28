@@ -4,7 +4,7 @@ import type { PersonSummary } from '../../api/types';
 import { Avatar, Button, ButtonLink, EmptyState, ErrorState, Icon, LoadingState, PageContainer, PageHeader, TextField } from '../../design/components';
 import { useT } from '../../i18n/languageContext';
 import type { Translate } from '../../i18n/translate';
-import { NEW_PERSON_PATH, TRANSFER_PATH, profilePath } from '../../routePaths';
+import { newPersonPath, profilePath, transferPath } from '../../routePaths';
 import { formatLifeYears } from '../dates/format';
 import styles from './PeopleList.module.scss';
 import { fullName } from './personName';
@@ -22,33 +22,34 @@ export interface FoundPeople {
 export type PeopleListing = { status: 'loading' } | { status: 'error'; error: unknown; onRetry: () => void } | FoundPeople;
 
 export interface PeopleListViewProps {
+  treeId: number;
   searchText: string;
   onSearchTextChange: (text: string) => void;
   search: string;
   listing: PeopleListing;
 }
 
-export function PeopleListView({ searchText, onSearchTextChange, search, listing }: PeopleListViewProps): ReactElement {
+export function PeopleListView({ treeId, searchText, onSearchTextChange, search, listing }: PeopleListViewProps): ReactElement {
   const t = useT();
   function handleClearSearch(): void {
     onSearchTextChange('');
   }
   return (
     <PageContainer>
-      <PageHeader title={t('people.title')} description={t('people.description')} actions={<AddPersonLink />} />
+      <PageHeader title={t('people.title')} description={t('people.description')} actions={<AddPersonLink treeId={treeId} />} />
       <PeopleSearchForm text={searchText} onTextChange={onSearchTextChange} />
       <p className={styles.status} aria-live="polite">
         {listingAnnouncement(t, listing, search)}
       </p>
-      <PeopleListingView search={search} listing={listing} onClearSearch={handleClearSearch} />
+      <PeopleListingView treeId={treeId} search={search} listing={listing} onClearSearch={handleClearSearch} />
     </PageContainer>
   );
 }
 
-function AddPersonLink(): ReactElement {
+function AddPersonLink({ treeId }: { treeId: number }): ReactElement {
   const t = useT();
   return (
-    <ButtonLink to={NEW_PERSON_PATH} variant="primary">
+    <ButtonLink to={newPersonPath(treeId)} variant="primary">
       <Icon name="plus" />
       {t('people.addPerson')}
     </ButtonLink>
@@ -71,12 +72,13 @@ function PeopleSearchForm({ text, onTextChange }: { text: string; onTextChange: 
 }
 
 interface PeopleListingViewProps {
+  treeId: number;
   search: string;
   listing: PeopleListing;
   onClearSearch: () => void;
 }
 
-function PeopleListingView({ search, listing, onClearSearch }: PeopleListingViewProps): ReactElement {
+function PeopleListingView({ treeId, search, listing, onClearSearch }: PeopleListingViewProps): ReactElement {
   const t = useT();
   switch (listing.status) {
     case 'loading':
@@ -84,18 +86,18 @@ function PeopleListingView({ search, listing, onClearSearch }: PeopleListingView
     case 'error':
       return <ErrorState error={listing.error} onRetry={listing.onRetry} />;
     case 'ready':
-      return listing.people.length === 0 ? <NoPeopleView search={search} onClearSearch={onClearSearch} /> : <FoundPeopleView listing={listing} />;
+      return listing.people.length === 0 ? <NoPeopleView treeId={treeId} search={search} onClearSearch={onClearSearch} /> : <FoundPeopleView treeId={treeId} listing={listing} />;
   }
 }
 
-function FoundPeopleView({ listing }: { listing: FoundPeople }): ReactElement {
+function FoundPeopleView({ treeId, listing }: { treeId: number; listing: FoundPeople }): ReactElement {
   const t = useT();
   return (
     <>
       <ul className={styles.personGrid} aria-label={t('people.listLabel')} aria-busy={listing.isRefreshing}>
         {listing.people.map((person) => (
           <li key={person.id}>
-            <PersonCardLink person={person} />
+            <PersonCardLink treeId={treeId} person={person} />
           </li>
         ))}
       </ul>
@@ -110,12 +112,12 @@ function FoundPeopleView({ listing }: { listing: FoundPeople }): ReactElement {
   );
 }
 
-function PersonCardLink({ person }: { person: PersonSummary }): ReactElement {
+function PersonCardLink({ treeId, person }: { treeId: number; person: PersonSummary }): ReactElement {
   const t = useT();
   const lifeYears = formatLifeYears(t, person);
   return (
-    <Link to={profilePath(person.id)} className={styles.personCard}>
-      <Avatar person={person} />
+    <Link to={profilePath(treeId, person.id)} className={styles.personCard}>
+      <Avatar treeId={treeId} person={person} />
       <span className={styles.personText}>
         <span className={styles.personName}>{fullName(t, person)}</span>{' '}
         {lifeYears !== '' && <span className={styles.lifeYears}>{lifeYears}</span>}
@@ -124,7 +126,7 @@ function PersonCardLink({ person }: { person: PersonSummary }): ReactElement {
   );
 }
 
-function NoPeopleView({ search, onClearSearch }: { search: string; onClearSearch: () => void }): ReactElement {
+function NoPeopleView({ treeId, search, onClearSearch }: { treeId: number; search: string; onClearSearch: () => void }): ReactElement {
   const t = useT();
   if (search !== '') {
     return (
@@ -134,18 +136,18 @@ function NoPeopleView({ search, onClearSearch }: { search: string; onClearSearch
     );
   }
   return (
-    <EmptyState icon="people" title={t('people.emptyTitle')} actions={<EmptyTreeActions />}>
+    <EmptyState icon="people" title={t('people.emptyTitle')} actions={<EmptyTreeActions treeId={treeId} />}>
       <p>{t('people.emptyMessage')}</p>
     </EmptyState>
   );
 }
 
-function EmptyTreeActions(): ReactElement {
+function EmptyTreeActions({ treeId }: { treeId: number }): ReactElement {
   const t = useT();
   return (
     <>
-      <AddPersonLink />
-      <ButtonLink to={TRANSFER_PATH}>{t('people.importGedcom')}</ButtonLink>
+      <AddPersonLink treeId={treeId} />
+      <ButtonLink to={transferPath(treeId)}>{t('people.importGedcom')}</ButtonLink>
     </>
   );
 }

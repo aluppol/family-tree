@@ -20,6 +20,7 @@ class DevelopmentIdentity:
     issuer: str
     audience: str
     role: Role
+    subject: str
 
 
 def write_development_identity(directory: Path, identity: DevelopmentIdentity) -> None:
@@ -28,21 +29,30 @@ def write_development_identity(directory: Path, identity: DevelopmentIdentity) -
     public_jwk = json.loads(RSAAlgorithm.to_jwk(private_key.public_key())) | {"kid": key_id, "use": "sig"}
     token = jwt.encode(_claims(identity), private_key, algorithm="RS256", headers={"kid": key_id})
     directory.mkdir(parents=True, exist_ok=True)
-    (directory / "jwks.json").write_text(json.dumps({"keys": [public_jwk]}), encoding="utf-8")
+    key_set_file = directory / "jwks.json"
+    key_set_file.write_text(
+        json.dumps({"keys": [*_keys_already_in(key_set_file), public_jwk]}), encoding="utf-8"
+    )
     (directory / "token").write_text(token, encoding="utf-8")
 
 
 def _claims(identity: DevelopmentIdentity) -> dict[str, object]:
     issued_at = datetime.now(UTC)
-    name = f"local-{identity.role.value.lower()}"
     return {
         "iss": identity.issuer,
         "aud": identity.audience,
-        "sub": name,
-        "sid": f"{name}-session",
-        "preferred_username": name,
-        "name": f"Local {identity.role.value.lower()}",
+        "sub": identity.subject,
+        "sid": f"{identity.subject}-session",
+        "preferred_username": identity.subject,
+        "name": identity.subject.replace("-", " ").capitalize(),
         "realm_access": {"roles": [identity.role.value]},
         "iat": issued_at,
         "exp": issued_at + TOKEN_LIFETIME,
     }
+
+
+def _keys_already_in(key_set_file: Path) -> list[dict[str, object]]:
+    if not key_set_file.exists():
+        return []
+    keys: list[dict[str, object]] = json.loads(key_set_file.read_text(encoding="utf-8"))["keys"]
+    return keys

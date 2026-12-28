@@ -1,5 +1,6 @@
 import type { TextKey } from '../i18n/catalogue';
-import { isTextKey, type Translate } from '../i18n/translate';
+import type { Translate } from '../i18n/translate';
+import { refusalText } from '../lib/refusals';
 import { ApiError } from './client';
 
 export type ErrorKind = 'session-ended' | 'forbidden' | 'not-found' | 'unavailable' | 'rejected' | 'unexpected';
@@ -36,6 +37,10 @@ export function errorMessageOf(error: unknown, t: Translate): string {
   return error instanceof ApiError ? serverMessageOf(error, t) : t('errors.unexpected');
 }
 
+export function findFieldErrorMessage(error: unknown, field: string, t: Translate): string | undefined {
+  return error instanceof ApiError && field in error.fields ? serverMessageOf(error, t) : undefined;
+}
+
 export function isRetryable(error: unknown): boolean {
   const kind = errorKindOf(error);
   return kind === 'unavailable' || kind === 'unexpected';
@@ -45,8 +50,7 @@ function serverMessageOf(error: ApiError, t: Translate): string {
   if (HTTP_STATUS_CODE.test(error.code)) {
     return t('errors.httpStatus', { status: String(error.status) });
   }
-  const key = `errors.${error.code}`;
-  return isTextKey(key) ? t(key, { message: error.message }) : error.message;
+  return refusalText(error, t);
 }
 
 function clientErrorKind(status: number): ErrorKind {

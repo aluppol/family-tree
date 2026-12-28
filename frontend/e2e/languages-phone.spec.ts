@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { TOWER_TIMEOUT } from './support/familyTree';
+import { TOWER_TIMEOUT, sandboxPath } from './support/familyTree';
 import { LANGUAGE_NAMES, languageSwitcher, openInLanguage, sidewaysOverflow } from './support/languages';
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -9,7 +9,7 @@ const SHOW_DETAILS = { en: 'Show details', ru: 'Подробнее', sr: 'Дет
 const HIDE_DETAILS = { en: 'Hide details', ru: 'Свернуть', sr: 'Сакриј' } as const;
 
 test('on a phone the three flags stay in the header, large enough to tap, and switch the language', async ({ page }) => {
-  await page.goto('/people');
+  await page.goto(await sandboxPath(page, '/people'));
   await expect(page.getByRole('heading', { level: 1, name: 'People' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeHidden();
   const header = await page.getByRole('banner').boundingBox();
@@ -32,7 +32,7 @@ for (const language of ['en', 'ru', 'sr'] as const) {
   test(`on a phone the pages fit the screen without sideways scrolling in ${language}`, async ({ page }) => {
     test.setTimeout(90_000);
     for (const path of PAGES) {
-      await openInLanguage(page, path, language);
+      await openInLanguage(page, await sandboxPath(page, path), language);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       expect(await sidewaysOverflow(page), `sideways overflow on ${path} in ${language}`).toBeLessThanOrEqual(0);
     }

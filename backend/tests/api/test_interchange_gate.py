@@ -47,25 +47,28 @@ EXPORT_FORMATS = ["gedcom-5.5.1", "gedcom-7.0", "gedzip"]
 
 @pytest.mark.django_db(transaction=True)
 def test_an_import_waits_while_another_file_is_read_and_then_succeeds(client_for: ClientFactory) -> None:
-    visitor, _ = open_sandbox(client_for, "second")
+    visitor, tree = open_sandbox(client_for, "second")
     with ThreadPoolExecutor(max_workers=1) as requests:
         with gate_held_open(ONE_FILE_READ_AT_A_TIME):
             pending = requests.submit(
-                run_and_close, lambda: upload(visitor, "/api/gedcom/import/", visitors_gedcom(1))
+                run_and_close,
+                lambda: upload(visitor, f"/api/trees/{tree.id}/gedcom/import/", visitors_gedcom(1)),
             )
             assert not wait([pending], timeout=STILL_WAITING_SECONDS).done
         assert pending.result(timeout=WAIT_SECONDS).status_code == 201
 
 
 @pytest.mark.django_db(transaction=True)
-@pytest.mark.parametrize("path", ["/api/gedcom/preview/", "/api/gedcom/import/"])
+@pytest.mark.parametrize("path", ["gedcom/preview/", "gedcom/import/"])
 def test_a_file_that_cannot_be_read_in_time_is_answered_busy(
     client_for: ClientFactory, monkeypatch: pytest.MonkeyPatch, path: str
 ) -> None:
     monkeypatch.setattr(gate, "WAIT_MILLISECONDS", SHORT_WAIT_MILLISECONDS)
-    visitor, _ = open_sandbox(client_for, "busy")
+    visitor, tree = open_sandbox(client_for, "busy")
     with ThreadPoolExecutor(max_workers=1) as requests, gate_held_open(ONE_FILE_READ_AT_A_TIME):
-        pending = requests.submit(run_and_close, lambda: upload(visitor, path, visitors_gedcom(1)))
+        pending = requests.submit(
+            run_and_close, lambda: upload(visitor, f"/api/trees/{tree.id}/{path}", visitors_gedcom(1))
+        )
         response = pending.result(timeout=WAIT_SECONDS)
     assert (response.status_code, error_code(response), error_message(response)) == (503, *FILE_READING_BUSY)
     assert response.headers["Retry-After"] == "60"
@@ -76,10 +79,10 @@ def test_a_second_export_waits_then_is_refused_with_its_own_code(
     client_for: ClientFactory, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(gate, "WAIT_MILLISECONDS", SHORT_WAIT_MILLISECONDS)
-    visitor, _ = open_sandbox(client_for, "second-export")
+    visitor, tree = open_sandbox(client_for, "second-export")
     with ThreadPoolExecutor(max_workers=1) as requests, gate_held_open(ONE_EXPORT_AT_A_TIME):
         pending = requests.submit(
-            run_and_close, lambda: visitor.get("/api/gedcom/export/", {"format": "gedzip"})
+            run_and_close, lambda: visitor.get(f"/api/trees/{tree.id}/gedcom/export/", {"format": "gedzip"})
         )
         assert not wait([pending], timeout=WELL_INSIDE_THE_SHORT_WAIT_SECONDS).done
         response = pending.result(timeout=WAIT_SECONDS)
@@ -93,40 +96,40 @@ def test_an_export_never_waits_behind_a_file_being_read(
     client_for: ClientFactory, monkeypatch: pytest.MonkeyPatch, export_format: str
 ) -> None:
     monkeypatch.setattr(gate, "WAIT_MILLISECONDS", SHORT_WAIT_MILLISECONDS)
-    visitor, _ = open_sandbox(client_for, "exporting")
+    visitor, tree = open_sandbox(client_for, "exporting")
     with gate_held_open(ONE_FILE_READ_AT_A_TIME):
-        response = visitor.get("/api/gedcom/export/", {"format": export_format})
+        response = visitor.get(f"/api/trees/{tree.id}/gedcom/export/", {"format": export_format})
         assert (response.status_code, len(response.getvalue()) > 0) == (200, True)
 
 
 @pytest.mark.django_db(transaction=True)
-@pytest.mark.parametrize(("path", "status"), [("/api/gedcom/preview/", 200), ("/api/gedcom/import/", 201)])
+@pytest.mark.parametrize(("path", "status"), [("gedcom/preview/", 200), ("gedcom/import/", 201)])
 def test_a_preview_or_an_import_never_waits_behind_an_export(
     client_for: ClientFactory, monkeypatch: pytest.MonkeyPatch, path: str, status: int
 ) -> None:
     monkeypatch.setattr(gate, "WAIT_MILLISECONDS", SHORT_WAIT_MILLISECONDS)
-    visitor, _ = open_sandbox(client_for, "reading")
+    visitor, tree = open_sandbox(client_for, "reading")
     with gate_held_open(ONE_EXPORT_AT_A_TIME):
-        assert upload(visitor, path, visitors_gedcom(1)).status_code == status
+        assert upload(visitor, f"/api/trees/{tree.id}/{path}", visitors_gedcom(1)).status_code == status
 
 
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.parametrize(
     ("path", "payload", "status"),
     [
-        ("/api/gedcom/preview/", visitors_gedcom(1), 200),
-        ("/api/gedcom/preview/", b"not a family tree", 400),
-        ("/api/gedcom/import/", visitors_gedcom(1), 201),
-        ("/api/gedcom/import/", b"not a family tree", 400),
-        ("/api/gedcom/import/", visitors_gedcom(200), 400),
+        ("gedcom/preview/", visitors_gedcom(1), 200),
+        ("gedcom/preview/", b"not a family tree", 400),
+        ("gedcom/import/", visitors_gedcom(1), 201),
+        ("gedcom/import/", b"not a family tree", 400),
+        ("gedcom/import/", visitors_gedcom(200), 400),
     ],
     ids=["preview", "unreadable preview", "import", "unreadable import", "import past the allowance"],
 )
 def test_the_gate_is_open_again_after_every_answer(
     client_for: ClientFactory, path: str, payload: bytes, status: int
 ) -> None:
-    visitor, _ = open_sandbox(client_for, "after")
-    assert upload(visitor, path, payload).status_code == status
+    visitor, tree = open_sandbox(client_for, "after")
+    assert upload(visitor, f"/api/trees/{tree.id}/{path}", payload).status_code == status
     assert gate_is_open(ONE_FILE_READ_AT_A_TIME) is True
 
 
@@ -135,8 +138,8 @@ def test_the_gate_is_open_again_after_every_answer(
 def test_the_export_gate_is_open_while_the_file_is_still_being_sent(
     client_for: ClientFactory, export_format: str
 ) -> None:
-    visitor, _ = open_sandbox(client_for, "after-export")
-    response = visitor.get("/api/gedcom/export/", {"format": export_format})
+    visitor, tree = open_sandbox(client_for, "after-export")
+    response = visitor.get(f"/api/trees/{tree.id}/gedcom/export/", {"format": export_format})
     assert gate_is_open(ONE_EXPORT_AT_A_TIME) is True
     assert (response.status_code, len(response.getvalue()) > 0) == (200, True)
 
@@ -145,13 +148,13 @@ def test_the_export_gate_is_open_while_the_file_is_still_being_sent(
 def test_the_gate_is_open_again_after_the_database_refuses_the_write_and_the_next_import_succeeds(
     client_for: ClientFactory, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    visitor, _ = open_sandbox(client_for, "failing")
+    visitor, tree = open_sandbox(client_for, "failing")
     with monkeypatch.context() as patched:
         patched.setattr(DjangoPersonRepository, "add_many", refused_by_the_database)
         with pytest.raises(DataError, match=r"division by zero"):
-            upload(visitor, "/api/gedcom/import/", visitors_gedcom(1))
+            upload(visitor, f"/api/trees/{tree.id}/gedcom/import/", visitors_gedcom(1))
     assert gate_is_open(ONE_FILE_READ_AT_A_TIME) is True
-    assert upload(visitor, "/api/gedcom/import/", visitors_gedcom(1)).status_code == 201
+    assert upload(visitor, f"/api/trees/{tree.id}/gedcom/import/", visitors_gedcom(1)).status_code == 201
 
 
 @pytest.mark.django_db(transaction=True)
@@ -159,13 +162,13 @@ def test_the_gate_is_open_again_after_the_database_refuses_the_write_and_the_nex
 def test_the_export_gate_is_open_again_after_the_database_refuses_the_reading_and_the_next_export_succeeds(
     client_for: ClientFactory, monkeypatch: pytest.MonkeyPatch, export_format: str
 ) -> None:
-    visitor, _ = open_sandbox(client_for, "failing-export")
+    visitor, tree = open_sandbox(client_for, "failing-export")
     with monkeypatch.context() as patched:
         patched.setattr(DjangoExportedTree, "relationships", refused_by_the_database)
         with pytest.raises(DataError, match=r"division by zero"):
-            visitor.get("/api/gedcom/export/", {"format": export_format})
+            visitor.get(f"/api/trees/{tree.id}/gedcom/export/", {"format": export_format})
     assert gate_is_open(ONE_EXPORT_AT_A_TIME) is True
-    response = visitor.get("/api/gedcom/export/", {"format": export_format})
+    response = visitor.get(f"/api/trees/{tree.id}/gedcom/export/", {"format": export_format})
     assert (response.status_code, len(response.getvalue()) > 0) == (200, True)
 
 
@@ -188,15 +191,17 @@ def test_an_import_holds_the_gate_until_its_write_is_done(
 ) -> None:
     monkeypatch.setattr(gate, "WAIT_MILLISECONDS", SHORT_WAIT_MILLISECONDS)
     writer, tree = open_sandbox(client_for, "writer")
-    reader, _ = open_sandbox(client_for, "reader")
+    reader, reader_tree = open_sandbox(client_for, "reader")
     with ThreadPoolExecutor(max_workers=2) as requests:
         with held_open(lambda: container().family_trees.lock(tree)):
             importing = requests.submit(
-                run_and_close, lambda: upload(writer, "/api/gedcom/import/", visitors_gedcom(1))
+                run_and_close,
+                lambda: upload(writer, f"/api/trees/{tree.id}/gedcom/import/", visitors_gedcom(1)),
             )
             assert not wait([importing], timeout=STILL_WAITING_SECONDS).done
             previewing = requests.submit(
-                run_and_close, lambda: upload(reader, "/api/gedcom/preview/", visitors_gedcom(1))
+                run_and_close,
+                lambda: upload(reader, f"/api/trees/{reader_tree.id}/gedcom/preview/", visitors_gedcom(1)),
             )
             assert previewing.result(timeout=WAIT_SECONDS).status_code == 503
         assert importing.result(timeout=WAIT_SECONDS).status_code == 201

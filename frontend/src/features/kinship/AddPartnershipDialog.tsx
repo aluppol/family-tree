@@ -13,6 +13,7 @@ import { EMPTY_TERMS_DRAFT, type TermsErrors, termsFromDraft } from './termsDraf
 import { type RelativeChoiceHandlers, useRelativeChoice } from './useRelativeChoice';
 
 export interface AddPartnershipDialogProps {
+  treeId: number;
   person: Person;
   onClose: () => void;
 }
@@ -26,12 +27,12 @@ interface SpouseRequests {
 
 const IGNORED_CHOICE: RelativeChoiceHandlers = { onExistingPerson: () => undefined, onNewPerson: () => undefined };
 
-export function AddPartnershipDialog({ person, onClose }: AddPartnershipDialogProps): ReactElement {
+export function AddPartnershipDialog({ treeId, person, onClose }: AddPartnershipDialogProps): ReactElement {
   const t = useT();
   const choice = useRelativeChoice(PARTNERS, person.id, '');
   const [draft, setDraft] = useState(EMPTY_TERMS_DRAFT);
   const [errors, setErrors] = useState<TermsErrors>({});
-  const spouse = useSpouseRequests(person.id, onClose);
+  const spouse = useSpouseRequests(treeId, person.id, onClose);
   function handleSubmit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
     const parsed = termsFromDraft(draft);
@@ -52,9 +53,9 @@ export function AddPartnershipDialog({ person, onClose }: AddPartnershipDialogPr
   );
 }
 
-function useSpouseRequests(personId: number, onClose: () => void): SpouseRequests {
-  const createPartnership = useCreatePartnership();
-  const createSpouse = useCreateNewRelative(createNewSpouse);
+function useSpouseRequests(treeId: number, personId: number, onClose: () => void): SpouseRequests {
+  const createPartnership = useCreatePartnership(treeId);
+  const createSpouse = useCreateNewRelative(treeId, createNewSpouse);
   function handlersFor(terms: PartnershipTerms | null): RelativeChoiceHandlers {
     if (terms === null) {
       return IGNORED_CHOICE;

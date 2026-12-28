@@ -12,6 +12,7 @@ from tests.conftest import ClientFactory
 from tests.identity import access_token_claims, signed_token
 
 NESTING_DEPTH = 100_000
+ANY_TREE_ID = 1
 MALFORMED_JSON_BODIES = [
     pytest.param("{not json", id="broken"),
     pytest.param("[" * NESTING_DEPTH + "]" * NESTING_DEPTH, id="nested 100,000 deep"),
@@ -19,7 +20,7 @@ MALFORMED_JSON_BODIES = [
 
 
 def test_the_api_requires_a_token(anonymous: APIClient) -> None:
-    response = anonymous.get("/api/people/")
+    response = anonymous.get(f"/api/trees/{ANY_TREE_ID}/people/")
     assert (response.status_code, error_code(response)) == (401, "auth.unauthenticated")
     assert response.headers["WWW-Authenticate"] == 'Bearer realm="family-tree"'
 
@@ -43,9 +44,14 @@ def test_the_health_check_needs_no_token(anonymous: APIClient) -> None:
 @pytest.mark.parametrize(
     ("fetch_site", "status"), [("cross-site", 403), ("same-site", 403), ("same-origin", 201)]
 )
-def test_changes_must_come_from_the_app_itself(member: APIClient, fetch_site: str, status: int) -> None:
+def test_changes_must_come_from_the_app_itself(
+    member: APIClient, member_tree_id: int, fetch_site: str, status: int
+) -> None:
     response = member.post(
-        "/api/people/", profile_payload("Emma", "Wedgwood"), format="json", HTTP_SEC_FETCH_SITE=fetch_site
+        f"/api/trees/{member_tree_id}/people/",
+        profile_payload("Emma", "Wedgwood"),
+        format="json",
+        HTTP_SEC_FETCH_SITE=fetch_site,
     )
     assert response.status_code == status
 
@@ -78,6 +84,15 @@ def test_client_routes_serve_the_single_page_app(
     assert "script-src 'self'" in response.headers["Content-Security-Policy"]
 
 
+@pytest.mark.parametrize("page", ["/", "/trees/7/settings", "/join/a-token-from-a-link", "/join"])
+def test_every_page_of_the_single_page_app_sends_no_referrer(
+    anonymous: APIClient, settings: Settings, tmp_path: Path, page: str
+) -> None:
+    (tmp_path / "index.html").write_text("<!doctype html><title>Family Tree</title>", encoding="utf-8")
+    settings.SPA_ROOT = tmp_path
+    assert anonymous.get(page).headers["Referrer-Policy"] == "no-referrer"
+
+
 def test_explains_a_missing_web_build(anonymous: APIClient, settings: Settings, tmp_path: Path) -> None:
     settings.SPA_ROOT = tmp_path
     response = anonymous.get("/")
@@ -93,29 +108,34 @@ def test_explains_a_missing_web_build(anonymous: APIClient, settings: Settings, 
     ],
 )
 def test_oversized_bodies_are_refused_unread(
-    member: APIClient, content_type: str, declared_length: object, status: int
+    member: APIClient, member_tree_id: int, content_type: str, declared_length: object, status: int
 ) -> None:
     response = member.post(
-        "/api/people/", b"{}", content_type=content_type, CONTENT_LENGTH=str(declared_length)
+        f"/api/trees/{member_tree_id}/people/",
+        b"{}",
+        content_type=content_type,
+        CONTENT_LENGTH=str(declared_length),
     )
     assert (response.status_code, error_code(response)) == (status, "request.too_large")
 
 
-def test_unsupported_methods_and_media_types_answer_in_json(member: APIClient) -> None:
-    patched = member.patch("/api/people/", {}, format="json")
-    plain_text = member.post("/api/people/", "given_names=Emma", content_type="text/plain")
+def test_unsupported_methods_and_media_types_answer_in_json(member: APIClient, member_tree_id: int) -> None:
+    patched = member.patch(f"/api/trees/{member_tree_id}/people/", {}, format="json")
+    plain_text = member.post(
+        f"/api/trees/{member_tree_id}/people/", "given_names=Emma", content_type="text/plain"
+    )
     assert (patched.status_code, error_code(patched)) == (405, "request.method_not_allowed")
     assert (plain_text.status_code, error_code(plain_text)) == (415, "request.unsupported_media_type")
 
 
 @pytest.mark.parametrize("body", MALFORMED_JSON_BODIES)
-def test_a_malformed_json_body_is_explained(member: APIClient, body: str) -> None:
-    response = member.post("/api/people/", body, content_type="application/json")
+def test_a_malformed_json_body_is_explained(member: APIClient, member_tree_id: int, body: str) -> None:
+    response = member.post(f"/api/trees/{member_tree_id}/people/", body, content_type="application/json")
     assert (response.status_code, error_code(response)) == (400, "request.malformed")
 
 
 def test_an_unexpected_failure_answers_in_json(rf: RequestFactory) -> None:
-    response = server_error(rf.get("/api/people/"))
+    response = server_error(rf.get(f"/api/trees/{ANY_TREE_ID}/people/"))
     assert (response.status_code, json.loads(response.content)["error"]["code"]) == (500, "server.error")
 
 

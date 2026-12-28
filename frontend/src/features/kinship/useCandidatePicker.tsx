@@ -5,6 +5,7 @@ import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { useT } from '../../i18n/languageContext';
 import type { Translate } from '../../i18n/translate';
 import { formatLifeYears } from '../dates/format';
+import { useTreeId } from '../family-tree/useTreeId';
 import { fullName } from '../people/personName';
 import styles from './Kinship.module.scss';
 import { type CandidateSource, useCandidates } from './kinshipQueries';
@@ -25,6 +26,11 @@ export interface NewPersonOption extends ComboboxOption {
 
 export type CandidateOption = PersonOption | NewPersonOption;
 
+interface OptionContext {
+  t: Translate;
+  treeId: number;
+}
+
 export interface CandidatePicker {
   query: string;
   onQueryChange: (query: string) => void;
@@ -36,11 +42,12 @@ export interface CandidatePicker {
 
 export function useCandidatePicker(source: CandidateSource, personId: number, onChooseNewPerson: (typedName: string) => void): CandidatePicker {
   const t = useT();
+  const treeId = useTreeId();
   const [query, setQuery] = useState('');
   const [selectedPerson, setSelectedPerson] = useState<PersonSummary | null>(null);
   const typedText = query.trim();
   const search = useDebouncedValue(typedText, SEARCH_DELAY_IN_MILLISECONDS);
-  const candidates = useCandidates(source, { personId, search });
+  const candidates = useCandidates(treeId, source, { personId, search });
   const isAnswerForTypedText = search === typedText && !candidates.isPending;
   function handleQueryChange(nextQuery: string): void {
     setQuery(nextQuery);
@@ -57,25 +64,29 @@ export function useCandidatePicker(source: CandidateSource, personId: number, on
   return {
     query,
     onQueryChange: handleQueryChange,
-    options: isAnswerForTypedText ? answerOptions(t, candidates.data ?? [], selectedPerson === null ? typedText : '') : [],
+    options: isAnswerForTypedText ? answerOptions({ t, treeId }, candidates.data ?? [], nameToOfferAsNewPerson(typedText, selectedPerson)) : [],
     onSelect: handleSelect,
     isLoading: !isAnswerForTypedText,
     selectedPerson,
   };
 }
 
-function answerOptions(t: Translate, people: readonly PersonSummary[], typedName: string): CandidateOption[] {
-  return [...people.map((person) => personOption(t, person)), ...newPersonOptions(t, typedName)];
+function nameToOfferAsNewPerson(typedText: string, selectedPerson: PersonSummary | null): string {
+  return selectedPerson === null ? typedText : '';
 }
 
-function personOption(t: Translate, person: PersonSummary): PersonOption {
+function answerOptions(optionContext: OptionContext, people: readonly PersonSummary[], typedName: string): CandidateOption[] {
+  return [...people.map((person) => personOption(optionContext, person)), ...newPersonOptions(optionContext.t, typedName)];
+}
+
+function personOption({ t, treeId }: OptionContext, person: PersonSummary): PersonOption {
   const lifeYears = formatLifeYears(t, person);
   return {
     kind: 'person',
     id: person.id,
     label: fullName(t, person),
     description: lifeYears === '' ? undefined : lifeYears,
-    leading: <Avatar person={person} size="small" />,
+    leading: <Avatar treeId={treeId} person={person} size="small" />,
     person,
   };
 }

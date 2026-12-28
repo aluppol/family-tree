@@ -9,15 +9,16 @@ import { PartnershipTermsFields } from './PartnershipTermsFields';
 import { type TermsErrors, draftFromTerms, termsFromDraft } from './termsDraft';
 
 export interface EditPartnershipDialogProps {
+  treeId: number;
   partnership: PartnerRelation;
   onClose: () => void;
 }
 
-export function EditPartnershipDialog({ partnership, onClose }: EditPartnershipDialogProps): ReactElement {
+export function EditPartnershipDialog({ treeId, partnership, onClose }: EditPartnershipDialogProps): ReactElement {
   const t = useT();
   const [draft, setDraft] = useState(() => draftFromTerms(partnership.terms));
   const [errors, setErrors] = useState<TermsErrors>({});
-  const changeTerms = useChangePartnershipTerms();
+  const changeTerms = useChangePartnershipTerms(treeId);
   function handleSubmit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
     const parsed = termsFromDraft(draft);

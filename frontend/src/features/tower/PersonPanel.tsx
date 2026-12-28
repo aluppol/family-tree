@@ -2,7 +2,7 @@ import { type ReactElement, useId } from 'react';
 import type { PersonSummary } from '../../api/types';
 import { Button, ButtonLink, Icon } from '../../design/components';
 import { useT } from '../../i18n/languageContext';
-import { profilePath, treePath } from '../../routePaths';
+import { cardsPath, profilePath } from '../../routePaths';
 import { fullName } from '../people/personName';
 import type { NodeTone, TowerNode } from './layout/towerTypes';
 import { RelationCard } from './RelationCard';
@@ -18,6 +18,7 @@ export interface Relatives {
 }
 
 export interface PersonPanelProps {
+  treeId: number;
   node: TowerNode;
   relatives: Relatives;
   lineHeads: ReadonlyMap<number, PersonSummary>;
@@ -39,18 +40,18 @@ export function PersonPanel(props: PersonPanelProps): ReactElement {
   );
 }
 
-export function PersonDetails({ node, relatives, lineHeads, relation, onSelect, onAskRelation, onClearRelation }: PersonPanelProps): ReactElement {
+export function PersonDetails({ treeId, node, relatives, lineHeads, relation, onSelect, onAskRelation, onClearRelation }: PersonPanelProps): ReactElement {
   const { person } = node;
   const t = useT();
   return (
     <div className={styles.personPanel}>
       <PersonNotes node={node} lineHead={lineHeadOf(node.tone, lineHeads)} />
       <div className={styles.personActions}>
-        <ButtonLink to={profilePath(person.id)} size="small">
+        <ButtonLink to={profilePath(treeId, person.id)} size="small">
           <Icon name="person" />
           {t('common.profile')}
         </ButtonLink>
-        <ButtonLink to={treePath(person.id)} size="small">
+        <ButtonLink to={cardsPath(treeId, person.id)} size="small">
           <Icon name="tree" />
           {t('tower.openInCards')}
         </ButtonLink>

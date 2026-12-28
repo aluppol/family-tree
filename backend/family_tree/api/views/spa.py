@@ -25,7 +25,11 @@ def single_page_app(_request: HttpRequest) -> HttpResponse:
     return HttpResponse(
         index.read_bytes(),
         content_type="text/html; charset=utf-8",
-        headers={"Content-Security-Policy": APP_SECURITY_POLICY, "Cache-Control": "no-cache"},
+        headers={
+            "Content-Security-Policy": APP_SECURITY_POLICY,
+            "Cache-Control": "no-cache",
+            "Referrer-Policy": "no-referrer",
+        },
     )
 
 

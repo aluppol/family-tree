@@ -9,6 +9,8 @@ const MAIN_CONTENT_ID = 'main-content';
 
 export interface ShellViewProps {
   viewerName: string | null;
+  treeId: number | null;
+  treeName: string | null;
   isSandbox: boolean;
   menu: MenuState;
   menuButtonRef: RefObject<HTMLButtonElement | null>;
@@ -17,7 +19,8 @@ export interface ShellViewProps {
   children: ReactNode;
 }
 
-export function ShellView({ viewerName, isSandbox, menu, menuButtonRef, mainRef, isNavigating, children }: ShellViewProps): ReactElement {
+export function ShellView(props: ShellViewProps): ReactElement {
+  const { viewerName, treeId, treeName, isSandbox, menu, menuButtonRef, mainRef, isNavigating, children } = props;
   const t = useT();
   return (
     <div className={styles.shell}>
@@ -25,7 +28,7 @@ export function ShellView({ viewerName, isSandbox, menu, menuButtonRef, mainRef,
       <a href={`#${MAIN_CONTENT_ID}`} className={styles.skipLink}>
         {t('shell.skipToContent')}
       </a>
-      <SiteHeader viewerName={viewerName} menu={menu} menuButtonRef={menuButtonRef} />
+      <SiteHeader viewerName={viewerName} treeId={treeId} treeName={treeName} menu={menu} menuButtonRef={menuButtonRef} />
       {isSandbox && <SandboxBanner />}
       <main ref={mainRef} id={MAIN_CONTENT_ID} tabIndex={-1} className={styles.main} aria-busy={isNavigating}>
         {children}

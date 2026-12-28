@@ -7,13 +7,22 @@ from rest_framework.response import Response
 
 from family_tree.domain.errors import (
     AccessDenied,
+    CreatorMustHandOver,
     DomainError,
-    FamilyTreeAlreadyExists,
+    FamilyTreeHasOtherMembers,
+    FamilyTreeTooLargeToShare,
     IdentityUnavailable,
     InvalidInput,
+    MembersOnly,
+    NotBelowInInviteChain,
     NotFound,
+    PersonChangedMeanwhile,
     RuleViolation,
+    SandboxAlreadyExists,
     ServiceBusy,
+    TreeInvitationExpired,
+    TreeInvitationUsed,
+    TreeLimitReached,
     Unauthenticated,
 )
 
@@ -28,7 +37,16 @@ STATUS_BY_DOMAIN_ERROR: Mapping[type[DomainError], int] = {
     Unauthenticated: status.HTTP_401_UNAUTHORIZED,
     IdentityUnavailable: status.HTTP_503_SERVICE_UNAVAILABLE,
     ServiceBusy: status.HTTP_503_SERVICE_UNAVAILABLE,
-    FamilyTreeAlreadyExists: status.HTTP_409_CONFLICT,
+    SandboxAlreadyExists: status.HTTP_409_CONFLICT,
+    PersonChangedMeanwhile: status.HTTP_409_CONFLICT,
+    MembersOnly: status.HTTP_403_FORBIDDEN,
+    TreeLimitReached: status.HTTP_400_BAD_REQUEST,
+    FamilyTreeHasOtherMembers: status.HTTP_400_BAD_REQUEST,
+    FamilyTreeTooLargeToShare: status.HTTP_400_BAD_REQUEST,
+    CreatorMustHandOver: status.HTTP_400_BAD_REQUEST,
+    NotBelowInInviteChain: status.HTTP_403_FORBIDDEN,
+    TreeInvitationUsed: status.HTTP_400_BAD_REQUEST,
+    TreeInvitationExpired: status.HTTP_400_BAD_REQUEST,
 }
 
 FRAMEWORK_ERRORS: Sequence[tuple[type[exceptions.APIException], str, str]] = (

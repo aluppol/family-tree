@@ -1,56 +1,181 @@
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from datetime import date
 from typing import Any
 
 from family_tree.adapters.persistence.models import (
     FamilyTreeRecord,
+    GuestSandboxRecord,
+    MemberRecord,
     ParentLinkRecord,
     PartnershipRecord,
     PersonPhotoRecord,
     PersonRecord,
+    TreeMembershipRecord,
 )
 from family_tree.domain.date_notation import format_date_notation, parse_date_notation
 from family_tree.domain.dates import GenealogicalDate
 from family_tree.domain.enums import (
-    OwnerKind,
     ParentLinkKind,
     PartnershipEndReason,
     PartnershipKind,
     PhotoType,
     Sex,
 )
-from family_tree.domain.family_trees import FamilyTree, FamilyTreeOwner
-from family_tree.domain.identifiers import ParentLinkId, PartnershipId, PersonId, TreeId
-from family_tree.domain.members import MemberActivity
+from family_tree.domain.family_trees import FamilyTree, FamilyTreeName, GuestSandbox
+from family_tree.domain.identifiers import (
+    MemberId,
+    ParentLinkId,
+    PartnershipId,
+    PersonId,
+    TreeId,
+    TreeInvitationId,
+)
+from family_tree.domain.members import Member, MemberActivity
+from family_tree.domain.memberships import SharedTreeOfCreator, TreeMembership
 from family_tree.domain.people import LifeEvent, Person, PersonProfile
 from family_tree.domain.photos import Photo
-from family_tree.domain.read_models import PersonSummary
+from family_tree.domain.read_models import (
+    FamilyTreeSummary,
+    PersonSummary,
+    TreeInvitationForViewer,
+    TreeMembershipForViewer,
+)
 from family_tree.domain.relationships import ParentLink, Partnership, PartnershipEnd, PartnershipTerms
+from family_tree.domain.tree_invitations import TreeInvitation
 
 SUMMARY_COLUMNS = ("id", "given_names", "surname", "sex", "birth_date", "death_date", "is_deceased")
 
 
 class FamilyTreeMapper:
     @staticmethod
-    def to_entity(record: FamilyTreeRecord) -> FamilyTree:
+    def to_member_tree(record: FamilyTreeRecord) -> FamilyTree:
+        return FamilyTree(id=TreeId(record.id), name=FamilyTreeName(record.name), is_sandbox=False)
+
+    @staticmethod
+    def to_sandbox_tree(record: FamilyTreeRecord) -> FamilyTree:
+        return FamilyTree(id=TreeId(record.id), name=FamilyTreeName(record.name), is_sandbox=True)
+
+    @staticmethod
+    def from_row(row: Mapping[str, Any]) -> FamilyTree:
         return FamilyTree(
-            id=TreeId(record.id),
-            owner=FamilyTreeOwner(OwnerKind(record.owner_kind), record.owner_key),
-            home_person_id=None if record.home_person_id is None else PersonId(record.home_person_id),
+            id=TreeId(row["id"]), name=FamilyTreeName(row["name"]), is_sandbox=row["is_sandbox"]
+        )
+
+
+class FamilyTreeSummaryMapper:
+    @staticmethod
+    def member_tree_from_row(row: Mapping[str, Any]) -> FamilyTreeSummary:
+        return FamilyTreeSummary(
+            tree=FamilyTree(id=TreeId(row["id"]), name=FamilyTreeName(row["name"]), is_sandbox=False),
+            people_count=row["people_count"],
+            first_member_full_names=tuple(row["first_member_full_names"]),
+            member_count=row["member_count"],
+        )
+
+    @staticmethod
+    def sandbox_from_row(row: Mapping[str, Any]) -> FamilyTreeSummary:
+        return FamilyTreeSummary(
+            tree=FamilyTree(id=TreeId(row["id"]), name=FamilyTreeName(row["name"]), is_sandbox=True),
+            people_count=row["people_count"],
+            first_member_full_names=(),
+            member_count=0,
+        )
+
+
+class GuestSandboxMapper:
+    @staticmethod
+    def to_entity(record: GuestSandboxRecord) -> GuestSandbox:
+        return GuestSandbox(
+            tree=FamilyTreeMapper.to_sandbox_tree(record.tree),
+            session_key=record.session_key,
+            home_person_id=person_id_of(record.home_person_id),
+        )
+
+
+class MemberMapper:
+    @staticmethod
+    def to_entity(record: MemberRecord) -> Member:
+        return Member(id=MemberId(record.id), subject=record.subject, full_name=record.full_name)
+
+
+class TreeMembershipMapper:
+    @staticmethod
+    def to_entity(record: TreeMembershipRecord) -> TreeMembership:
+        return TreeMembership(
+            tree_id=TreeId(record.tree_id),
+            member=MemberMapper.to_entity(record.member),
+            inviter_id=member_id_of(record.inviter_id),
+            home_person_id=person_id_of(record.home_person_id),
+            joined_at=record.created_at,
+        )
+
+    @staticmethod
+    def for_viewer_from_row(row: Mapping[str, Any]) -> TreeMembershipForViewer:
+        return TreeMembershipForViewer(
+            membership=TreeMembership(
+                tree_id=TreeId(row["tree_id"]),
+                member=Member(
+                    id=MemberId(row["member_id"]), subject=row["subject"], full_name=row["full_name"]
+                ),
+                inviter_id=member_id_of(row["inviter_id"]),
+                home_person_id=person_id_of(row["home_person_id"]),
+                joined_at=row["joined_at"],
+            ),
+            can_be_removed=row["can_be_removed"],
+        )
+
+
+class SharedTreeOfCreatorMapper:
+    @staticmethod
+    def from_rows(rows: Sequence[Mapping[str, Any]]) -> SharedTreeOfCreator:
+        return SharedTreeOfCreator(
+            tree=FamilyTree(id=TreeId(rows[0]["id"]), name=FamilyTreeName(rows[0]["name"]), is_sandbox=False),
+            other_members=tuple(
+                Member(id=MemberId(row["member_id"]), subject=row["subject"], full_name=row["full_name"])
+                for row in rows
+            ),
+        )
+
+
+class TreeInvitationMapper:
+    @staticmethod
+    def from_row(row: Mapping[str, Any]) -> TreeInvitation:
+        return TreeInvitation(
+            id=TreeInvitationId(row["id"]),
+            tree_id=TreeId(row["tree_id"]),
+            inviter_id=MemberId(row["inviter_id"]),
+            expires_at=row["expires_at"],
+            accepted_at=row["accepted_at"],
+            is_expired=row["is_expired"],
+        )
+
+    @staticmethod
+    def for_viewer_from_row(row: Mapping[str, Any]) -> TreeInvitationForViewer:
+        return TreeInvitationForViewer(
+            invitation=TreeInvitationMapper.from_row(row),
+            inviter=Member(
+                id=MemberId(row["inviter_id"]),
+                subject=row["inviter_subject"],
+                full_name=row["inviter_full_name"],
+            ),
+            can_be_cancelled=row["can_be_cancelled"],
         )
 
 
 class MemberActivityMapper:
     @staticmethod
     def from_row(row: Mapping[str, Any]) -> MemberActivity:
-        return MemberActivity(subject=row["owner_key"], last_active_at=row["last_active_at"])
+        return MemberActivity(subject=row["subject"], last_active_at=row["last_active_at"])
 
 
 class PersonMapper:
     @staticmethod
     def to_entity(record: PersonRecord) -> Person:
         return Person(
-            id=PersonId(record.id), tree_id=TreeId(record.tree_id), profile=PersonMapper.to_profile(record)
+            id=PersonId(record.id),
+            tree_id=TreeId(record.tree_id),
+            profile=PersonMapper.to_profile(record),
+            updated_at=record.updated_at,
         )
 
     @staticmethod
@@ -168,6 +293,14 @@ class PhotoMapper:
     @staticmethod
     def to_photo(record: PersonPhotoRecord) -> Photo:
         return Photo(PhotoType(record.media_type), bytes(record.content))
+
+
+def person_id_of(record_id: int | None) -> PersonId | None:
+    return None if record_id is None else PersonId(record_id)
+
+
+def member_id_of(record_id: int | None) -> MemberId | None:
+    return None if record_id is None else MemberId(record_id)
 
 
 def date_from_notation(notation: str | None) -> GenealogicalDate | None:

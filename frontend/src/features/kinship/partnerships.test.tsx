@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { http } from 'msw';
 import { expect, test, vi } from 'vitest';
-import { DARWIN_IDS, exactDate, namedProfile } from '../../test/fixtures';
+import { DARWIN_IDS, DARWIN_TREE_API_PATH, DARWIN_TREE_ID, DARWIN_TREE_PATH, exactDate, namedProfile } from '../../test/fixtures';
 import { apiErrorResponse } from '../../test/handlers';
 import { fakeBackend, mockServer, recordChangeRequests, setUpMockServer } from '../../test/mockServer';
 import { renderApp } from '../../test/renderApp';
@@ -13,8 +13,8 @@ function findSpouses(): Promise<HTMLElement> {
 }
 
 test('adding a spouse records a marriage with its wedding date and place', async () => {
-  const createPartnership = vi.spyOn(fakeBackend, 'createPartnership');
-  const { user } = renderApp(`/people/${String(DARWIN_IDS.robert)}`);
+  const createPartnership = vi.spyOn(fakeBackend.getTree(DARWIN_TREE_ID), 'createPartnership');
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.robert)}`);
   const spouses = await findSpouses();
   expect(spouses).toHaveTextContent('No spouses recorded yet.');
   await user.click(within(spouses).getByRole('button', { name: 'Add spouse' }));
@@ -35,8 +35,8 @@ test('adding a spouse records a marriage with its wedding date and place', async
 });
 
 test('a spouse must be chosen and an impossible date is refused before sending', async () => {
-  const createPartnership = vi.spyOn(fakeBackend, 'createPartnership');
-  const { user } = renderApp(`/people/${String(DARWIN_IDS.robert)}`);
+  const createPartnership = vi.spyOn(fakeBackend.getTree(DARWIN_TREE_ID), 'createPartnership');
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.robert)}`);
   await user.click(within(await findSpouses()).getByRole('button', { name: 'Add spouse' }));
   const dialog = screen.getByRole('dialog');
   await user.type(within(within(dialog).getByRole('group', { name: 'Wedding date' })).getByRole('textbox', { name: 'Year' }), '0');
@@ -47,7 +47,7 @@ test('a spouse must be chosen and an impossible date is refused before sending',
 });
 
 test('a marriage can be given an end and offers no other kind', async () => {
-  const { user } = renderApp(`/people/${String(DARWIN_IDS.charles)}`);
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.charles)}`);
   const spouses = await findSpouses();
   await user.click(within(spouses).getByRole('button', { name: 'Edit Emma Wedgwood' }));
   const dialog = screen.getByRole('dialog', { name: 'Marriage with Emma Wedgwood' });
@@ -59,7 +59,7 @@ test('a marriage can be given an end and offers no other kind', async () => {
 });
 
 test('removing a marriage asks for confirmation', async () => {
-  const { user } = renderApp(`/people/${String(DARWIN_IDS.charles)}`);
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.charles)}`);
   const spouses = await findSpouses();
   await user.click(within(spouses).getByRole('button', { name: 'Remove Emma Wedgwood' }));
   await user.click(within(screen.getByRole('dialog', { name: 'Remove the marriage with Emma Wedgwood?' })).getByRole('button', { name: 'Remove marriage' }));
@@ -67,14 +67,14 @@ test('removing a marriage asks for confirmation', async () => {
 });
 
 test('each spouse is called husband or wife by sex', async () => {
-  renderApp(`/people/${String(DARWIN_IDS.charles)}`);
+  renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.charles)}`);
   expect(within(await findSpouses()).getByText('Wife')).toBeInTheDocument();
 });
 
 test('a new spouse is added from a typed name with the wedding in one request', async () => {
   const changeRequests = recordChangeRequests();
-  const addNewSpouse = vi.spyOn(fakeBackend, 'addNewSpouse');
-  const { user } = renderApp(`/people/${String(DARWIN_IDS.robert)}`);
+  const addNewSpouse = vi.spyOn(fakeBackend.getTree(DARWIN_TREE_ID), 'addNewSpouse');
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.robert)}`);
   const spouses = await findSpouses();
   await user.click(within(spouses).getByRole('button', { name: 'Add spouse' }));
   const dialog = screen.getByRole('dialog', { name: 'Add a spouse of Robert Waring Darwin' });
@@ -86,7 +86,7 @@ test('a new spouse is added from a typed name with the wedding in one request', 
   await user.type(within(within(dialog).getByRole('group', { name: 'Wedding date' })).getByRole('textbox', { name: 'Year' }), '1796');
   await user.click(within(dialog).getByRole('button', { name: 'Add spouse' }));
   await waitFor(() => {
-    expect(changeRequests).toEqual([`POST /api/people/${String(DARWIN_IDS.robert)}/spouses/`]);
+    expect(changeRequests).toEqual([`POST ${DARWIN_TREE_API_PATH}/people/${String(DARWIN_IDS.robert)}/spouses/`]);
   });
   const terms = { kind: 'marriage', start: { date: exactDate(1796), place: '' }, end: null };
   expect(addNewSpouse).toHaveBeenCalledWith(DARWIN_IDS.robert, { person: namedProfile('Mary', 'Howard'), terms });
@@ -94,9 +94,9 @@ test('a new spouse is added from a typed name with the wedding in one request', 
 });
 
 test('a new spouse waits for a possible wedding date and shows a refusal from the server', async () => {
-  mockServer.use(http.post('/api/people/:personId/spouses/', () => apiErrorResponse(400, { code: 'family_tree.limit_reached', message: 'The demo sandbox holds at most 300 people.' })));
+  mockServer.use(http.post('/api/trees/:treeId/people/:personId/spouses/', () => apiErrorResponse(400, { code: 'family_tree.limit_reached', message: 'The demo sandbox holds at most 300 people.' })));
   const changeRequests = recordChangeRequests();
-  const { user } = renderApp(`/people/${String(DARWIN_IDS.robert)}`);
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.robert)}`);
   await user.click(within(await findSpouses()).getByRole('button', { name: 'Add spouse' }));
   const dialog = screen.getByRole('dialog');
   await user.type(within(dialog).getByRole('combobox', { name: 'Spouse' }), 'Mary Howard');
@@ -109,5 +109,5 @@ test('a new spouse waits for a possible wedding date and shows a refusal from th
   await user.clear(year);
   await user.click(within(dialog).getByRole('button', { name: 'Add spouse' }));
   expect(await within(dialog).findByRole('alert')).toHaveTextContent('The demo sandbox holds at most 300 people.');
-  expect(changeRequests).toEqual([`POST /api/people/${String(DARWIN_IDS.robert)}/spouses/`]);
+  expect(changeRequests).toEqual([`POST ${DARWIN_TREE_API_PATH}/people/${String(DARWIN_IDS.robert)}/spouses/`]);
 });

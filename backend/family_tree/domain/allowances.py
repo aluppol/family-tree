@@ -2,8 +2,8 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
-from family_tree.domain.enums import OwnerKind, UsageMeasure
-from family_tree.domain.errors import InvalidInput, RuleViolation
+from family_tree.domain.enums import UsageMeasure
+from family_tree.domain.errors import FamilyTreeTooLargeToShare, InvalidInput, RuleViolation
 from family_tree.domain.interchange import InterchangeDocument, ReadingLimits
 
 MEGABYTE = 1024 * 1024
@@ -66,9 +66,6 @@ GUEST_ALLOWANCE = FamilyTreeAllowance(
     largest_upload_bytes=2 * MEGABYTE,
     most_upload_lines=50_000,
 )
-ALLOWANCES: Mapping[OwnerKind, FamilyTreeAllowance] = MappingProxyType(
-    {OwnerKind.MEMBER: MEMBER_ALLOWANCE, OwnerKind.GUEST: GUEST_ALLOWANCE}
-)
 
 
 def usage_of_document(document: InterchangeDocument) -> FamilyTreeUsage:
@@ -91,9 +88,13 @@ def ensure_usage_allowed(allowance: FamilyTreeAllowance, usage: FamilyTreeUsage)
 
 
 def find_usage_violation(allowance: FamilyTreeAllowance, usage: FamilyTreeUsage) -> RuleViolation | None:
-    exceeded = (measure for measure, ceiling in allowance.ceilings.items() if usage[measure] > ceiling)
-    measure = next(exceeded, None)
+    measure = _find_measure_over_its_ceiling(allowance, usage)
     return None if measure is None else _limit_reached(allowance, measure)
+
+
+def find_sharing_refusal(usage: FamilyTreeUsage) -> FamilyTreeTooLargeToShare | None:
+    measure = _find_measure_over_its_ceiling(MEMBER_ALLOWANCE, usage)
+    return None if measure is None else _too_large_to_share(measure)
 
 
 def ensure_upload_allowed(allowance: FamilyTreeAllowance, upload_bytes: int) -> None:
@@ -102,8 +103,27 @@ def ensure_upload_allowed(allowance: FamilyTreeAllowance, upload_bytes: int) -> 
         raise InvalidInput("gedcom.too_large", f"The file is larger than {largest}.")
 
 
+def _find_measure_over_its_ceiling(
+    allowance: FamilyTreeAllowance, usage: FamilyTreeUsage
+) -> UsageMeasure | None:
+    exceeded = (measure for measure, ceiling in allowance.ceilings.items() if usage[measure] > ceiling)
+    return next(exceeded, None)
+
+
 def _limit_reached(allowance: FamilyTreeAllowance, measure: UsageMeasure) -> RuleViolation:
-    quantity = QUANTITY_PHRASES[measure](allowance.ceilings[measure])
+    quantity = _ceiling_phrase(allowance, measure)
     return RuleViolation(
         "family_tree.limit_reached", f"{allowance.family_tree_phrase} holds at most {quantity}."
     )
+
+
+def _too_large_to_share(measure: UsageMeasure) -> FamilyTreeTooLargeToShare:
+    quantity = _ceiling_phrase(MEMBER_ALLOWANCE, measure)
+    return FamilyTreeTooLargeToShare(
+        "family_tree.too_large_to_share",
+        f"A shared family tree holds at most {quantity}; this one holds more, so it cannot take new members.",
+    )
+
+
+def _ceiling_phrase(allowance: FamilyTreeAllowance, measure: UsageMeasure) -> str:
+    return QUANTITY_PHRASES[measure](allowance.ceilings[measure])

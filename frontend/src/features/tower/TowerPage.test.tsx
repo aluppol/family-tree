@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http } from 'msw';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { DARWIN_IDS } from '../../test/fixtures';
+import { DARWIN_IDS, DARWIN_TREE_PATH } from '../../test/fixtures';
 import { apiErrorResponse } from '../../test/handlers';
 import { mockServer, setUpMockServer } from '../../test/mockServer';
 import { type RenderedApp, renderApp } from '../../test/renderApp';
@@ -54,7 +54,7 @@ test('the tower opens on the person in the address with the switch, the key and 
   expect(document.title).toBe(`Time tower of ${CHARLES} · Family Tree`);
   const switcher = screen.getByRole('navigation', { name: 'Tree view' });
   expect(within(switcher).getAllByRole('link').map((link) => link.textContent)).toEqual(['Time tower', 'Cards']);
-  expect(within(switcher).getByRole('link', { name: 'Cards' })).toHaveAttribute('href', '/tree/1');
+  expect(within(switcher).getByRole('link', { name: 'Cards' })).toHaveAttribute('href', `${DARWIN_TREE_PATH}/cards/1`);
   expect(within(switcher).getByRole('link', { name: 'Time tower' })).toHaveAttribute('aria-current', 'page');
   expect(screen.getByRole('navigation', { name: 'Main' }).querySelector('[aria-current="page"]')).toHaveTextContent('Tree');
   const key = screen.getByRole('region', { name: 'Key' });
@@ -100,7 +100,7 @@ test('a person tapped in the tower becomes the selection and Back returns to the
     fakeScene.callbacks?.onPick(DARWIN_IDS.william);
   });
   expect(await screen.findByRole('heading', { level: 1, name: 'William Erasmus Darwin' })).toBeInTheDocument();
-  expect(router.state.location.pathname).toBe('/tower/5');
+  expect(router.state.location.pathname).toBe(`${DARWIN_TREE_PATH}/tower/5`);
   expect(fakeScene.flyToPerson).toHaveBeenCalledWith(DARWIN_IDS.william);
   await user.click(screen.getByRole('button', { name: 'Back' }));
   expect(await screen.findByRole('heading', { level: 1, name: CHARLES })).toBeInTheDocument();
@@ -122,7 +122,7 @@ test('the search finds a person by name and flies to them', async () => {
   await user.type(search, 'emma');
   await user.click(await screen.findByRole('option', { name: /Emma Wedgwood/ }));
   expect(await screen.findByRole('heading', { level: 1, name: 'Emma Wedgwood' })).toBeInTheDocument();
-  expect(router.state.location.pathname).toBe('/tower/2');
+  expect(router.state.location.pathname).toBe(`${DARWIN_TREE_PATH}/tower/2`);
   expect(screen.queryByRole('combobox', { name: 'Find a person' })).not.toBeInTheDocument();
 });
 
@@ -151,7 +151,7 @@ test('the camera presets and rotation reach the tower', async () => {
 });
 
 test('everyone is named at first, and the names button leaves only the selected person and the close family', async () => {
-  const { user } = await openTower('/tower/5', 'William Erasmus Darwin');
+  const { user } = await openTower(`${DARWIN_TREE_PATH}/tower/5`, 'William Erasmus Darwin');
   const names = screen.getByRole('button', { name: 'All names' });
   expect(names).toHaveAttribute('aria-pressed', 'true');
   expect(lastFocus().labelledIds.size).toBe(5);
@@ -201,36 +201,36 @@ test('on a phone the selected person sits in a bottom sheet that opens with a ta
 });
 
 test('an address with someone outside the tree shows page not found', async () => {
-  renderApp('/tower/999');
+  renderApp(`${DARWIN_TREE_PATH}/tower/999`);
   expect(await screen.findByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
 });
 
 test('an address without a person number shows page not found', async () => {
-  renderApp('/tower/charles');
+  renderApp(`${DARWIN_TREE_PATH}/tower/charles`);
   expect(await screen.findByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
 });
 
 test('without WebGL the cards view is offered instead', async () => {
   fakeScene.canDraw = false;
-  renderApp('/tower/1');
+  renderApp(`${DARWIN_TREE_PATH}/tower/1`);
   expect(await screen.findByText('This browser cannot draw the 3D tower.')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Open the cards view' })).toHaveAttribute('href', '/tree/1');
+  expect(screen.getByRole('link', { name: 'Open the cards view' })).toHaveAttribute('href', `${DARWIN_TREE_PATH}/cards/1`);
 });
 
 test('an ended session is explained instead of the tower', async () => {
-  mockServer.use(http.get('/api/workspace/graph/', () => apiErrorResponse(401, { code: 'auth.unauthenticated', message: 'Sign in to continue.' })));
-  renderApp('/tower/1');
+  mockServer.use(http.get('/api/trees/:treeId/graph/', () => apiErrorResponse(401, { code: 'auth.unauthenticated', message: 'Sign in to continue.' })));
+  renderApp(`${DARWIN_TREE_PATH}/tower/1`);
   expect(await screen.findByRole('heading', { level: 1, name: 'Your session has ended' })).toBeInTheDocument();
 });
 
 test('the cards page offers the way back to the time tower', async () => {
-  renderApp('/tree/1');
+  renderApp(`${DARWIN_TREE_PATH}/cards/1`);
   const switcher = await screen.findByRole('navigation', { name: 'Tree view' });
-  expect(within(switcher).getByRole('link', { name: 'Time tower' })).toHaveAttribute('href', '/tower/1');
+  expect(within(switcher).getByRole('link', { name: 'Time tower' })).toHaveAttribute('href', `${DARWIN_TREE_PATH}/tower/1`);
   expect(within(switcher).getByRole('link', { name: 'Cards' })).toHaveAttribute('aria-current', 'page');
 });
 
-async function openTower(path = '/tower/1', name = CHARLES): Promise<RenderedApp> {
+async function openTower(path = `${DARWIN_TREE_PATH}/tower/1`, name = CHARLES): Promise<RenderedApp> {
   const rendered = renderApp(path);
   await screen.findByRole('heading', { level: 1, name });
   await waitFor(() => {
@@ -240,11 +240,11 @@ async function openTower(path = '/tower/1', name = CHARLES): Promise<RenderedApp
 }
 
 async function leaveTowerAndReturn(router: RenderedApp['router']): Promise<void> {
-  await act(() => router.navigate('/people/1'));
+  await act(() => router.navigate(`${DARWIN_TREE_PATH}/people/1`));
   await waitFor(() => {
     expect(screen.queryByRole('region', { name: 'Time tower' })).not.toBeInTheDocument();
   });
-  await act(() => router.navigate('/tower/1'));
+  await act(() => router.navigate(`${DARWIN_TREE_PATH}/tower/1`));
   await screen.findByRole('region', { name: 'Time tower' });
 }
 

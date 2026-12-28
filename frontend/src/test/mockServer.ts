@@ -28,15 +28,23 @@ export function setUpMockServer(seedFamily: () => FamilySeed = darwinFamily): vo
 }
 
 export function recordChangeRequests(): string[] {
-  const changeRequests: string[] = [];
+  return recordRequestsWhere((request) => request.method !== 'GET');
+}
+
+export function recordRequests(): string[] {
+  return recordRequestsWhere(() => true);
+}
+
+function recordRequestsWhere(isRecorded: (request: Request) => boolean): string[] {
+  const requests: string[] = [];
   function record({ request }: { request: Request }): void {
-    if (request.method !== 'GET') {
-      changeRequests.push(`${request.method} ${new URL(request.url).pathname}`);
+    if (isRecorded(request)) {
+      requests.push(`${request.method} ${new URL(request.url).pathname}`);
     }
   }
   mockServer.events.on('request:start', record);
   onTestFinished(() => {
     mockServer.events.removeListener('request:start', record);
   });
-  return changeRequests;
+  return requests;
 }

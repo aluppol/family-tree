@@ -28,6 +28,7 @@ def _base_expected() -> dict[str, Any]:
         "session_id": "session-9",
         "username": "guest",
         "display_name": "Demo Guest",
+        "full_name": "Demo Guest",
         "roles": frozenset({Role.GUEST}),
     }
 
@@ -42,12 +43,22 @@ CLAIM_CASES: list[ContractCase] = [
     {
         "id": "no display name falls back to the username",
         "input_overrides": {"name": None},
-        "expected_overrides": {"display_name": "guest"},
+        "expected_overrides": {"display_name": "guest", "full_name": None},
     },
     {
         "id": "no username falls back to the subject",
         "input_overrides": {"preferred_username": 7, "name": ""},
-        "expected_overrides": {"username": "3f1c", "display_name": "3f1c"},
+        "expected_overrides": {"username": "3f1c", "display_name": "3f1c", "full_name": None},
+    },
+    {
+        "id": "a blank name is no full name",
+        "input_overrides": {"name": "   "},
+        "expected_overrides": {"display_name": "   ", "full_name": None},
+    },
+    {
+        "id": "the full name is the name claim as given",
+        "input_overrides": {"name": " Ana Ivić "},
+        "expected_overrides": {"display_name": " Ana Ivić ", "full_name": " Ana Ivić "},
     },
     {"id": "no session", "input_overrides": {"sid": None}, "expected_overrides": {"session_id": None}},
     {

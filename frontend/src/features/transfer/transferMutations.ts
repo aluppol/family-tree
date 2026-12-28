@@ -2,14 +2,14 @@ import { type UseMutationResult, useMutation, useQueryClient } from '@tanstack/r
 import { importGedcom, previewGedcomImport } from '../../api/gedcom';
 import type { ImportReport, ImportResult } from '../../api/types';
 
-export function usePreviewImport(): UseMutationResult<ImportReport, Error, File> {
-  return useMutation({ mutationFn: previewGedcomImport });
+export function usePreviewImport(treeId: number): UseMutationResult<ImportReport, Error, File> {
+  return useMutation({ mutationFn: (file) => previewGedcomImport(treeId, file) });
 }
 
-export function useImportGedcom(): UseMutationResult<ImportResult, Error, File> {
+export function useImportGedcom(treeId: number): UseMutationResult<ImportResult, Error, File> {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: importGedcom,
+    mutationFn: (file) => importGedcom(treeId, file),
     onSuccess: () => queryClient.invalidateQueries(),
   });
 }

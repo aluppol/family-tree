@@ -81,6 +81,11 @@ export interface Person extends PersonProfile {
   parents: ParentRelation[];
   children: ParentRelation[];
   partnerships: PartnerRelation[];
+  updated_at: string;
+}
+
+export interface PersonChangeInput extends PersonProfile {
+  updated_at: string;
 }
 
 export interface PeoplePage {
@@ -138,11 +143,109 @@ export interface TreeGraph {
   partnerships: Partnership[];
 }
 
+export interface Refusal {
+  code: string;
+  message: string;
+}
+
+export interface PageQueryInput {
+  offset: number;
+  limit: number;
+}
+
+export interface FamilyTreeSummary {
+  id: number;
+  name: string;
+  is_sandbox: boolean;
+  people_count: number;
+  member_full_names: (string | null)[];
+  member_count: number;
+}
+
+export interface FamilyTreeChoice {
+  count: number;
+  next_offset: number | null;
+  results: FamilyTreeSummary[];
+  last_opened_tree_id: number | null;
+  start_refusal: Refusal | null;
+}
+
 export interface FamilyTreeOverview {
+  id: number;
+  name: string;
+  is_sandbox: boolean;
   home_person_id: number | null;
   people_count: number;
-  is_sandbox: boolean;
   largest_upload_bytes: number;
+}
+
+export interface FamilyTreeNameInput {
+  name: string;
+}
+
+export interface HomePersonInput {
+  person_id: number | null;
+}
+
+export interface TreeMembershipForViewer {
+  member_id: number;
+  full_name: string | null;
+  joined_at: string;
+  inviter_id: number | null;
+  can_be_removed: boolean;
+}
+
+export interface TreeMembershipOverview {
+  count: number;
+  next_offset: number | null;
+  results: TreeMembershipForViewer[];
+  viewer_member_id: number;
+  can_leave: boolean;
+  can_hand_over: boolean;
+  can_delete: boolean;
+  invitation_refusal: Refusal | null;
+}
+
+export interface HandOverInput {
+  member_id: number;
+}
+
+export interface TreeInvitationForViewer {
+  id: number;
+  inviter_id: number;
+  inviter_full_name: string | null;
+  expires_at: string;
+  can_be_cancelled: boolean;
+}
+
+export interface TreeInvitationPage {
+  count: number;
+  next_offset: number | null;
+  results: TreeInvitationForViewer[];
+}
+
+export interface NewTreeInvitation {
+  id: number;
+  token: string;
+  expires_at: string;
+}
+
+export interface TreeInvitationTokenInput {
+  token: string;
+}
+
+export interface TreeInvitationPreview {
+  tree_id: number;
+  tree_name: string;
+  inviter_full_name: string | null;
+  people_count: number;
+  expires_at: string;
+  is_member: boolean;
+  join_refusal: Refusal | null;
+}
+
+export interface AcceptedTreeInvitation {
+  tree_id: number;
 }
 
 export interface Viewer {

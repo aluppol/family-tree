@@ -1,8 +1,13 @@
-from django.urls import path, re_path
+from django.urls import include, path, re_path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from family_tree.api.errors import api_not_found
-from family_tree.api.views.family_trees import FamilyTreeGraphView, FamilyTreeView, HomePersonView, ViewerView
+from family_tree.api.views.family_trees import (
+    FamilyTreeGraphView,
+    FamilyTreesView,
+    FamilyTreeView,
+    HomePersonView,
+)
 from family_tree.api.views.gedcom import GedcomExportView, GedcomImportView, GedcomPreviewView
 from family_tree.api.views.kinship import (
     ParentLinksView,
@@ -13,6 +18,12 @@ from family_tree.api.views.kinship import (
     PersonParentsView,
     PersonSpousesView,
 )
+from family_tree.api.views.memberships import (
+    TreeHandOverView,
+    TreeMembershipView,
+    TreeMembersView,
+    TreeMemberView,
+)
 from family_tree.api.views.people import (
     ChildCandidatesView,
     ParentCandidatesView,
@@ -22,12 +33,24 @@ from family_tree.api.views.people import (
     PersonView,
 )
 from family_tree.api.views.photos import PersonPhotoView
+from family_tree.api.views.tree_invitations import (
+    InvitationAcceptanceView,
+    InvitationLookupView,
+    TreeInvitationsView,
+    TreeInvitationView,
+)
+from family_tree.api.views.viewer import ViewerView
 
-urlpatterns = [
-    path("me/", ViewerView.as_view(), name="viewer"),
-    path("workspace/", FamilyTreeView.as_view(), name="family-tree"),
-    path("workspace/home-person/", HomePersonView.as_view(), name="home-person"),
-    path("workspace/graph/", FamilyTreeGraphView.as_view(), name="family-tree-graph"),
+family_tree_urlpatterns = [
+    path("", FamilyTreeView.as_view(), name="family-tree"),
+    path("home-person/", HomePersonView.as_view(), name="home-person"),
+    path("graph/", FamilyTreeGraphView.as_view(), name="family-tree-graph"),
+    path("members/", TreeMembersView.as_view(), name="tree-members"),
+    path("members/<int:member_id>/", TreeMemberView.as_view(), name="tree-member"),
+    path("membership/", TreeMembershipView.as_view(), name="tree-membership"),
+    path("membership/hand-over/", TreeHandOverView.as_view(), name="tree-hand-over"),
+    path("invitations/", TreeInvitationsView.as_view(), name="tree-invitations"),
+    path("invitations/<int:invitation_id>/", TreeInvitationView.as_view(), name="tree-invitation"),
     path("people/", PeopleView.as_view(), name="people"),
     path("people/<int:person_id>/", PersonView.as_view(), name="person"),
     path("people/<int:person_id>/chart/", PersonChartView.as_view(), name="person-chart"),
@@ -51,6 +74,14 @@ urlpatterns = [
     path("gedcom/preview/", GedcomPreviewView.as_view(), name="gedcom-preview"),
     path("gedcom/import/", GedcomImportView.as_view(), name="gedcom-import"),
     path("gedcom/export/", GedcomExportView.as_view(), name="gedcom-export"),
+]
+
+urlpatterns = [
+    path("me/", ViewerView.as_view(), name="viewer"),
+    path("trees/", FamilyTreesView.as_view(), name="family-trees"),
+    path("trees/<int:tree_id>/", include(family_tree_urlpatterns)),
+    path("invitations/lookup/", InvitationLookupView.as_view(), name="invitation-lookup"),
+    path("invitations/acceptance/", InvitationAcceptanceView.as_view(), name="invitation-acceptance"),
     path("schema/", SpectacularAPIView.as_view(), name="schema"),
     path("docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="docs"),
     re_path(r"^.*$", api_not_found),

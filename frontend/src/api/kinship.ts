@@ -1,4 +1,4 @@
-import { deleteResource, getJson, sendJson } from './client';
+import { deleteResource, getJson, sendJson, treeApiPath } from './client';
 import type {
   NewPersonLinkInput,
   NewPersonPartnershipInput,
@@ -37,66 +37,66 @@ export interface PartnershipTermsChange {
   terms: PartnershipTerms;
 }
 
-export function fetchParentCandidates({ personId, search }: CandidateSearch): Promise<PersonSummary[]> {
-  return getJson<PersonSummary[]>(candidatesPath(personId, 'parent-candidates'), { search });
+export function fetchParentCandidates(treeId: number, { personId, search }: CandidateSearch): Promise<PersonSummary[]> {
+  return getJson<PersonSummary[]>(candidatesPath(treeId, personId, 'parent-candidates'), { search });
 }
 
-export function fetchChildCandidates({ personId, search }: CandidateSearch): Promise<PersonSummary[]> {
-  return getJson<PersonSummary[]>(candidatesPath(personId, 'child-candidates'), { search });
+export function fetchChildCandidates(treeId: number, { personId, search }: CandidateSearch): Promise<PersonSummary[]> {
+  return getJson<PersonSummary[]>(candidatesPath(treeId, personId, 'child-candidates'), { search });
 }
 
-export function fetchPartnerCandidates({ personId, search }: CandidateSearch): Promise<PersonSummary[]> {
-  return getJson<PersonSummary[]>(candidatesPath(personId, 'partner-candidates'), { search });
+export function fetchPartnerCandidates(treeId: number, { personId, search }: CandidateSearch): Promise<PersonSummary[]> {
+  return getJson<PersonSummary[]>(candidatesPath(treeId, personId, 'partner-candidates'), { search });
 }
 
-export function createParentLink(input: ParentLinkInput): Promise<ParentLink> {
-  return sendJson<ParentLink>('POST', '/api/parent-links/', input);
+export function createParentLink(treeId: number, input: ParentLinkInput): Promise<ParentLink> {
+  return sendJson<ParentLink>('POST', treeApiPath(treeId, 'parent-links/'), input);
 }
 
-export function changeParentLinkKind({ linkId, kind }: ParentLinkKindChange): Promise<ParentLink> {
-  return sendJson<ParentLink>('PUT', parentLinkPath(linkId), { kind });
+export function changeParentLinkKind(treeId: number, { linkId, kind }: ParentLinkKindChange): Promise<ParentLink> {
+  return sendJson<ParentLink>('PUT', parentLinkPath(treeId, linkId), { kind });
 }
 
-export function removeParentLink(linkId: number): Promise<void> {
-  return deleteResource(parentLinkPath(linkId));
+export function removeParentLink(treeId: number, linkId: number): Promise<void> {
+  return deleteResource(parentLinkPath(treeId, linkId));
 }
 
-export function createPartnership(input: PartnershipInput): Promise<Partnership> {
-  return sendJson<Partnership>('POST', '/api/partnerships/', input);
+export function createPartnership(treeId: number, input: PartnershipInput): Promise<Partnership> {
+  return sendJson<Partnership>('POST', treeApiPath(treeId, 'partnerships/'), input);
 }
 
-export function changePartnershipTerms({ partnershipId, terms }: PartnershipTermsChange): Promise<Partnership> {
-  return sendJson<Partnership>('PUT', partnershipPath(partnershipId), { terms });
+export function changePartnershipTerms(treeId: number, { partnershipId, terms }: PartnershipTermsChange): Promise<Partnership> {
+  return sendJson<Partnership>('PUT', partnershipPath(treeId, partnershipId), { terms });
 }
 
-export function removePartnership(partnershipId: number): Promise<void> {
-  return deleteResource(partnershipPath(partnershipId));
+export function removePartnership(treeId: number, partnershipId: number): Promise<void> {
+  return deleteResource(partnershipPath(treeId, partnershipId));
 }
 
-export function createNewParent({ personId, ...input }: NewPersonLinkRequest): Promise<Person> {
-  return sendJson<Person>('POST', newRelativesPath(personId, 'parents'), input);
+export function createNewParent(treeId: number, { personId, ...input }: NewPersonLinkRequest): Promise<Person> {
+  return sendJson<Person>('POST', newRelativesPath(treeId, personId, 'parents'), input);
 }
 
-export function createNewChild({ personId, ...input }: NewPersonLinkRequest): Promise<Person> {
-  return sendJson<Person>('POST', newRelativesPath(personId, 'children'), input);
+export function createNewChild(treeId: number, { personId, ...input }: NewPersonLinkRequest): Promise<Person> {
+  return sendJson<Person>('POST', newRelativesPath(treeId, personId, 'children'), input);
 }
 
-export function createNewSpouse({ personId, ...input }: NewPersonPartnershipRequest): Promise<Person> {
-  return sendJson<Person>('POST', newRelativesPath(personId, 'spouses'), input);
+export function createNewSpouse(treeId: number, { personId, ...input }: NewPersonPartnershipRequest): Promise<Person> {
+  return sendJson<Person>('POST', newRelativesPath(treeId, personId, 'spouses'), input);
 }
 
-function candidatesPath(personId: number, candidateList: string): string {
-  return `/api/people/${String(personId)}/${candidateList}/`;
+function candidatesPath(treeId: number, personId: number, candidateList: string): string {
+  return treeApiPath(treeId, `people/${String(personId)}/${candidateList}/`);
 }
 
-function newRelativesPath(personId: number, relatives: NewRelativeList): string {
-  return `/api/people/${String(personId)}/${relatives}/`;
+function newRelativesPath(treeId: number, personId: number, relatives: NewRelativeList): string {
+  return treeApiPath(treeId, `people/${String(personId)}/${relatives}/`);
 }
 
-function parentLinkPath(linkId: number): string {
-  return `/api/parent-links/${String(linkId)}/`;
+function parentLinkPath(treeId: number, linkId: number): string {
+  return treeApiPath(treeId, `parent-links/${String(linkId)}/`);
 }
 
-function partnershipPath(partnershipId: number): string {
-  return `/api/partnerships/${String(partnershipId)}/`;
+function partnershipPath(treeId: number, partnershipId: number): string {
+  return treeApiPath(treeId, `partnerships/${String(partnershipId)}/`);
 }

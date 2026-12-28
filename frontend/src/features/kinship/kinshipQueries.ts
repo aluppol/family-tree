@@ -11,8 +11,8 @@ import {
   removeParentLink,
   removePartnership,
 } from '../../api/kinship';
-import { type CandidateList, candidatesKey, refreshFamilyViews, refreshPeople } from '../../api/queryCache';
 import type { ParentLink, ParentLinkInput, Partnership, PartnershipInput, Person, PersonSummary } from '../../api/types';
+import { type CandidateList, candidatesKey, refreshFamilyViews, refreshPeople } from '../../lib/queryKeys';
 
 export interface ParentLinkRemoval {
   linkId: number;
@@ -26,59 +26,59 @@ export interface PartnershipRemoval {
 
 export interface CandidateSource {
   list: CandidateList;
-  fetchCandidates: (search: CandidateSearch) => Promise<PersonSummary[]>;
+  fetchCandidates: (treeId: number, search: CandidateSearch) => Promise<PersonSummary[]>;
 }
 
-export function useCandidates(source: CandidateSource, search: CandidateSearch): UseQueryResult<PersonSummary[]> {
+export function useCandidates(treeId: number, source: CandidateSource, search: CandidateSearch): UseQueryResult<PersonSummary[]> {
   return useQuery({
-    queryKey: candidatesKey({ list: source.list, ...search }),
-    queryFn: () => source.fetchCandidates(search),
+    queryKey: candidatesKey(treeId, { list: source.list, ...search }),
+    queryFn: () => source.fetchCandidates(treeId, search),
   });
 }
 
-export function useCreateParentLink(): UseMutationResult<ParentLink, Error, ParentLinkInput> {
+export function useCreateParentLink(treeId: number): UseMutationResult<ParentLink, Error, ParentLinkInput> {
   const queryClient = useQueryClient();
-  return useMutation({ mutationFn: createParentLink, onSuccess: (link) => refreshKinship(queryClient, [link.parent_id, link.child_id]) });
+  return useMutation({ mutationFn: (input) => createParentLink(treeId, input), onSuccess: (link) => refreshKinship(queryClient, treeId, [link.parent_id, link.child_id]) });
 }
 
-export function useChangeParentLinkKind(): UseMutationResult<ParentLink, Error, ParentLinkKindChange> {
+export function useChangeParentLinkKind(treeId: number): UseMutationResult<ParentLink, Error, ParentLinkKindChange> {
   const queryClient = useQueryClient();
-  return useMutation({ mutationFn: changeParentLinkKind, onSuccess: (link) => refreshKinship(queryClient, [link.parent_id, link.child_id]) });
+  return useMutation({ mutationFn: (change) => changeParentLinkKind(treeId, change), onSuccess: (link) => refreshKinship(queryClient, treeId, [link.parent_id, link.child_id]) });
 }
 
-export function useRemoveParentLink(): UseMutationResult<void, Error, ParentLinkRemoval> {
+export function useRemoveParentLink(treeId: number): UseMutationResult<void, Error, ParentLinkRemoval> {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ linkId }) => removeParentLink(linkId),
-    onSuccess: (_nothing, { personIds }) => refreshKinship(queryClient, personIds),
+    mutationFn: ({ linkId }) => removeParentLink(treeId, linkId),
+    onSuccess: (_nothing, { personIds }) => refreshKinship(queryClient, treeId, personIds),
   });
 }
 
-export function useCreatePartnership(): UseMutationResult<Partnership, Error, PartnershipInput> {
+export function useCreatePartnership(treeId: number): UseMutationResult<Partnership, Error, PartnershipInput> {
   const queryClient = useQueryClient();
-  return useMutation({ mutationFn: createPartnership, onSuccess: (partnership) => refreshKinship(queryClient, partnerIds(partnership)) });
+  return useMutation({ mutationFn: (input) => createPartnership(treeId, input), onSuccess: (partnership) => refreshKinship(queryClient, treeId, partnerIds(partnership)) });
 }
 
-export function useChangePartnershipTerms(): UseMutationResult<Partnership, Error, PartnershipTermsChange> {
+export function useChangePartnershipTerms(treeId: number): UseMutationResult<Partnership, Error, PartnershipTermsChange> {
   const queryClient = useQueryClient();
-  return useMutation({ mutationFn: changePartnershipTerms, onSuccess: (partnership) => refreshKinship(queryClient, partnerIds(partnership)) });
+  return useMutation({ mutationFn: (change) => changePartnershipTerms(treeId, change), onSuccess: (partnership) => refreshKinship(queryClient, treeId, partnerIds(partnership)) });
 }
 
-export function useRemovePartnership(): UseMutationResult<void, Error, PartnershipRemoval> {
+export function useRemovePartnership(treeId: number): UseMutationResult<void, Error, PartnershipRemoval> {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ partnershipId }) => removePartnership(partnershipId),
-    onSuccess: (_nothing, { personIds }) => refreshKinship(queryClient, personIds),
+    mutationFn: ({ partnershipId }) => removePartnership(treeId, partnershipId),
+    onSuccess: (_nothing, { personIds }) => refreshKinship(queryClient, treeId, personIds),
   });
 }
 
-export function useCreateNewRelative<Request extends NewRelativeRequest>(createNewRelative: (request: Request) => Promise<Person>): UseMutationResult<Person, Error, Request> {
+export function useCreateNewRelative<Request extends NewRelativeRequest>(treeId: number, createNewRelative: (treeId: number, request: Request) => Promise<Person>): UseMutationResult<Person, Error, Request> {
   const queryClient = useQueryClient();
-  return useMutation({ mutationFn: createNewRelative, onSuccess: (relative, { personId }) => refreshKinship(queryClient, [personId, relative.id]) });
+  return useMutation({ mutationFn: (request) => createNewRelative(treeId, request), onSuccess: (relative, { personId }) => refreshKinship(queryClient, treeId, [personId, relative.id]) });
 }
 
-async function refreshKinship(queryClient: QueryClient, personIds: readonly number[]): Promise<void> {
-  await Promise.all([refreshPeople(queryClient, personIds), refreshFamilyViews(queryClient)]);
+async function refreshKinship(queryClient: QueryClient, treeId: number, personIds: readonly number[]): Promise<void> {
+  await Promise.all([refreshPeople(queryClient, treeId, personIds), refreshFamilyViews(queryClient, treeId)]);
 }
 
 function partnerIds(partnership: Partnership): number[] {

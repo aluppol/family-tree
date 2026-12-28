@@ -15,11 +15,12 @@ type LinkDialog = { type: 'none' } | { type: 'adding' } | { type: 'changing' | '
 const NO_DIALOG: LinkDialog = { type: 'none' };
 
 export interface ParentLinksPanelProps {
+  treeId: number;
   person: Person;
   relation: ParentLinkRelation;
 }
 
-export function ParentLinksPanel({ person, relation }: ParentLinksPanelProps): ReactElement {
+export function ParentLinksPanel({ treeId, person, relation }: ParentLinksPanelProps): ReactElement {
   const t = useT();
   const [dialog, setDialog] = useState<LinkDialog>(NO_DIALOG);
   const entries = relation.relativesOf(person).map((relative) => relativeEntry(t, relative, setDialog));
@@ -29,6 +30,7 @@ export function ParentLinksPanel({ person, relation }: ParentLinksPanelProps): R
   return (
     <>
       <RelativesView
+        treeId={treeId}
         title={t(`kinship.${relation.section}.title`)}
         addLabel={t(`kinship.${relation.section}.add`)}
         emptyText={t(`kinship.${relation.section}.empty`)}
@@ -36,9 +38,9 @@ export function ParentLinksPanel({ person, relation }: ParentLinksPanelProps): R
         entries={entries}
         onAdd={() => { setDialog({ type: 'adding' }); }}
       />
-      {dialog.type === 'adding' && <AddParentLinkDialog person={person} relation={relation} onClose={handleClose} />}
-      {dialog.type === 'changing' && <ChangeParentLinkKindDialog person={person} relation={relation} relative={dialog.relative} onClose={handleClose} />}
-      {dialog.type === 'removing' && <RemoveParentLinkDialog person={person} relation={relation} relative={dialog.relative} onClose={handleClose} />}
+      {dialog.type === 'adding' && <AddParentLinkDialog treeId={treeId} person={person} relation={relation} onClose={handleClose} />}
+      {dialog.type === 'changing' && <ChangeParentLinkKindDialog treeId={treeId} person={person} relation={relation} relative={dialog.relative} onClose={handleClose} />}
+      {dialog.type === 'removing' && <RemoveParentLinkDialog treeId={treeId} person={person} relation={relation} relative={dialog.relative} onClose={handleClose} />}
     </>
   );
 }
@@ -58,15 +60,16 @@ function relativeEntry(t: Translate, relative: ParentRelation, openDialog: (dial
 }
 
 interface RemoveParentLinkDialogProps {
+  treeId: number;
   person: Person;
   relation: ParentLinkRelation;
   relative: ParentRelation;
   onClose: () => void;
 }
 
-function RemoveParentLinkDialog({ person, relation, relative, onClose }: RemoveParentLinkDialogProps): ReactElement {
+function RemoveParentLinkDialog({ treeId, person, relation, relative, onClose }: RemoveParentLinkDialogProps): ReactElement {
   const t = useT();
-  const removeLink = useRemoveParentLink();
+  const removeLink = useRemoveParentLink(treeId);
   const relativeName = fullName(t, relative.person);
   function handleConfirm(): void {
     removeLink.mutate({ linkId: relative.link_id, personIds: [person.id, relative.person.id] }, { onSuccess: onClose });

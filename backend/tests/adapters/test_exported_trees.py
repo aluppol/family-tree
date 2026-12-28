@@ -11,8 +11,8 @@ from family_tree.adapters.persistence.people import DjangoPersonRepository
 from family_tree.adapters.persistence.photos import DjangoPhotoStore
 from family_tree.adapters.persistence.relationships import DjangoParentLinkRepository
 from family_tree.adapters.persistence.trees import DjangoFamilyTreeRepository
-from family_tree.domain.enums import OwnerKind, ParentLinkKind, Sex
-from family_tree.domain.family_trees import FamilyTreeOwner
+from family_tree.domain.enums import ParentLinkKind, Sex
+from family_tree.domain.family_trees import FamilyTreeName
 from family_tree.domain.identifiers import PersonId, TreeId
 from family_tree.domain.people import LifeEvent, PersonProfile
 from family_tree.domain.photos import photo_from_bytes
@@ -67,7 +67,9 @@ def test_an_export_cannot_change_the_tree() -> None:
     tree = new_tree("read-only")
     person = DjangoPersonRepository(DATABASE).add(tree, profile("Unchanged"))
     with pytest.raises(DatabaseError) as raised, DjangoExportedTrees(DATABASE).reading(tree):
-        DjangoPersonRepository(DATABASE).update(replace(person, profile=profile("Changed")))
+        DjangoPersonRepository(DATABASE).update_unless_changed_meanwhile(
+            replace(person, profile=profile("Changed"))
+        )
     assert isinstance(raised.value.__cause__, ReadOnlySqlTransaction)
 
 
@@ -77,7 +79,9 @@ def test_people_and_photos_come_in_id_order() -> None:
     people = DjangoPersonRepository(DATABASE).add_many(tree, [profile("Ada"), profile("Bea"), profile("Cy")])
     for person in reversed(people):
         DjangoPhotoStore(DATABASE).save(tree, person.id, photo_from_bytes(jpeg_bytes()))
-    DjangoPersonRepository(DATABASE).update(replace(people[0], profile=profile("Zed")))
+    DjangoPersonRepository(DATABASE).update_unless_changed_meanwhile(
+        replace(people[0], profile=profile("Zed"))
+    )
     with DjangoExportedTrees(DATABASE).reading(tree) as exported_tree:
         person_ids = [person.id for person in exported_tree.people_in_id_order()]
         photographed_ids = [person_photo.person_id for person_photo in exported_tree.photos_in_id_order()]
@@ -86,7 +90,7 @@ def test_people_and_photos_come_in_id_order() -> None:
 
 
 def new_tree(key: str) -> TreeId:
-    return DjangoFamilyTreeRepository(DATABASE).add(FamilyTreeOwner(OwnerKind.MEMBER, key)).id
+    return DjangoFamilyTreeRepository(DATABASE).add_tree(FamilyTreeName(key)).id
 
 
 def profile(given_names: str) -> PersonProfile:

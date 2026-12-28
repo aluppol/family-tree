@@ -23,7 +23,7 @@ export interface ParentLinkRelation extends CandidateSource {
   section: ParentLinkSection;
   relativesOf: (person: Person) => ParentRelation[];
   linkInput: (request: ParentLinkRequest) => ParentLinkInput;
-  createNewRelative: (request: NewPersonLinkRequest) => Promise<Person>;
+  createNewRelative: (treeId: number, request: NewPersonLinkRequest) => Promise<Person>;
   oneWordSurname: (person: Person) => string;
 }
 

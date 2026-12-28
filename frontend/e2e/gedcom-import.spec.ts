@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { TOWER_TIMEOUT, deleteEveryoneMatching, familyTreeOf, personInTree, switchToCards } from './support/familyTree';
+import { TOWER_TIMEOUT, deleteEveryoneMatching, familyTreeOf, personInTree, sandboxPath, switchToCards } from './support/familyTree';
 
 const IMPORTED_SURNAME = 'Testerby';
 const SMALL_GEDCOM = join(import.meta.dirname, 'fixtures', 'small.ged');
@@ -10,7 +10,7 @@ test.afterEach(async ({ page }) => {
 });
 
 test('a small GEDCOM file is previewed, imported and shown in the tree', async ({ page }) => {
-  await page.goto('/transfer');
+  await page.goto(await sandboxPath(page, '/transfer'));
   await page.getByLabel('Choose a file').setInputFiles(SMALL_GEDCOM);
   await expect(page.getByText('small.ged is ready to import.')).toBeVisible();
   await expect(page.getByRole('definition').first()).toHaveText('3');

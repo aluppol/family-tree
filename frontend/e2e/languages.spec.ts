@@ -1,6 +1,6 @@
-import AxeBuilder from '@axe-core/playwright';
 import { type Page, expect, test } from '@playwright/test';
-import { TOWER_TIMEOUT } from './support/familyTree';
+import { severeAccessibilityViolationsOf } from './support/accessibility';
+import { TOWER_TIMEOUT, sandboxPath } from './support/familyTree';
 import { LANGUAGE_NAMES, type LanguageCode, languageSwitcher, openInLanguage, peopleList } from './support/languages';
 import { watchPageProblems } from './support/pageProblems';
 
@@ -8,7 +8,7 @@ const RUSSIAN_DATE = /\d{1,2} (января|февраля|марта|апрел
 
 test('the three flags switch the page at once, keep what was typed and the address, and the choice survives a reload', async ({ page }) => {
   const problems = watchPageProblems(page);
-  await page.goto('/people');
+  await page.goto(await sandboxPath(page, '/people'));
   await expect(page.getByRole('heading', { level: 1, name: 'People' })).toBeVisible();
   const flags = languageSwitcher(page).getByRole('button');
   expect(await flags.evaluateAll((buttons) => buttons.map((button) => button.getAttribute('aria-label')))).toEqual([...LANGUAGE_NAMES]);
@@ -36,12 +36,12 @@ test('a language in the address is taken once, remembered and removed from the a
   await expect(page.getByRole('img', { name: /^Временска кула/ })).toBeVisible({ timeout: TOWER_TIMEOUT });
   await expect(page.getByRole('navigation', { name: 'Приказ стабла' }).getByRole('link', { name: 'Картице' })).toBeVisible();
   expect(page.url()).not.toContain('lang=');
-  await page.goto('/people');
+  await page.goto(await sandboxPath(page, '/people'));
   await expect(page.getByRole('heading', { level: 1, name: 'Особе' })).toBeVisible();
 });
 
 test('Russian dates, counts and relatives read naturally on the people list and a profile', async ({ page }) => {
-  await openInLanguage(page, '/people', 'ru');
+  await openInLanguage(page, await sandboxPath(page, '/people'), 'ru');
   await expect(page.getByText(/^Показано: \d+ из \d+ человека?\.$/)).toBeVisible();
   await page.getByRole('searchbox', { name: 'Поиск людей' }).fill('Nicholas Alexandrovich');
   await expect(page.getByText(/^Показано: \d+ из \d+ человека? по запросу «Nicholas Alexandrovich»\.$/)).toBeVisible();
@@ -64,17 +64,17 @@ for (const language of ['ru', 'sr'] as const) {
 }
 
 async function openPeople(page: Page, language: LanguageCode): Promise<void> {
-  await openInLanguage(page, '/people', language);
+  await openInLanguage(page, await sandboxPath(page, '/people'), language);
   await expect(peopleList(page, language)).toBeVisible();
 }
 
 async function openNewPerson(page: Page, language: LanguageCode): Promise<void> {
-  await openInLanguage(page, '/people/new', language);
+  await openInLanguage(page, await sandboxPath(page, '/people/new'), language);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 }
 
 async function openTransfer(page: Page, language: LanguageCode): Promise<void> {
-  await openInLanguage(page, '/transfer', language);
+  await openInLanguage(page, await sandboxPath(page, '/transfer'), language);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 }
 
@@ -93,7 +93,6 @@ async function openProfile(page: Page, language: LanguageCode): Promise<void> {
 
 async function expectNoSevereViolations(page: Page): Promise<void> {
   await expect(page.getByRole('status').filter({ hasText: /…/ })).toHaveCount(0);
-  const report = await new AxeBuilder({ page }).analyze();
-  const severe = report.violations.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical');
-  expect(severe.map((violation) => `${page.url()} ${violation.id}: ${violation.help} at ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`)).toEqual([]);
+  const severeViolations = await severeAccessibilityViolationsOf(page);
+  expect(severeViolations.map((violation) => `${page.url()} ${violation}`)).toEqual([]);
 }

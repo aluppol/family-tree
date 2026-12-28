@@ -39,5 +39,41 @@ class ServiceBusy(DomainError):
     pass
 
 
-class FamilyTreeAlreadyExists(DomainError):
+class SandboxAlreadyExists(DomainError):
+    pass
+
+
+class PersonChangedMeanwhile(DomainError):
+    pass
+
+
+class MembersOnly(DomainError):
+    pass
+
+
+class TreeLimitReached(DomainError):
+    pass
+
+
+class FamilyTreeHasOtherMembers(DomainError):
+    pass
+
+
+class FamilyTreeTooLargeToShare(DomainError):
+    pass
+
+
+class CreatorMustHandOver(DomainError):
+    pass
+
+
+class NotBelowInInviteChain(DomainError):
+    pass
+
+
+class TreeInvitationUsed(DomainError):
+    pass
+
+
+class TreeInvitationExpired(DomainError):
     pass

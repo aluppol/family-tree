@@ -1,7 +1,7 @@
 import { type ReactElement, type RefObject, useRef, useState } from 'react';
 import { Button, Icon } from '../../design/components';
 import { useT } from '../../i18n/languageContext';
-import { treePath } from '../../routePaths';
+import { cardsPath } from '../../routePaths';
 import { fullName } from '../people/personName';
 import { ViewSwitch } from '../tree-views/ViewSwitch';
 import { BottomSheet } from './BottomSheet';
@@ -33,6 +33,7 @@ export interface TowerRotation {
 }
 
 export interface TowerViewProps {
+  treeId: number;
   graph: TowerGraph;
   layout: TowerLayout;
   node: TowerNode;
@@ -66,7 +67,7 @@ export function TowerView(props: TowerViewProps): ReactElement {
             <h1 className={styles.title}>{fullName(t, props.node.person)}</h1>
             <p className={styles.subtitle}>{t('tower.name')}</p>
           </div>
-          <ViewSwitch personId={props.node.person.id} current="tower" />
+          <ViewSwitch treeId={props.treeId} personId={props.node.person.id} current="tower" />
         </header>
       )}
       <div ref={workspaceRef} className={styles.workspace} data-details={props.display.isNarrow ? undefined : detailsStateOf(panels)}>
@@ -99,7 +100,7 @@ function TowerStage(props: StageProps): ReactElement {
         isRotating={rotation.isRotating}
         isReducedMotion={display.isReducedMotion}
         insets={display.isNarrow ? PHONE_INSETS : WIDE_INSETS}
-        cardsPath={treePath(props.node.person.id)}
+        cardsPath={cardsPath(props.treeId, props.node.person.id)}
         onPick={explorer.select}
         onInteract={handleInteract}
       />
@@ -111,11 +112,11 @@ function TowerStage(props: StageProps): ReactElement {
   );
 }
 
-function StageOverlay({ layout, node, display, panels }: StageProps): ReactElement {
+function StageOverlay({ treeId, layout, node, display, panels }: StageProps): ReactElement {
   return (
     <div className={styles.overlayTop}>
       <TowerKey axis={layout.axis} legend={layout.legend} hasMarriages={layout.marriages.length > 0} isOpen={panels.isKeyOpen} onToggle={toggleTowerKey} />
-      {display.isNarrow ? <ViewSwitch personId={node.person.id} current="tower" /> : <DetailsToggle isOpen={panels.isDetailsOpen} />}
+      {display.isNarrow ? <ViewSwitch treeId={treeId} personId={node.person.id} current="tower" /> : <DetailsToggle isOpen={panels.isDetailsOpen} />}
     </div>
   );
 }
@@ -174,11 +175,11 @@ function GestureHintCard({ isTouch, onDismiss }: { isTouch: boolean; onDismiss: 
 }
 
 function SelectedPerson(props: TowerViewProps & { isDetailsOpen: boolean; onAskRelation: () => void }): ReactElement {
-  const { node, relatives, explorer, layout, display } = props;
+  const { treeId, node, relatives, explorer, layout, display } = props;
   const t = useT();
   const [isSheetExpanded, setSheetExpanded] = useState(false);
   const lineHeads = new Map(layout.legend.lines.map((line) => [line.lineIndex, line.head]));
-  const panelProps = { node, relatives, lineHeads, relation: explorer.relation, onSelect: explorer.select, onAskRelation: props.onAskRelation, onClearRelation: explorer.clearRelation };
+  const panelProps = { treeId, node, relatives, lineHeads, relation: explorer.relation, onSelect: explorer.select, onAskRelation: props.onAskRelation, onClearRelation: explorer.clearRelation };
   if (!display.isNarrow) {
     return (
       <aside id={DETAILS_PANEL_ID} className={styles.panel} aria-label={t('tower.selectedPerson')} inert={!props.isDetailsOpen}>

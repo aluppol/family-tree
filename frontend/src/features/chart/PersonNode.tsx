@@ -26,7 +26,8 @@ import { translation } from './svgGeometry';
 
 export interface ChartLinks {
   readonly profile: (personId: number) => string;
-  readonly tree: (personId: number) => string;
+  readonly cards: (personId: number) => string;
+  readonly photo: (personId: number) => string;
 }
 
 export interface PersonNodeProps {
@@ -56,21 +57,21 @@ export function PersonNode({ node, links, clipIds, onNavigate, onReveal }: Perso
         onNavigate={onNavigate}
       >
         <title>{fullName(t, node.person)}</title>
-        <CardFace node={node} clipIds={clipIds} />
+        <CardFace node={node} links={links} clipIds={clipIds} />
       </NodeLink>
-      {!node.isFocus && <CentreControl person={node.person} href={links.tree(node.person.id)} onNavigate={onNavigate} />}
+      {!node.isFocus && <CentreControl person={node.person} href={links.cards(node.person.id)} onNavigate={onNavigate} />}
     </g>
   );
 }
 
-function CardFace({ node, clipIds }: { node: ChartNode; clipIds: CardClipIds }): ReactElement {
+function CardFace({ node, links, clipIds }: { node: ChartNode; links: ChartLinks; clipIds: CardClipIds }): ReactElement {
   const inset = FOCUS_RING_INSET;
   return (
     <>
       <rect className={styles.focusRing} x={-inset} y={-inset} width={CARD_WIDTH + 2 * inset} height={CARD_HEIGHT + 2 * inset} rx={CARD_CORNER_RADIUS + inset} />
       <rect className={styles.card} width={CARD_WIDTH} height={CARD_HEIGHT} rx={CARD_CORNER_RADIUS} />
       <rect className={styles.accent} width={ACCENT_WIDTH} height={CARD_HEIGHT} clipPath={clipUrl(clipIds.card)} />
-      <NodeAvatar person={node.person} clipId={clipIds.avatar} />
+      <NodeAvatar person={node.person} clipId={clipIds.avatar} photoUrlOf={links.photo} />
       {node.isRepeat && <RepeatBadge centre={REPEAT_BADGE_CENTRE} />}
       <CardText person={node.person} clipId={clipIds.text} />
     </>

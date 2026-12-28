@@ -1,18 +1,18 @@
 import { expect, test } from '@playwright/test';
-import { TOWER_TIMEOUT } from './support/familyTree';
+import { TOWER_TIMEOUT, sandboxPath } from './support/familyTree';
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
 test('on a phone the navigation sits behind a menu button that opens and closes it', async ({ page }) => {
-  await page.goto('/people');
+  await page.goto(await sandboxPath(page, '/people'));
   await expect(page.getByRole('heading', { level: 1, name: 'People' })).toBeVisible();
   const menuButton = page.getByRole('button', { name: 'Menu' });
   const navigation = page.getByRole('navigation', { name: 'Main' });
   await expect(navigation).toBeHidden();
   await menuButton.click();
   await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
-  for (const linkName of ['Tree', 'People', 'Import & export']) {
-    await expect(navigation.getByRole('link', { name: linkName })).toBeVisible();
+  for (const linkName of ['Tree', 'People', 'Import & export', 'Tree settings']) {
+    await expect(navigation.getByRole('link', { name: linkName, exact: true })).toBeVisible();
   }
   await expect(page.getByRole('link', { name: 'Sign out' })).toBeVisible();
   await navigation.getByRole('link', { name: 'Import & export' }).click();
@@ -24,7 +24,7 @@ test('on a phone the navigation sits behind a menu button that opens and closes 
 
 test('on a phone the pages fit the screen without sideways scrolling', async ({ page }) => {
   for (const path of ['/people', '/people/new', '/transfer']) {
-    await page.goto(path);
+    await page.goto(await sandboxPath(page, path));
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `sideways overflow on ${path}`).toBeLessThanOrEqual(0);
@@ -32,7 +32,7 @@ test('on a phone the pages fit the screen without sideways scrolling', async ({ 
 });
 
 test('on a phone the new-person form stacks inside the dialog without sideways scrolling', async ({ page }) => {
-  await page.goto('/people');
+  await page.goto(await sandboxPath(page, '/people'));
   await page.getByRole('list', { name: 'People in your tree' }).getByRole('link').first().click();
   await page.waitForURL(/\/people\/\d+$/);
   await page.getByRole('region', { name: 'Children' }).getByRole('button', { name: 'Add child' }).click();

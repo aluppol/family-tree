@@ -10,13 +10,14 @@ export type AvatarPerson = Pick<PersonSummary, 'id' | 'given_names' | 'surname' 
 export type AvatarSize = 'small' | 'medium' | 'large' | 'huge';
 
 export interface AvatarProps {
+  treeId: number;
   person: AvatarPerson;
   size?: AvatarSize;
   alt?: string;
 }
 
-export function Avatar({ person, size = 'medium', alt = '' }: AvatarProps): ReactElement {
-  const source = useSyncExternalStore(subscribeToPhotoRevisions, () => photoUrl(person.id));
+export function Avatar({ treeId, person, size = 'medium', alt = '' }: AvatarProps): ReactElement {
+  const source = useSyncExternalStore(subscribeToPhotoRevisions, () => photoUrl(treeId, person.id));
   const [brokenSource, setBrokenSource] = useState<string | null>(null);
   const showsPhoto = person.has_photo && brokenSource !== source;
   function handlePhotoError(): void {

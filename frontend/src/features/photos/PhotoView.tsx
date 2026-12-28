@@ -9,6 +9,7 @@ import type { PhotoPreparation } from './usePhotoPreparation';
 const ACCEPTED_PHOTO_TYPES = 'image/jpeg,image/png,image/webp';
 
 export interface PhotoViewProps {
+  treeId: number;
   person: Person;
   preparation: PhotoPreparation;
   isSaving: boolean;
@@ -20,14 +21,14 @@ export interface PhotoViewProps {
 }
 
 export function PhotoView(props: PhotoViewProps): ReactElement {
-  const { person, preparation } = props;
+  const { treeId, person, preparation } = props;
   const t = useT();
   return (
     <Card className={styles.photoCard}>
       {preparation.status === 'prepared' ? (
         <img className={styles.preview} src={preparation.preparedPhoto.previewUrl} alt={t('photos.previewAlt', { name: fullName(t, person) })} />
       ) : (
-        <Avatar person={person} size="huge" alt={person.has_photo ? fullName(t, person) : ''} />
+        <Avatar treeId={treeId} person={person} size="huge" alt={person.has_photo ? fullName(t, person) : ''} />
       )}
       <p className={styles.status} role="status">
         {preparation.status === 'preparing' ? t('photos.preparing') : ''}

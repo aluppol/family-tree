@@ -9,6 +9,8 @@ function shellWhile({ isNavigating }: { isNavigating: boolean }): ReactElement {
     <MemoryRouter>
       <ShellView
         viewerName="Demo Visitor"
+        treeId={null}
+        treeName={null}
         isSandbox={false}
         menu={{ pathname: '/', isOpen: false, onToggle: () => undefined, onNavigate: () => undefined }}
         menuButtonRef={createRef<HTMLButtonElement>()}

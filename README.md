@@ -92,7 +92,7 @@ Inside the web container the arrows are imports: `api` asks the composition root
 
 - **Hexagonal backend.** `backend/family_tree/domain` holds frozen dataclasses, the kinship rules and the services, and knows nothing about Django. Ports are `typing.Protocol`s; `adapters/persistence` implements them with the ORM (every table has an entity, a mapper and a model), a Unit of Work owns transactions, and the database clock writes the timestamps. `api` only translates HTTP into domain calls; `dependencies.py` is the one place that wires them together.
 - **One authentication path.** The app trusts no identity header on its own: every API call that reads or changes a family tree needs a Keycloak access token, which the app verifies itself (signature from the realm's key set, issuer, audience `familytree`, expiry; RS256, PS256 or ES256 only). At the app level the health check `/healthz` and the OpenAPI pages `/api/schema/` and `/api/docs/` answer without a token; on the live instance the gateway in front lets none of them through without a sign-in. Members get a private tree; a guest gets a sandbox per sign-in session, seeded with the demo family and wiped nightly by `demo-reset`. Locally the same code verifies a development token signed by a key made on your machine — there is no switch that turns authentication off.
-- **A fixed number of queries.** For the cards view a recursive CTE walks ancestors and descendants in one query; marriages, people and parent links follow in three more, however large the family. For the time tower the whole tree is read in three queries (`/api/workspace/graph/`). Both layouts run in the browser: the tidy hourglass with pedigree collapse in `frontend/src/features/chart/layout`, the tower's generations, rings and family lines in `frontend/src/features/tower/layout`, drawn with three.js in `frontend/src/features/tower/scene`.
+- **A fixed number of queries.** For the cards view a recursive CTE walks ancestors and descendants in one query; marriages, people and parent links follow in three more, however large the family. For the time tower the whole tree is read in three queries (`/api/trees/<tree_id>/graph/`). Both layouts run in the browser: the tidy hourglass with pedigree collapse in `frontend/src/features/chart/layout`, the tower's generations, rings and family lines in `frontend/src/features/tower/layout`, drawn with three.js in `frontend/src/features/tower/scene`.
 - **Dates as genealogists write them.** A `GenealogicalDate` is a qualifier plus a calendar date with optional month and day; rules compare the earliest and latest possible days, so "about 1815" never contradicts "1809". "Before 1790" and "after 1790" include 1790 itself, as GEDCOM 7.0 defines `BEF` and `AFT`.
 - **Append-only migrations.** The 2023 migration `0001_initial` is kept as it shipped; later migrations move its table into the new model and carry any old rows across.
 - **Frontend.** React 19, React Router, TanStack Query, TypeScript strict, SCSS modules on design tokens with light and dark themes, three.js for the tower and d3-zoom for the cards. Server state lives in TanStack Query hooks, called by the `*Page` presenters and by the components that act on their own (the kinship dialogs and panels, the photo panel, the profile header and the app layout); no `*View` component calls a query or a mutation. Interface text lives in one catalogue per language (`frontend/src/i18n`).
@@ -115,14 +115,22 @@ CI (`.github/workflows/ci.yml`) runs on every push to `dev` and on pull requests
 
 ## Operating the live instance
 
-Every member's tree remembers the day its owner was last active (written at most once a day). Long-inactive members are cleaned up by hand, never on a timer, with two commands inside the running `web` container:
+Family Tree remembers the day each member was last active (written at most once a day). Long-inactive members are cleaned up by hand, never on a timer, with two commands inside the running `web` container:
 
 ```bash
-docker compose exec -T web python /app/manage.py inactive_members 365          # how many members, and who has been inactive for 365+ days
-docker compose exec -T web python /app/manage.py remove_inactive_members 365   # remove exactly those members' trees
+docker compose exec -T web python /app/manage.py inactive_members 365                              # how many members, and who has been inactive for 365+ days
+docker compose exec -T web python /app/manage.py remove_inactive_members_and_abandoned_trees 365   # clean up after exactly those members
 ```
 
-The list shows only each member's Keycloak subject and last-active date (UTC); the app stores no names or e-mails. Guests, administrators (realm role `ADMIN`) and members not seen since activity tracking began are never listed or removed. Removing a tree leaves the Keycloak account in place, so a returning member starts with an empty tree.
+The list shows only each member's Keycloak subject and last-active date (UTC). The cleanup deletes the family trees whose every member is on that list, with everything in them. In the other trees those members leave, and the people they invited pass up to the nearest member who stays; a member who started such a tree stays its creator. A member left without a tree is removed. Guests, administrators (realm role `ADMIN`) and members not seen since activity tracking began are never listed or removed. The Keycloak account stays in place, so a returning member starts without a tree.
+
+A member who asks for their account to be deleted is removed with one more command:
+
+```bash
+docker compose exec -T web python /app/manage.py remove_member_account <subject> --hand-over <tree id>=<member id>
+```
+
+The trees where they are alone are deleted with everything in them; their other memberships end, the people they invited pass up, and their invitation links stop working. Each shared tree they started needs a `--hand-over` to another of its members: without exactly one for each, the command lists those trees with their members and changes nothing. The people they added stay in the shared trees. Deleting the Keycloak account is a separate step.
 
 ## API
 

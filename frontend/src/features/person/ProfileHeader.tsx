@@ -3,14 +3,14 @@ import { useNavigate } from 'react-router';
 import type { Person } from '../../api/types';
 import { Button, ButtonLink, ConfirmDialog, Icon, InlineError } from '../../design/components';
 import { useT } from '../../i18n/languageContext';
-import { PEOPLE_PATH, editProfilePath, towerPath } from '../../routePaths';
+import { editProfilePath, peoplePath, towerPath } from '../../routePaths';
 import { useFamilyTreeOverview, useSetHomePerson } from '../family-tree/familyTreeQueries';
 import { fullName } from '../people/personName';
 import { lifeSpanOf } from './lifeSpan';
 import { useDeletePerson } from './personQueries';
 import styles from './Profile.module.scss';
 
-export function ProfileHeader({ person }: { person: Person }): ReactElement {
+export function ProfileHeader({ treeId, person }: { treeId: number; person: Person }): ReactElement {
   const t = useT();
   const lifeSpan = lifeSpanOf(t, person);
   return (
@@ -20,25 +20,25 @@ export function ProfileHeader({ person }: { person: Person }): ReactElement {
         {lifeSpan !== '' && <p className={styles.lifeSpan}>{lifeSpan}</p>}
       </div>
       <div className={styles.actions}>
-        <ButtonLink to={editProfilePath(person.id)} variant="primary">
+        <ButtonLink to={editProfilePath(treeId, person.id)} variant="primary">
           <Icon name="edit" />
           {t('profile.edit')}
         </ButtonLink>
-        <ButtonLink to={towerPath(person.id)}>
+        <ButtonLink to={towerPath(treeId, person.id)}>
           <Icon name="tree" />
           {t('profile.showInTree')}
         </ButtonLink>
-        <HomePersonAction person={person} />
-        <DeletePersonAction person={person} />
+        <HomePersonAction treeId={treeId} person={person} />
+        <DeletePersonAction treeId={treeId} person={person} />
       </div>
     </header>
   );
 }
 
-function HomePersonAction({ person }: { person: Person }): ReactElement {
+function HomePersonAction({ treeId, person }: { treeId: number; person: Person }): ReactElement {
   const t = useT();
-  const familyTreeOverview = useFamilyTreeOverview();
-  const setHomePerson = useSetHomePerson();
+  const familyTreeOverview = useFamilyTreeOverview(treeId);
+  const setHomePerson = useSetHomePerson(treeId);
   const isHomePerson = familyTreeOverview.data?.home_person_id === person.id;
   function handleClick(): void {
     if (!isHomePerson && !setHomePerson.isPending) {
@@ -56,14 +56,14 @@ function HomePersonAction({ person }: { person: Person }): ReactElement {
   );
 }
 
-function DeletePersonAction({ person }: { person: Person }): ReactElement {
+function DeletePersonAction({ treeId, person }: { treeId: number; person: Person }): ReactElement {
   const t = useT();
   const navigate = useNavigate();
-  const deletePerson = useDeletePerson();
+  const deletePerson = useDeletePerson(treeId);
   const [isConfirming, setIsConfirming] = useState(false);
   const name = fullName(t, person);
   function handleConfirm(): void {
-    deletePerson.mutate(person, { onSuccess: () => void navigate(PEOPLE_PATH) });
+    deletePerson.mutate(person, { onSuccess: () => void navigate(peoplePath(treeId)) });
   }
   function handleCancel(): void {
     setIsConfirming(false);

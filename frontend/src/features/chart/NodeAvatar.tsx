@@ -1,5 +1,5 @@
 import { type ReactElement, useState, useSyncExternalStore } from 'react';
-import { photoUrl, subscribeToPhotoRevisions } from '../../api/photos';
+import { subscribeToPhotoRevisions } from '../../api/photos';
 import type { PersonSummary } from '../../api/types';
 import { AVATAR_CENTRE, AVATAR_RADIUS, clipUrl } from './cardGeometry';
 import { initialsOf } from '../../design/components';
@@ -8,10 +8,11 @@ import styles from './ChartView.module.scss';
 export interface NodeAvatarProps {
   person: PersonSummary;
   clipId: string;
+  photoUrlOf: (personId: number) => string;
 }
 
-export function NodeAvatar({ person, clipId }: NodeAvatarProps): ReactElement {
-  const photoSource = useSyncExternalStore(subscribeToPhotoRevisions, () => photoUrl(person.id));
+export function NodeAvatar({ person, clipId, photoUrlOf }: NodeAvatarProps): ReactElement {
+  const photoSource = useSyncExternalStore(subscribeToPhotoRevisions, () => photoUrlOf(person.id));
   const [brokenSource, setBrokenSource] = useState<string | null>(null);
   const showsPhoto = person.has_photo && brokenSource !== photoSource;
   function handlePhotoError(): void {

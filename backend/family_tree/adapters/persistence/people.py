@@ -6,7 +6,7 @@ from django.db.models.functions import Now
 from family_tree.adapters.persistence.mappers import PersonMapper
 from family_tree.adapters.persistence.models import PersonRecord
 from family_tree.adapters.persistence.summaries import NAME_ORDER, name_matches, summaries_of
-from family_tree.domain.errors import NotFound
+from family_tree.domain.errors import NotFound, PersonChangedMeanwhile
 from family_tree.domain.identifiers import PersonId, TreeId
 from family_tree.domain.people import Person, PersonProfile
 from family_tree.domain.read_models import PeoplePage, PeopleQuery, PersonSummary
@@ -34,9 +34,13 @@ class DjangoPersonRepository:
         created = PersonRecord.objects.using(self._database).bulk_create(records, batch_size=BULK_BATCH_SIZE)
         return [PersonMapper.to_entity(record) for record in created]
 
-    def update(self, person: Person) -> None:
-        columns = PersonMapper.to_columns(person.profile)
-        self._in_tree(person.tree_id).filter(id=person.id).update(**columns, updated_at=Now())
+    def update_unless_changed_meanwhile(self, person: Person) -> None:
+        unchanged = self._in_tree(person.tree_id).filter(id=person.id, updated_at=person.updated_at)
+        if unchanged.update(**PersonMapper.to_columns(person.profile), updated_at=Now()) == 0:
+            raise PersonChangedMeanwhile(
+                "person.changed_meanwhile",
+                "Someone changed this person while you were editing; reload to see the change.",
+            )
 
     def delete(self, tree_id: TreeId, person_id: PersonId) -> None:
         self._in_tree(tree_id).filter(id=person_id).delete()

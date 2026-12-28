@@ -10,17 +10,18 @@ import { type ParentLinkRelation, parentLinkKindOptions } from './relations';
 import { useRelativeChoice } from './useRelativeChoice';
 
 export interface AddParentLinkDialogProps {
+  treeId: number;
   person: Person;
   relation: ParentLinkRelation;
   onClose: () => void;
 }
 
-export function AddParentLinkDialog({ person, relation, onClose }: AddParentLinkDialogProps): ReactElement {
+export function AddParentLinkDialog({ treeId, person, relation, onClose }: AddParentLinkDialogProps): ReactElement {
   const t = useT();
   const choice = useRelativeChoice(relation, person.id, relation.oneWordSurname(person));
   const [kind, setKind] = useState<ParentLinkKind>('birth');
-  const createLink = useCreateParentLink();
-  const createRelative = useCreateNewRelative(relation.createNewRelative);
+  const createLink = useCreateParentLink(treeId);
+  const createRelative = useCreateNewRelative(treeId, relation.createNewRelative);
   const isPending = createLink.isPending || createRelative.isPending;
   function handleSubmit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();

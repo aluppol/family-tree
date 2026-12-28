@@ -11,16 +11,14 @@ from family_tree.adapters.persistence.relationships import (
     DjangoParentLinkRepository,
     DjangoPartnershipRepository,
 )
-from family_tree.adapters.persistence.trees import DjangoFamilyTreeRepository
 from family_tree.domain.allowances import MEMBER_ALLOWANCE
-from family_tree.domain.enums import OwnerKind, ParentLinkKind, PartnershipKind, Sex, UsageMeasure
-from family_tree.domain.family_trees import FamilyTreeOwner
+from family_tree.domain.enums import ParentLinkKind, PartnershipKind, Sex, UsageMeasure
 from family_tree.domain.identifiers import PersonId, TreeId
 from family_tree.domain.people import MAX_BIOGRAPHY_LENGTH, LifeEvent, Person, PersonProfile
 from family_tree.domain.photos import MAX_PHOTO_BYTES, photo_from_bytes
 from family_tree.domain.relationships import PartnershipTerms
 from tests.api.builders import random_jpeg
-from tests.conftest import ClientFactory
+from tests.conftest import ClientFactory, start_family_tree
 from tests.memory_costs import memory_ceiling_megabytes, peak_megabytes
 
 DATABASE = "default"
@@ -48,16 +46,10 @@ def test_exporting_a_member_tree_filled_to_every_ceiling_stays_within_the_memory
     client_for: ClientFactory, export_format: str
 ) -> None:
     exporter = client_for(EXPORTER)
-    fill_to_every_ceiling(provisioned_tree(exporter))
+    tree_id = TreeId(start_family_tree(exporter, "Exporter's tree"))
+    fill_to_every_ceiling(tree_id)
     ceiling = memory_ceiling_megabytes(MEASURED_PEAK_MEGABYTES[export_format])
-    assert peak_megabytes(lambda: download(exporter, export_format)) <= ceiling
-
-
-def provisioned_tree(exporter: APIClient) -> TreeId:
-    assert exporter.get("/api/workspace/").status_code == 200
-    tree = DjangoFamilyTreeRepository(DATABASE).find_by_owner(FamilyTreeOwner(OwnerKind.MEMBER, EXPORTER))
-    assert tree is not None
-    return tree.id
+    assert peak_megabytes(lambda: download(exporter, tree_id, export_format)) <= ceiling
 
 
 def fill_to_every_ceiling(tree_id: TreeId) -> None:
@@ -75,8 +67,8 @@ def fill_to_every_ceiling(tree_id: TreeId) -> None:
         DjangoPhotoStore(DATABASE).save(tree_id, sitter.id, portrait)
 
 
-def download(client: APIClient, export_format: str) -> None:
-    response = client.get("/api/gedcom/export/", {"format": export_format})
+def download(client: APIClient, tree_id: int, export_format: str) -> None:
+    response = client.get(f"/api/trees/{tree_id}/gedcom/export/", {"format": export_format})
     assert response.status_code == 200
     for _chunk in response:
         pass

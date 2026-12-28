@@ -2,7 +2,7 @@ import { HttpResponse, http } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
 import { bridgeJsdomBodiesToNodeFetch } from '../test/jsdomBodyBridge';
-import { ApiError, buildUrl, deleteResource, getBlob, getJson, putBinary, sendForm, sendJson } from './client';
+import { ApiError, buildUrl, deleteResource, getBlob, getJson, postForJson, postJsonForNoContent, putBinary, sendForm, sendJson } from './client';
 
 const server = setupServer();
 let removeBodyBridge = (): void => undefined;
@@ -58,6 +58,23 @@ test('sendJson sends the method, a JSON content type and the serialised body', a
   });
 });
 
+test('postForJson posts without a body and returns the parsed answer', async () => {
+  server.use(http.post('/api/trees/7/invitations/', async ({ request }) => HttpResponse.json({ contentType: request.headers.get('Content-Type'), body: await request.text() }, { status: 201 })));
+  await expect(postForJson('/api/trees/7/invitations/')).resolves.toEqual({ contentType: null, body: '' });
+});
+
+test('postJsonForNoContent sends a JSON body and reads no answer', async () => {
+  let receivedRequest: unknown = null;
+  server.use(
+    http.post('/api/trees/7/membership/hand-over/', async ({ request }) => {
+      receivedRequest = { contentType: request.headers.get('Content-Type'), body: await request.json() };
+      return new HttpResponse(null, { status: 204 });
+    }),
+  );
+  await expect(postJsonForNoContent('/api/trees/7/membership/hand-over/', { member_id: 8 })).resolves.toBeUndefined();
+  expect(receivedRequest).toEqual({ contentType: 'application/json', body: { member_id: 8 } });
+});
+
 test('an error response with an error body becomes an ApiError carrying its status, code, message and fields', async () => {
   server.use(
     http.post('/api/people/', () =>
@@ -73,18 +90,18 @@ test('an error response with an error body becomes an ApiError carrying its stat
 });
 
 test('an error response without a JSON body becomes an ApiError with a fallback message', async () => {
-  server.use(http.get('/api/workspace/', () => new HttpResponse('<h1>Bad gateway</h1>', { status: 502, headers: { 'Content-Type': 'text/html' } })));
-  await expect(getJson('/api/workspace/')).rejects.toMatchObject({ status: 502, code: 'http.502', message: 'The server answered with status 502.', fields: {} });
+  server.use(http.get('/api/trees/', () => new HttpResponse('<h1>Bad gateway</h1>', { status: 502, headers: { 'Content-Type': 'text/html' } })));
+  await expect(getJson('/api/trees/')).rejects.toMatchObject({ status: 502, code: 'http.502', message: 'The server answered with status 502.', fields: {} });
 });
 
 test('a JSON error response without an error object falls back to the status message', async () => {
-  server.use(http.get('/api/workspace/', () => HttpResponse.json({ detail: 'Nope' }, { status: 500 })));
-  await expect(getJson('/api/workspace/')).rejects.toMatchObject({ status: 500, code: 'http.500' });
+  server.use(http.get('/api/trees/', () => HttpResponse.json({ detail: 'Nope' }, { status: 500 })));
+  await expect(getJson('/api/trees/')).rejects.toMatchObject({ status: 500, code: 'http.500' });
 });
 
 test('a network failure becomes an ApiError with status 0', async () => {
-  server.use(http.get('/api/workspace/', () => HttpResponse.error()));
-  await expect(getJson('/api/workspace/')).rejects.toMatchObject({ status: 0, code: 'network.unavailable' });
+  server.use(http.get('/api/trees/', () => HttpResponse.error()));
+  await expect(getJson('/api/trees/')).rejects.toMatchObject({ status: 0, code: 'network.unavailable' });
 });
 
 test('getBlob returns the response body as a blob', async () => {

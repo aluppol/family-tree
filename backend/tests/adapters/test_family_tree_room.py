@@ -17,19 +17,18 @@ from family_tree.domain.allowances import GUEST_ALLOWANCE
 from family_tree.domain.dates import CalendarDate, GenealogicalDate
 from family_tree.domain.enums import (
     DateQualifier,
-    OwnerKind,
     ParentLinkKind,
     PartnershipKind,
     Sex,
     UsageMeasure,
 )
 from family_tree.domain.errors import NotFound
-from family_tree.domain.family_trees import FamilyTreeOwner
+from family_tree.domain.family_trees import SANDBOX_NAME, FamilyTreeName
 from family_tree.domain.identifiers import PersonId, TreeId
 from family_tree.domain.people import MAX_NAME_LENGTH, MAX_PLACE_LENGTH, LifeEvent, Person, PersonProfile
 from family_tree.domain.photos import photo_from_bytes
 from family_tree.domain.relationships import PartnershipTerms
-from family_tree.domain.services.family_trees import MAX_SANDBOXES
+from family_tree.domain.services.demo import MAX_SANDBOXES
 from tests.api.builders import PHOTO_CONTENTS, random_jpeg
 from tests.concurrency import STILL_WAITING_SECONDS, WAIT_SECONDS, held_open, run_and_commit
 
@@ -38,7 +37,16 @@ PHOTO_BYTES = 200_000
 PHOTO_SIZE_OVERHEAD = 16
 BIOGRAPHY_RANDOM_BYTES = 7_000
 GUEST_DISK_BUDGET = 2 * 1024 * 1024 * 1024
-TABLES = ("family_tree", "person", "parent_link", "partnership", "person_photo")
+TABLES = (
+    "family_tree",
+    "guest_sandbox",
+    "tree_membership",
+    "tree_invitation",
+    "person",
+    "parent_link",
+    "partnership",
+    "person_photo",
+)
 FOUR_BYTE_CHARACTERS = range(0x20000, 0x2A6DF)
 BETWEEN_YEARS = GenealogicalDate(
     DateQualifier.BETWEEN, CalendarDate(1800, 12, 31), CalendarDate(1899, 12, 31)
@@ -100,8 +108,26 @@ def test_locking_a_tree_that_was_removed_answers_not_found() -> None:
     trees = DjangoFamilyTreeRepository(DATABASE)
     tree = new_tree("removed")
     trees.delete_sandboxes_with_everything_in_them()
-    with pytest.raises(NotFound, match="reload the page"):
+    with pytest.raises(NotFound) as raised:
         trees.lock(tree)
+    assert (raised.value.code, raised.value.message) == (
+        "family_tree.not_found",
+        "This family tree does not exist, or you are not one of its members.",
+    )
+
+
+@pytest.mark.django_db
+def test_a_tree_read_by_its_id_says_whether_it_is_a_sandbox_and_a_missing_one_is_not_found() -> None:
+    trees = DjangoFamilyTreeRepository(DATABASE)
+    member_tree = trees.add_tree(FamilyTreeName("Семья Лены"))
+    sandbox_id = new_tree("read-by-id")
+    with pytest.raises(NotFound) as missing:
+        trees.get(TreeId(999_999))
+    assert (trees.get(member_tree.id), trees.get(sandbox_id).is_sandbox, missing.value.code) == (
+        member_tree,
+        True,
+        "family_tree.not_found",
+    )
 
 
 @pytest.mark.django_db(transaction=True)
@@ -115,6 +141,22 @@ def test_making_room_for_new_guests_skips_a_sandbox_that_is_being_changed() -> N
 
 
 @pytest.mark.django_db(transaction=True)
+def test_making_room_for_a_new_guest_evicts_the_oldest_sandbox_while_a_newer_one_is_being_changed() -> None:
+    trees = DjangoFamilyTreeRepository(DATABASE)
+    new_tree("oldest")
+    newest = new_tree("newest")
+    with held_open(lambda: trees.lock(newest)), transaction.atomic(using=DATABASE):
+        set_lock_timeout()
+        trees.delete_oldest_sandboxes_with_everything_in_them(keep=1)
+        new_tree("newcomer")
+    session_keys = ("oldest", "newest", "newcomer")
+    kept_session_keys = [
+        session_key for session_key in session_keys if trees.find_sandbox_of(session_key) is not None
+    ]
+    assert kept_session_keys == ["newest", "newcomer"]
+
+
+@pytest.mark.django_db(transaction=True)
 def test_the_nightly_reset_waits_for_a_change_in_progress_and_removes_it_too() -> None:
     trees, tree = DjangoFamilyTreeRepository(DATABASE), new_tree("changing")
     with ThreadPoolExecutor(max_workers=1) as resets:
@@ -122,13 +164,7 @@ def test_the_nightly_reset_waits_for_a_change_in_progress_and_removes_it_too() -
             reset = resets.submit(run_and_commit, trees.delete_sandboxes_with_everything_in_them)
             assert not wait([reset], timeout=STILL_WAITING_SECONDS).done
         reset.result(timeout=WAIT_SECONDS)
-    assert (
-        trees.find_by_owner(FamilyTreeOwner(OwnerKind.GUEST, "changing")),
-        usage(tree, UsageMeasure.PEOPLE),
-    ) == (
-        None,
-        0,
-    )
+    assert (trees.find_sandbox_of("changing"), usage(tree, UsageMeasure.PEOPLE)) == (None, 0)
 
 
 @pytest.mark.django_db(transaction=True)
@@ -186,7 +222,7 @@ def peak(measure: UsageMeasure) -> int:
 
 
 def new_tree(key: str) -> TreeId:
-    return DjangoFamilyTreeRepository(DATABASE).add(FamilyTreeOwner(OwnerKind.GUEST, key)).id
+    return DjangoFamilyTreeRepository(DATABASE).add_sandbox_tree(SANDBOX_NAME, key).id
 
 
 def usage(tree_id: TreeId, measure: UsageMeasure) -> int:

@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { http } from 'msw';
 import { expect, test, vi } from 'vitest';
-import { DARWIN_IDS, namedProfile } from '../../test/fixtures';
+import { DARWIN_IDS, DARWIN_TREE_API_PATH, DARWIN_TREE_ID, DARWIN_TREE_PATH, namedProfile } from '../../test/fixtures';
 import { apiErrorResponse } from '../../test/handlers';
 import { fakeBackend, mockServer, recordChangeRequests, setUpMockServer } from '../../test/mockServer';
 import { renderApp } from '../../test/renderApp';
@@ -19,8 +19,8 @@ async function openAddParentOfEmma(user: UserEvent): Promise<HTMLElement> {
 }
 
 test('adding a parent picks a candidate, sets the kind and shows the new parent', async () => {
-  const createParentLink = vi.spyOn(fakeBackend, 'createParentLink');
-  const { user } = renderApp(`/people/${String(DARWIN_IDS.emma)}`);
+  const createParentLink = vi.spyOn(fakeBackend.getTree(DARWIN_TREE_ID), 'createParentLink');
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.emma)}`);
   await user.click(within(await findSection('Parents')).getByRole('button', { name: 'Add parent' }));
   const dialog = screen.getByRole('dialog', { name: 'Add a parent of Emma Wedgwood' });
   await user.type(within(dialog).getByRole('combobox', { name: 'Person' }), 'robert');
@@ -37,15 +37,15 @@ test('adding a parent picks a candidate, sets the kind and shows the new parent'
 });
 
 test('adding a parent with an empty search box asks for a name or a choice', async () => {
-  const { user } = renderApp(`/people/${String(DARWIN_IDS.emma)}`);
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.emma)}`);
   await user.click(within(await findSection('Parents')).getByRole('button', { name: 'Add parent' }));
   await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Add parent' }));
   expect(screen.getByRole('combobox', { name: 'Person' })).toHaveAccessibleDescription('Type a name or choose a parent from the suggestions.');
 });
 
 test('a kinship rule violation from the server is shown inside the dialog', async () => {
-  mockServer.use(http.post('/api/parent-links/', () => apiErrorResponse(400, { code: 'kinship.cycle', message: 'The child is already an ancestor of this parent.' })));
-  const { user } = renderApp(`/people/${String(DARWIN_IDS.charles)}`);
+  mockServer.use(http.post('/api/trees/:treeId/parent-links/', () => apiErrorResponse(400, { code: 'kinship.cycle', message: 'The child is already an ancestor of this parent.' })));
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.charles)}`);
   await user.click(within(await findSection('Parents')).getByRole('button', { name: 'Add parent' }));
   const dialog = screen.getByRole('dialog');
   await user.click(within(dialog).getByRole('combobox', { name: 'Person' }));
@@ -56,7 +56,7 @@ test('a kinship rule violation from the server is shown inside the dialog', asyn
 });
 
 test('the kind of a parent link can be changed', async () => {
-  const { user } = renderApp(`/people/${String(DARWIN_IDS.charles)}`);
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.charles)}`);
   const parents = await findSection('Parents');
   await user.click(within(parents).getByRole('button', { name: 'Change Robert Waring Darwin' }));
   const dialog = screen.getByRole('dialog', { name: 'Change relationship' });
@@ -67,7 +67,7 @@ test('the kind of a parent link can be changed', async () => {
 });
 
 test('removing a parent link asks for confirmation and keeps both people', async () => {
-  const { user } = renderApp(`/people/${String(DARWIN_IDS.charles)}`);
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.charles)}`);
   const parents = await findSection('Parents');
   await user.click(within(parents).getByRole('button', { name: 'Remove Susannah Wedgwood' }));
   const dialog = screen.getByRole('dialog', { name: 'Remove Susannah Wedgwood as parent?' });
@@ -76,15 +76,15 @@ test('removing a parent link asks for confirmation and keeps both people', async
   await waitFor(() => {
     expect(within(parents).queryByRole('link', { name: 'Susannah Wedgwood' })).not.toBeInTheDocument();
   });
-  expect(fakeBackend.person(DARWIN_IDS.susannah)).toBeDefined();
+  expect(fakeBackend.getTree(DARWIN_TREE_ID).person(DARWIN_IDS.susannah)).toBeDefined();
   await waitFor(() => {
     expect(within(parents).getByRole('button', { name: 'Add parent' })).toHaveFocus();
   });
 });
 
 test('adding a child links the chosen person as a child', async () => {
-  const createParentLink = vi.spyOn(fakeBackend, 'createParentLink');
-  const { user } = renderApp(`/people/${String(DARWIN_IDS.robert)}`);
+  const createParentLink = vi.spyOn(fakeBackend.getTree(DARWIN_TREE_ID), 'createParentLink');
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.robert)}`);
   await user.click(within(await findSection('Children')).getByRole('button', { name: 'Add child' }));
   const dialog = screen.getByRole('dialog', { name: 'Add a child of Robert Waring Darwin' });
   await user.type(within(dialog).getByRole('combobox', { name: 'Person' }), 'emma');
@@ -100,7 +100,7 @@ test('adding a child links the chosen person as a child', async () => {
 });
 
 test('a typed name is offered as a new person after the matches, and alone when nobody matches', async () => {
-  const { user } = renderApp(`/people/${String(DARWIN_IDS.emma)}`);
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.emma)}`);
   const dialog = await openAddParentOfEmma(user);
   const search = within(dialog).getByRole('combobox', { name: 'Person' });
   const suggestions = (): HTMLElement[] => within(within(dialog).getByRole('listbox', { name: 'Person' })).getAllByRole('option');
@@ -121,8 +121,8 @@ test('a typed name is offered as a new person after the matches, and alone when 
 
 test('a new parent is added from a two-word name with one request', async () => {
   const changeRequests = recordChangeRequests();
-  const addNewParent = vi.spyOn(fakeBackend, 'addNewParent');
-  const { user } = renderApp(`/people/${String(DARWIN_IDS.emma)}`);
+  const addNewParent = vi.spyOn(fakeBackend.getTree(DARWIN_TREE_ID), 'addNewParent');
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.emma)}`);
   const dialog = await openAddParentOfEmma(user);
   await user.type(within(dialog).getByRole('combobox', { name: 'Person' }), 'Elizabeth Allen');
   await user.click(await within(dialog).findByRole('option', { name: 'Add “Elizabeth Allen” as a new person' }));
@@ -135,15 +135,15 @@ test('a new parent is added from a two-word name with one request', async () => 
   await waitFor(() => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
-  expect(changeRequests).toEqual([`POST /api/people/${String(DARWIN_IDS.emma)}/parents/`]);
+  expect(changeRequests).toEqual([`POST ${DARWIN_TREE_API_PATH}/people/${String(DARWIN_IDS.emma)}/parents/`]);
   expect(addNewParent).toHaveBeenCalledWith(DARWIN_IDS.emma, { person: namedProfile('Elizabeth', 'Allen', 'female'), kind: 'adopted' });
   expect(await within(screen.getByRole('region', { name: 'Parents' })).findByRole('link', { name: 'Elizabeth Allen' })).toBeInTheDocument();
 });
 
 test('a one-word name for a new child takes the surname of the parent', async () => {
   const changeRequests = recordChangeRequests();
-  const addNewChild = vi.spyOn(fakeBackend, 'addNewChild');
-  const { user } = renderApp(`/people/${String(DARWIN_IDS.robert)}`);
+  const addNewChild = vi.spyOn(fakeBackend.getTree(DARWIN_TREE_ID), 'addNewChild');
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.robert)}`);
   await user.click(within(await findSection('Children')).getByRole('button', { name: 'Add child' }));
   const dialog = screen.getByRole('dialog', { name: 'Add a child of Robert Waring Darwin' });
   await user.type(within(dialog).getByRole('combobox', { name: 'Person' }), 'Marianne');
@@ -152,7 +152,7 @@ test('a one-word name for a new child takes the surname of the parent', async ()
   expect(within(dialog).getByRole('textbox', { name: 'Surname' })).toHaveValue('Darwin');
   await user.click(within(dialog).getByRole('button', { name: 'Add child' }));
   await waitFor(() => {
-    expect(changeRequests).toEqual([`POST /api/people/${String(DARWIN_IDS.robert)}/children/`]);
+    expect(changeRequests).toEqual([`POST ${DARWIN_TREE_API_PATH}/people/${String(DARWIN_IDS.robert)}/children/`]);
   });
   expect(addNewChild).toHaveBeenCalledWith(DARWIN_IDS.robert, { person: namedProfile('Marianne', 'Darwin'), kind: 'birth' });
   expect(await within(screen.getByRole('region', { name: 'Children' })).findByRole('link', { name: 'Marianne Darwin' })).toBeInTheDocument();
@@ -160,7 +160,7 @@ test('a one-word name for a new child takes the surname of the parent', async ()
 
 test('pressing Add with a typed one-word name opens the new-person form, which needs a name', async () => {
   const changeRequests = recordChangeRequests();
-  const { user } = renderApp(`/people/${String(DARWIN_IDS.emma)}`);
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.emma)}`);
   const dialog = await openAddParentOfEmma(user);
   await user.type(within(dialog).getByRole('combobox', { name: 'Person' }), 'Josiah');
   await user.click(within(dialog).getByRole('button', { name: 'Add parent' }));
@@ -177,8 +177,8 @@ test('pressing Add with a typed one-word name opens the new-person form, which n
 });
 
 test('a refusal from the server is shown in the new-person form', async () => {
-  mockServer.use(http.post('/api/people/:personId/parents/', () => apiErrorResponse(400, { code: 'family_tree.limit_reached', message: 'The demo sandbox holds at most 300 people.' })));
-  const { user } = renderApp(`/people/${String(DARWIN_IDS.emma)}`);
+  mockServer.use(http.post('/api/trees/:treeId/people/:personId/parents/', () => apiErrorResponse(400, { code: 'family_tree.limit_reached', message: 'The demo sandbox holds at most 300 people.' })));
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.emma)}`);
   const dialog = await openAddParentOfEmma(user);
   await user.type(within(dialog).getByRole('combobox', { name: 'Person' }), 'Elizabeth Allen');
   await user.click(await within(dialog).findByRole('option', { name: 'Add “Elizabeth Allen” as a new person' }));
@@ -188,8 +188,8 @@ test('a refusal from the server is shown in the new-person form', async () => {
 });
 
 test('back to search returns to the typed text and an existing person can still be chosen', async () => {
-  const createParentLink = vi.spyOn(fakeBackend, 'createParentLink');
-  const { user } = renderApp(`/people/${String(DARWIN_IDS.emma)}`);
+  const createParentLink = vi.spyOn(fakeBackend.getTree(DARWIN_TREE_ID), 'createParentLink');
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.emma)}`);
   const dialog = await openAddParentOfEmma(user);
   await user.type(within(dialog).getByRole('combobox', { name: 'Person' }), 'robert');
   await user.click(await within(dialog).findByRole('option', { name: 'Add “robert” as a new person' }));

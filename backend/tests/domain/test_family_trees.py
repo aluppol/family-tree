@@ -6,53 +6,88 @@ from family_tree.domain.allowances import (
     MEMBER_ALLOWANCE,
     FamilyTreeAllowance,
 )
-from family_tree.domain.enums import OwnerKind, Role
-from family_tree.domain.errors import AccessDenied
-from family_tree.domain.family_trees import FamilyTreeOwner, Principal, allowance_of, family_tree_owner_of
+from family_tree.domain.enums import Role
+from family_tree.domain.errors import AccessDenied, InvalidInput
+from family_tree.domain.family_trees import (
+    FamilyTree,
+    FamilyTreeName,
+    Principal,
+    allowance_of_tree,
+    ensure_family_tree_access,
+    sandbox_key_of,
+)
+from family_tree.domain.identifiers import TreeId
+
+SANDBOX = FamilyTree(id=TreeId(3), name=FamilyTreeName("Rulers of Russia"), is_sandbox=True)
+SHARED_TREE = FamilyTree(id=TreeId(7), name=FamilyTreeName("Семья Лены"), is_sandbox=False)
 
 
 def principal(roles: frozenset[Role], session_id: str | None = "session-1") -> Principal:
     return Principal(
-        subject="subject-1", session_id=session_id, username="user", display_name="User", roles=roles
+        subject="subject-1",
+        session_id=session_id,
+        username="user",
+        display_name="User",
+        full_name="Ada Lovelace",
+        roles=roles,
+    )
+
+
+@pytest.mark.parametrize(("session_id", "sandbox_key"), [("session-1", "session-1"), (None, "subject-1")])
+def test_a_sandbox_is_found_by_the_session_else_by_the_subject(
+    session_id: str | None, sandbox_key: str
+) -> None:
+    assert sandbox_key_of(principal(frozenset({Role.GUEST}), session_id)) == sandbox_key
+
+
+@pytest.mark.parametrize(
+    "roles",
+    [
+        frozenset({Role.USER}),
+        frozenset({Role.ADMIN}),
+        frozenset({Role.USER, Role.GUEST}),
+        frozenset({Role.GUEST}),
+    ],
+)
+def test_each_role_has_access_to_family_tree(roles: frozenset[Role]) -> None:
+    ensure_family_tree_access(principal(roles))
+
+
+def test_a_principal_without_a_role_has_no_access_to_family_tree() -> None:
+    with pytest.raises(AccessDenied) as raised:
+        ensure_family_tree_access(principal(frozenset()))
+    assert raised.value.code == "auth.forbidden"
+
+
+@pytest.mark.parametrize("text", ["Семья Лены", "Family tree", "a", "x" * 80])
+def test_a_family_tree_name_of_1_to_80_characters_is_kept_as_given(text: str) -> None:
+    assert FamilyTreeName(text).text == text
+
+
+@pytest.mark.parametrize("text", ["", "   ", " Семья Лены", "Семья Лены ", "x" * 81])
+def test_a_blank_padded_or_too_long_family_tree_name_is_refused(text: str) -> None:
+    with pytest.raises(InvalidInput) as raised:
+        FamilyTreeName(text)
+    assert (raised.value.code, raised.value.message, dict(raised.value.fields)) == (
+        "family_tree.name_invalid",
+        "A family tree's name has 1 to 80 characters.",
+        {"name": ["A family tree's name has 1 to 80 characters."]},
     )
 
 
 @pytest.mark.parametrize(
-    ("roles", "session_id", "owner"),
+    ("tree", "non_administrator_count", "allowance"),
     [
-        (frozenset({Role.USER}), "session-1", FamilyTreeOwner(OwnerKind.MEMBER, "subject-1")),
-        (frozenset({Role.ADMIN}), None, FamilyTreeOwner(OwnerKind.MEMBER, "subject-1")),
-        (frozenset({Role.USER, Role.GUEST}), "session-1", FamilyTreeOwner(OwnerKind.MEMBER, "subject-1")),
-        (frozenset({Role.GUEST}), "session-1", FamilyTreeOwner(OwnerKind.GUEST, "session-1")),
-        (frozenset({Role.GUEST}), None, FamilyTreeOwner(OwnerKind.GUEST, "subject-1")),
+        pytest.param(SANDBOX, 0, GUEST_ALLOWANCE, id="a sandbox"),
+        pytest.param(SHARED_TREE, 0, ADMINISTRATOR_ALLOWANCE, id="every member has the administrator mark"),
+        pytest.param(SHARED_TREE, 1, MEMBER_ALLOWANCE, id="one member without the mark"),
+        pytest.param(SHARED_TREE, 4, MEMBER_ALLOWANCE, id="several members without the mark"),
     ],
 )
-def test_each_principal_owns_one_family_tree(
-    roles: frozenset[Role], session_id: str | None, owner: FamilyTreeOwner
+def test_a_family_tree_is_held_to_the_allowance_its_members_give_it(
+    tree: FamilyTree, non_administrator_count: int, allowance: FamilyTreeAllowance
 ) -> None:
-    assert family_tree_owner_of(principal(roles, session_id)) == owner
-
-
-def test_a_principal_without_a_role_has_no_family_tree() -> None:
-    with pytest.raises(AccessDenied):
-        family_tree_owner_of(principal(frozenset()))
-
-
-@pytest.mark.parametrize(
-    ("roles", "allowance"),
-    [
-        (frozenset({Role.GUEST}), GUEST_ALLOWANCE),
-        (frozenset({Role.USER}), MEMBER_ALLOWANCE),
-        (frozenset({Role.USER, Role.GUEST}), MEMBER_ALLOWANCE),
-        (frozenset({Role.ADMIN}), ADMINISTRATOR_ALLOWANCE),
-        (frozenset({Role.USER, Role.ADMIN}), ADMINISTRATOR_ALLOWANCE),
-        (frozenset({Role.GUEST, Role.ADMIN}), ADMINISTRATOR_ALLOWANCE),
-    ],
-)
-def test_each_principal_is_held_to_the_allowance_of_its_role(
-    roles: frozenset[Role], allowance: FamilyTreeAllowance
-) -> None:
-    assert allowance_of(principal(roles)) is allowance
+    assert allowance_of_tree(tree, non_administrator_count) is allowance
 
 
 @pytest.mark.parametrize(
@@ -66,8 +101,3 @@ def test_each_principal_is_held_to_the_allowance_of_its_role(
 )
 def test_only_the_admin_role_makes_an_administrator(roles: frozenset[Role], is_administrator: bool) -> None:
     assert principal(roles).is_administrator() is is_administrator
-
-
-def test_a_principal_without_a_role_has_no_allowance() -> None:
-    with pytest.raises(AccessDenied):
-        allowance_of(principal(frozenset()))

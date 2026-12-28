@@ -5,6 +5,7 @@ import zipfile
 import zlib
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from operator import attrgetter
 
 from family_tree.adapters.gedcom.reader import GedcomReader
@@ -19,6 +20,7 @@ from family_tree.domain.ports import ExportedTree, InterchangeWriter
 from family_tree.domain.relationships import ParentLink, Partnership, PartnershipEnd, PartnershipTerms
 
 TREE_ID = TreeId(1)
+EDITED_AT = datetime(2026, 12, 25, 18, 0, 0, 123456, tzinfo=UTC)
 _JPEG_SEGMENTS = (
     (0xE0, b"JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00"),
     (0xDB, b"\x00" + b"\x01" * 64),
@@ -63,7 +65,7 @@ def profile(
 
 
 def person(person_id: int, person_profile: PersonProfile) -> Person:
-    return Person(id=PersonId(person_id), tree_id=TREE_ID, profile=person_profile)
+    return Person(id=PersonId(person_id), tree_id=TREE_ID, profile=person_profile, updated_at=EDITED_AT)
 
 
 def parent_link(link_id: int, parent_id: int, child_id: int, kind: ParentLinkKind) -> ParentLink:

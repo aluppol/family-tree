@@ -3,7 +3,7 @@ import type { UserEvent } from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { expect, onTestFinished, test } from 'vitest';
 import type { CandidateRelation } from '../../test/fakeBackend';
-import { DARWIN_IDS } from '../../test/fixtures';
+import { DARWIN_IDS, DARWIN_TREE_ID, DARWIN_TREE_PATH } from '../../test/fixtures';
 import { apiErrorResponse } from '../../test/handlers';
 import { fakeBackend, mockServer, setUpMockServer } from '../../test/mockServer';
 import { renderApp } from '../../test/renderApp';
@@ -36,14 +36,14 @@ function holdCandidatesAnswer(relation: CandidateRelation, heldSearch: string): 
   const requestedSearches: string[] = [];
   const answeredSearches: string[] = [];
   mockServer.use(
-    http.get<{ personId: string }>(`/api/people/:personId/${relation}-candidates/`, async ({ params, request }) => {
+    http.get<{ personId: string }>(`/api/trees/:treeId/people/:personId/${relation}-candidates/`, async ({ params, request }) => {
       const search = new URL(request.url).searchParams.get('search') ?? '';
       requestedSearches.push(search);
       if (search === heldSearch) {
         await released;
       }
       answeredSearches.push(search);
-      return HttpResponse.json(fakeBackend.candidates(Number(params.personId), relation, search));
+      return HttpResponse.json(fakeBackend.getTree(DARWIN_TREE_ID).candidates(Number(params.personId), relation, search));
     }),
   );
   return { release, requestedSearches, answeredSearches };
@@ -73,7 +73,7 @@ function recordOfferedRows(dialog: HTMLElement): string[][] {
 
 test('a late answer for the empty search never puts people beside the typed name', async () => {
   const unfilteredSearch = holdCandidatesAnswer('child', '');
-  const { user } = renderApp(`/people/${String(DARWIN_IDS.robert)}`);
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.robert)}`);
   const dialog = await openAddChildOfRobert(user);
   const offeredStates = recordOfferedRows(dialog);
   await pasteIntoSearch(user, dialog, 'Marianne Darwin');
@@ -88,7 +88,7 @@ test('a late answer for the empty search never puts people beside the typed name
 });
 
 test('people found for an earlier text are not offered while the new text is searched', async () => {
-  const { user } = renderApp(`/people/${String(DARWIN_IDS.emma)}`);
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.emma)}`);
   const dialog = await openAddParentOfEmma(user);
   const search = within(dialog).getByRole('combobox', { name: 'Person' });
   await user.type(search, 'darwin');
@@ -103,7 +103,7 @@ test('people found for an earlier text are not offered while the new text is sea
 
 test('the typed name is offered only together with the people found for it', async () => {
   const robertSearch = holdCandidatesAnswer('parent', 'robert');
-  const { user } = renderApp(`/people/${String(DARWIN_IDS.emma)}`);
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.emma)}`);
   const dialog = await openAddParentOfEmma(user);
   await pasteIntoSearch(user, dialog, 'robert');
   await waitFor(() => {
@@ -117,8 +117,8 @@ test('the typed name is offered only together with the people found for it', asy
 });
 
 test('when the search fails the typed name is still offered as a new person', async () => {
-  mockServer.use(http.get('/api/people/:personId/child-candidates/', () => apiErrorResponse(500, { code: 'server.error', message: 'Something went wrong on our side; try again.' })));
-  const { user } = renderApp(`/people/${String(DARWIN_IDS.robert)}`);
+  mockServer.use(http.get('/api/trees/:treeId/people/:personId/child-candidates/', () => apiErrorResponse(500, { code: 'server.error', message: 'Something went wrong on our side; try again.' })));
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.robert)}`);
   const dialog = await openAddChildOfRobert(user);
   await user.type(within(dialog).getByRole('combobox', { name: 'Person' }), 'Marianne Darwin');
   await user.click(await within(dialog).findByRole('option', { name: NEW_CHILD_ROW }));

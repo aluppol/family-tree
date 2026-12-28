@@ -3,7 +3,7 @@ import type { UserEvent } from '@testing-library/user-event';
 import { http } from 'msw';
 import { expect, test, vi } from 'vitest';
 import type { PersonProfile } from '../../api/types';
-import { DARWIN_IDS, exactDate } from '../../test/fixtures';
+import { DARWIN_IDS, DARWIN_TREE_ID, DARWIN_TREE_PATH, exactDate } from '../../test/fixtures';
 import { apiErrorResponse } from '../../test/handlers';
 import { fakeBackend, mockServer, setUpMockServer } from '../../test/mockServer';
 import { renderApp } from '../../test/renderApp';
@@ -18,8 +18,8 @@ async function fillBirthDate(user: UserEvent, { day, month, year }: { day: strin
 }
 
 test('creating a person sends the profile and opens the new profile', async () => {
-  const createPerson = vi.spyOn(fakeBackend, 'createPerson');
-  const { user, router } = renderApp('/people/new');
+  const createPerson = vi.spyOn(fakeBackend.getTree(DARWIN_TREE_ID), 'createPerson');
+  const { user, router } = renderApp(`${DARWIN_TREE_PATH}/people/new`);
   await user.type(await screen.findByRole('textbox', { name: 'Given names' }), 'Erasmus Alvey');
   await user.type(screen.getByRole('textbox', { name: 'Surname' }), 'Darwin');
   await user.selectOptions(screen.getByRole('combobox', { name: 'Sex' }), 'Male');
@@ -28,7 +28,7 @@ test('creating a person sends the profile and opens the new profile', async () =
   await user.type(screen.getByRole('textbox', { name: 'Life story (optional)' }), 'Elder brother.{Enter}Never married.');
   await user.click(screen.getByRole('button', { name: 'Add person' }));
   await waitFor(() => {
-    expect(router.state.location.pathname).toMatch(/^\/people\/\d+$/);
+    expect(router.state.location.pathname).toMatch(/^\/trees\/40\/people\/\d+$/);
   });
   expect(createPerson).toHaveBeenCalledWith<[PersonProfile]>({
     given_names: 'Erasmus Alvey',
@@ -42,8 +42,8 @@ test('creating a person sends the profile and opens the new profile', async () =
 });
 
 test('the died checkbox reveals the death fields and records the death', async () => {
-  const createPerson = vi.spyOn(fakeBackend, 'createPerson');
-  const { user } = renderApp('/people/new');
+  const createPerson = vi.spyOn(fakeBackend.getTree(DARWIN_TREE_ID), 'createPerson');
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/new`);
   await user.type(await screen.findByRole('textbox', { name: 'Surname' }), 'Wedgwood');
   expect(screen.queryByRole('group', { name: 'Date of death' })).not.toBeInTheDocument();
   await user.click(screen.getByRole('checkbox', { name: 'This person has died' }));
@@ -57,8 +57,8 @@ test('the died checkbox reveals the death fields and records the death', async (
 });
 
 test('a person without any name is not sent and the name field gets focus', async () => {
-  const createPerson = vi.spyOn(fakeBackend, 'createPerson');
-  const { user } = renderApp('/people/new');
+  const createPerson = vi.spyOn(fakeBackend.getTree(DARWIN_TREE_ID), 'createPerson');
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/new`);
   await user.click(await screen.findByRole('button', { name: 'Add person' }));
   const givenNames = screen.getByRole('textbox', { name: 'Given names' });
   expect(givenNames).toHaveAccessibleDescription('Enter a given name or a surname.');
@@ -67,7 +67,7 @@ test('a person without any name is not sent and the name field gets focus', asyn
 });
 
 test('an impossible date is caught before sending and cleared once edited', async () => {
-  const { user } = renderApp('/people/new');
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/new`);
   await user.type(await screen.findByRole('textbox', { name: 'Surname' }), 'Darwin');
   await fillBirthDate(user, { day: '31', month: 'April', year: '1809' });
   await user.click(screen.getByRole('button', { name: 'Add person' }));
@@ -79,8 +79,8 @@ test('an impossible date is caught before sending and cleared once edited', asyn
 });
 
 test('editing a person starts from the stored profile and saves the changes', async () => {
-  const updatePerson = vi.spyOn(fakeBackend, 'updatePerson');
-  const { user, router } = renderApp(`/people/${String(DARWIN_IDS.emma)}/edit`);
+  const updatePerson = vi.spyOn(fakeBackend.getTree(DARWIN_TREE_ID), 'updatePerson');
+  const { user, router } = renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.emma)}/edit`);
   expect(await screen.findByRole('heading', { level: 1, name: 'Edit Emma Wedgwood' })).toBeInTheDocument();
   expect(screen.getByRole('checkbox', { name: 'This person has died' })).toBeChecked();
   const surname = screen.getByRole('textbox', { name: 'Surname' });
@@ -89,29 +89,29 @@ test('editing a person starts from the stored profile and saves the changes', as
   await user.click(screen.getByRole('checkbox', { name: 'This person has died' }));
   await user.click(screen.getByRole('button', { name: 'Save changes' }));
   await waitFor(() => {
-    expect(router.state.location.pathname).toBe(`/people/${String(DARWIN_IDS.emma)}`);
+    expect(router.state.location.pathname).toBe(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.emma)}`);
   });
   expect(updatePerson).toHaveBeenCalledWith(DARWIN_IDS.emma, expect.objectContaining({ surname: 'Darwin', death: null, birth: { date: exactDate(1808, 5, 2), place: 'Maer Hall, Staffordshire' } }));
 });
 
 test('server validation errors appear on the matching fields and in an alert', async () => {
   mockServer.use(
-    http.put('/api/people/:personId/', () =>
+    http.put('/api/trees/:treeId/people/:personId/', () =>
       apiErrorResponse(400, { code: 'profile.born_after_child', message: "This birth date is after a child's birth.", fields: { 'birth.date': ['Born after the child William.'] } }),
     ),
   );
-  const { user } = renderApp(`/people/${String(DARWIN_IDS.emma)}/edit`);
+  const { user } = renderApp(`${DARWIN_TREE_PATH}/people/${String(DARWIN_IDS.emma)}/edit`);
   await user.click(await screen.findByRole('button', { name: 'Save changes' }));
   expect(await screen.findByRole('alert')).toHaveTextContent("This birth date is after a child's birth.");
   expect(within(screen.getByRole('group', { name: 'Date of birth' })).getByRole('textbox', { name: 'Year' })).toHaveAccessibleDescription('Born after the child William.');
 });
 
 test('editing an unknown person shows not found', async () => {
-  renderApp('/people/999/edit');
+  renderApp(`${DARWIN_TREE_PATH}/people/999/edit`);
   expect(await screen.findByRole('heading', { level: 1, name: 'Not found' })).toBeInTheDocument();
 });
 
 test('an address that is not a person id shows the not found page', async () => {
-  renderApp('/people/abc/edit');
+  renderApp(`${DARWIN_TREE_PATH}/people/abc/edit`);
   expect(await screen.findByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
 });

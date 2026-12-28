@@ -10,7 +10,8 @@ import { familyChart } from './testing/familyScript';
 
 const LINKS: ChartLinks = {
   profile: (personId) => `/people/${String(personId)}`,
-  tree: (personId) => `/tree/${String(personId)}`,
+  cards: (personId) => `/cards/${String(personId)}`,
+  photo: (personId) => `/photos/${String(personId)}`,
 };
 
 const CHART_LABEL = 'Family tree of Charles Robert Darwin';
@@ -66,7 +67,7 @@ describe('ChartView repeats and photos', () => {
     renderChart(CHARLES_DARWIN_ID);
     const charles = screen.getByRole('link', { name: 'Charles Robert Darwin, 1809–1882' });
     const photo = charles.querySelector('image');
-    expect(photo).toHaveAttribute('href', '/api/people/1/photo/');
+    expect(photo).toHaveAttribute('href', '/photos/1');
     fireEvent.error(photo ?? charles);
     expect(charles.querySelector('image')).toBeNull();
     expect(within(charles).getByText('CD')).toBeInTheDocument();
@@ -115,7 +116,7 @@ describe('ChartView navigation', () => {
   it('centres the tree on another person but not on the focus person', () => {
     const { onNavigate } = renderChart(CHARLES_DARWIN_ID);
     fireEvent.click(screen.getByRole('link', { name: 'Centre the tree on Emma Wedgwood' }));
-    expect(onNavigate).toHaveBeenCalledWith('/tree/2');
+    expect(onNavigate).toHaveBeenCalledWith('/cards/2');
     expect(screen.queryByRole('link', { name: 'Centre the tree on Charles Robert Darwin' })).not.toBeInTheDocument();
   });
 });

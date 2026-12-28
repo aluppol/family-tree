@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 import type { ImportReport, ImportResult } from '../../api/types';
 import { Banner, Button, ButtonLink, FileButton, Icon, InlineError, LoadingState } from '../../design/components';
 import { useT } from '../../i18n/languageContext';
-import { HOME_PATH, towerPath } from '../../routePaths';
+import { towerPath, treeHomePath } from '../../routePaths';
 import { ImportReportView } from './ImportReportView';
 import styles from './Transfer.module.scss';
 
@@ -16,13 +16,14 @@ export type ImportStep =
   | { step: 'done'; fileName: string; result: ImportResult };
 
 export interface ImportStepViewProps {
+  treeId: number;
   step: ImportStep;
   onFileSelect: (file: File) => void;
   onImport: () => void;
   onStartOver: () => void;
 }
 
-export function ImportStepView({ step, onFileSelect, onImport, onStartOver }: ImportStepViewProps): ReactElement {
+export function ImportStepView({ treeId, step, onFileSelect, onImport, onStartOver }: ImportStepViewProps): ReactElement {
   const t = useT();
   switch (step.step) {
     case 'choose':
@@ -39,7 +40,7 @@ export function ImportStepView({ step, onFileSelect, onImport, onStartOver }: Im
     case 'review':
       return <ReviewStep step={step} onFileSelect={onFileSelect} onImport={onImport} />;
     case 'done':
-      return <DoneStep result={step.result} onStartOver={onStartOver} />;
+      return <DoneStep treeId={treeId} result={step.result} onStartOver={onStartOver} />;
   }
 }
 
@@ -69,7 +70,7 @@ function ReviewStep({ step, onFileSelect, onImport }: ReviewStepProps): ReactEle
   );
 }
 
-function DoneStep({ result, onStartOver }: { result: ImportResult; onStartOver: () => void }): ReactElement {
+function DoneStep({ treeId, result, onStartOver }: { treeId: number; result: ImportResult; onStartOver: () => void }): ReactElement {
   const t = useT();
   const counts = {
     people: t('transfer.peopleCount', { count: result.people_count }),
@@ -82,7 +83,7 @@ function DoneStep({ result, onStartOver }: { result: ImportResult; onStartOver: 
         <p role="status">{t('transfer.imported', counts)}</p>
       </Banner>
       <div className={styles.stepActions}>
-        <ButtonLink to={result.home_person_id === null ? HOME_PATH : towerPath(result.home_person_id)} variant="primary">
+        <ButtonLink to={result.home_person_id === null ? treeHomePath(treeId) : towerPath(treeId, result.home_person_id)} variant="primary">
           <Icon name="tree" />
           {t('transfer.showTree')}
         </ButtonLink>

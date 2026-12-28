@@ -44,8 +44,8 @@ interface RelationState {
 
 const NO_PATH: readonly number[] = [];
 
-export function useTowerExplorer(graph: TowerGraph, personId: number): TowerExplorer {
-  const history = useSelectionHistory(personId);
+export function useTowerExplorer(treeId: number, graph: TowerGraph, personId: number): TowerExplorer {
+  const history = useSelectionHistory(treeId, personId);
   const relationState = useRelationState(graph, personId);
   const [isAllNames, setAllNames] = useState(true);
   const toggleAllNames = useCallback(() => {
@@ -58,25 +58,25 @@ export function useTowerExplorer(graph: TowerGraph, personId: number): TowerExpl
   return { focus, isAllNames, toggleAllNames, ...history, relation: relationState.relation, showRelationTo: relationState.showRelationTo, clearRelation: relationState.clearRelation };
 }
 
-function useSelectionHistory(personId: number): SelectionHistory {
+function useSelectionHistory(treeId: number, personId: number): SelectionHistory {
   const navigate = useNavigate();
   const [visited, setVisited] = useState<readonly number[]>([]);
   const select = useCallback(
     (nextId: number) => {
       if (nextId !== personId) {
         setVisited((earlier) => [...earlier, personId]);
-        void navigate(towerPath(nextId), { replace: true });
+        void navigate(towerPath(treeId, nextId), { replace: true });
       }
     },
-    [navigate, personId],
+    [navigate, treeId, personId],
   );
   const goBack = useCallback(() => {
     const previousId = visited.at(-1);
     if (previousId !== undefined) {
       setVisited(visited.slice(0, -1));
-      void navigate(towerPath(previousId), { replace: true });
+      void navigate(towerPath(treeId, previousId), { replace: true });
     }
-  }, [navigate, visited]);
+  }, [navigate, treeId, visited]);
   return { canGoBack: visited.length > 0, select, goBack };
 }
 

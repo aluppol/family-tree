@@ -35,6 +35,10 @@ export function buildUrl(path: string, parameters: QueryParameters = {}): string
   return search === '' ? path : `${path}?${search}`;
 }
 
+export function treeApiPath(treeId: number, path: string): string {
+  return `/api/trees/${String(treeId)}/${path}`;
+}
+
 export async function getJson<T>(path: string, parameters: QueryParameters = {}): Promise<T> {
   const response = await send(buildUrl(path, parameters), { method: 'GET' });
   return (await response.json()) as T;
@@ -46,12 +50,17 @@ export async function getBlob(path: string, parameters: QueryParameters = {}): P
 }
 
 export async function sendJson<T>(method: 'POST' | 'PUT', path: string, body: unknown): Promise<T> {
-  const response = await send(path, {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
+  const response = await send(path, jsonRequest(method, body));
   return (await response.json()) as T;
+}
+
+export async function postForJson<T>(path: string): Promise<T> {
+  const response = await send(path, { method: 'POST' });
+  return (await response.json()) as T;
+}
+
+export async function postJsonForNoContent(path: string, body: unknown): Promise<void> {
+  await send(path, jsonRequest('POST', body));
 }
 
 export async function sendForm<T>(path: string, form: FormData): Promise<T> {
@@ -96,4 +105,8 @@ async function readErrorDetail(response: Response): Promise<ErrorDetail> {
 
 function fallbackDetail(status: number): ErrorDetail {
   return { code: `http.${String(status)}`, message: `The server answered with status ${String(status)}.`, fields: {} };
+}
+
+function jsonRequest(method: 'POST' | 'PUT', body: unknown): RequestInit {
+  return { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
 }

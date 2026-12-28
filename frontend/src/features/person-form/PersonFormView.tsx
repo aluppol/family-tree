@@ -25,6 +25,7 @@ export interface PersonFormViewProps {
   cancelPath: string;
   isSubmitting: boolean;
   serverError: unknown;
+  onReload: (() => void) | null;
   draft: PersonDraft;
   errors: PersonFormErrors;
   onFieldChange: DraftFieldChange;
@@ -32,7 +33,7 @@ export interface PersonFormViewProps {
 }
 
 export function PersonFormView(props: PersonFormViewProps): ReactElement {
-  const { heading, submitLabel, cancelPath, isSubmitting, serverError, draft, errors, onFieldChange, onSubmit } = props;
+  const { heading, submitLabel, cancelPath, isSubmitting, serverError, onReload, draft, errors, onFieldChange, onSubmit } = props;
   const t = useT();
   const sectionProps: SectionProps = { draft, errors, onFieldChange };
   return (
@@ -40,6 +41,7 @@ export function PersonFormView(props: PersonFormViewProps): ReactElement {
       <PageHeader title={heading} />
       <form className={styles.form} noValidate onSubmit={onSubmit} aria-busy={isSubmitting}>
         <InlineError error={serverError} />
+        {onReload !== null && <Button onClick={onReload}>{t('personForm.reload')}</Button>}
         <NameSection {...sectionProps} />
         <BirthSection {...sectionProps} />
         <DeathSection {...sectionProps} />

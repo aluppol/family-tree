@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { ClientRejection } from '../../api/errorKind';
-import { DARWIN_IDS } from '../../test/fixtures';
+import { DARWIN_IDS, DARWIN_TREE_API_PATH, DARWIN_TREE_PATH } from '../../test/fixtures';
 import { setUpMockServer } from '../../test/mockServer';
 import { renderApp } from '../../test/renderApp';
 import { preparePhoto } from '../photos/preparePhoto';
@@ -11,7 +11,7 @@ vi.mock('../photos/preparePhoto', () => ({ preparePhoto: vi.fn() }));
 setUpMockServer();
 
 function profileOf(personId: number): string {
-  return `/people/${String(personId)}`;
+  return `${DARWIN_TREE_PATH}/people/${String(personId)}`;
 }
 
 test('the profile shows the facts, the biography with its line breaks and the actions', async () => {
@@ -23,16 +23,16 @@ test('the profile shows the facts, the biography with its line breaks and the ac
   expect(life).toHaveTextContent('Born12 Feb 1809Shrewsbury, Shropshire');
   expect(life).toHaveTextContent('Died19 Apr 1882Downe, Kent');
   expect(within(screen.getByRole('region', { name: 'Biography' })).getByText(/Naturalist/).textContent).toBe('Naturalist.\nAuthor of On the Origin of Species.');
-  expect(screen.getByRole('img', { name: 'Charles Robert Darwin' })).toHaveAttribute('src', '/api/people/1/photo/');
-  expect(screen.getByRole('link', { name: 'Edit' })).toHaveAttribute('href', '/people/1/edit');
-  expect(screen.getByRole('link', { name: 'Show in tree' })).toHaveAttribute('href', '/tower/1');
+  expect(screen.getByRole('img', { name: 'Charles Robert Darwin' })).toHaveAttribute('src', `${DARWIN_TREE_API_PATH}/people/1/photo/`);
+  expect(screen.getByRole('link', { name: 'Edit' })).toHaveAttribute('href', `${DARWIN_TREE_PATH}/people/1/edit`);
+  expect(screen.getByRole('link', { name: 'Show in tree' })).toHaveAttribute('href', `${DARWIN_TREE_PATH}/tower/1`);
 });
 
 test('the profile lists parents, spouses and children with links to their profiles', async () => {
   renderApp(profileOf(DARWIN_IDS.charles));
   const parents = await screen.findByRole('region', { name: 'Parents' });
-  expect(within(parents).getByRole('link', { name: 'Robert Waring Darwin' })).toHaveAttribute('href', '/people/3');
-  expect(within(parents).getByRole('link', { name: 'Susannah Wedgwood' })).toHaveAttribute('href', '/people/4');
+  expect(within(parents).getByRole('link', { name: 'Robert Waring Darwin' })).toHaveAttribute('href', `${DARWIN_TREE_PATH}/people/3`);
+  expect(within(parents).getByRole('link', { name: 'Susannah Wedgwood' })).toHaveAttribute('href', `${DARWIN_TREE_PATH}/people/4`);
   const spouses = screen.getByRole('region', { name: 'Spouses' });
   expect(spouses).toHaveTextContent('Emma Wedgwood1808–1896WifeMarried 29 Jan 1839, Maer');
   expect(within(screen.getByRole('region', { name: 'Children' })).getByRole('link', { name: 'William Erasmus Darwin' })).toBeInTheDocument();
@@ -53,7 +53,7 @@ test('deleting asks for confirmation first and then returns to the people list',
   await user.click(screen.getByRole('button', { name: 'Delete' }));
   await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete person' }));
   await waitFor(() => {
-    expect(router.state.location.pathname).toBe('/people');
+    expect(router.state.location.pathname).toBe(`${DARWIN_TREE_PATH}/people`);
   });
   const list = await screen.findByRole('list', { name: 'People in your tree' });
   expect(within(list).getByRole('link', { name: /Charles Robert Darwin/ })).toBeInTheDocument();
@@ -61,7 +61,7 @@ test('deleting asks for confirmation first and then returns to the people list',
 });
 
 test('an unknown person is not found', async () => {
-  renderApp('/people/999');
+  renderApp(`${DARWIN_TREE_PATH}/people/999`);
   expect(await screen.findByRole('heading', { level: 1, name: 'Not found' })).toBeInTheDocument();
 });
 
@@ -71,7 +71,7 @@ test('a new photo is previewed, saved, and can be removed again', async () => {
   await user.upload(await screen.findByLabelText('Upload photo'), new File(['raw'], 'emma.png', { type: 'image/png' }));
   expect(await screen.findByRole('img', { name: 'Emma Wedgwood (unsaved preview)' })).toHaveAttribute('src', 'data:image/jpeg;base64,AAAA');
   await user.click(screen.getByRole('button', { name: 'Save photo' }));
-  expect(await screen.findByRole('img', { name: 'Emma Wedgwood' })).toHaveAttribute('src', '/api/people/2/photo/?revision=1');
+  expect(await screen.findByRole('img', { name: 'Emma Wedgwood' })).toHaveAttribute('src', `${DARWIN_TREE_API_PATH}/people/2/photo/?revision=1`);
   await user.click(screen.getByRole('button', { name: 'Remove photo' }));
   await user.click(within(screen.getByRole('dialog', { name: 'Remove photo?' })).getByRole('button', { name: 'Remove photo' }));
   expect(await screen.findByLabelText('Upload photo')).toBeInTheDocument();

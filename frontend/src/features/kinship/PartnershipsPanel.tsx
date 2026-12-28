@@ -16,7 +16,7 @@ const NO_DIALOG: PartnershipDialog = { type: 'none' };
 
 const SPOUSE_WORDS: Record<Sex, 'husband' | 'wife' | 'spouse'> = { male: 'husband', female: 'wife', other: 'spouse', unknown: 'spouse' };
 
-export function PartnershipsPanel({ person }: { person: Person }): ReactElement {
+export function PartnershipsPanel({ treeId, person }: { treeId: number; person: Person }): ReactElement {
   const t = useT();
   const [dialog, setDialog] = useState<PartnershipDialog>(NO_DIALOG);
   const entries = person.partnerships.map((partnership) => partnershipEntry(t, partnership, setDialog));
@@ -26,6 +26,7 @@ export function PartnershipsPanel({ person }: { person: Person }): ReactElement 
   return (
     <>
       <RelativesView
+        treeId={treeId}
         title={t('kinship.spouses.title')}
         addLabel={t('kinship.spouses.add')}
         emptyText={t('kinship.spouses.empty')}
@@ -33,9 +34,9 @@ export function PartnershipsPanel({ person }: { person: Person }): ReactElement 
         entries={entries}
         onAdd={() => { setDialog({ type: 'adding' }); }}
       />
-      {dialog.type === 'adding' && <AddPartnershipDialog person={person} onClose={handleClose} />}
-      {dialog.type === 'editing' && <EditPartnershipDialog partnership={dialog.partnership} onClose={handleClose} />}
-      {dialog.type === 'removing' && <RemovePartnershipDialog person={person} partnership={dialog.partnership} onClose={handleClose} />}
+      {dialog.type === 'adding' && <AddPartnershipDialog treeId={treeId} person={person} onClose={handleClose} />}
+      {dialog.type === 'editing' && <EditPartnershipDialog treeId={treeId} partnership={dialog.partnership} onClose={handleClose} />}
+      {dialog.type === 'removing' && <RemovePartnershipDialog treeId={treeId} person={person} partnership={dialog.partnership} onClose={handleClose} />}
     </>
   );
 }
@@ -56,14 +57,15 @@ function partnershipEntry(t: Translate, partnership: PartnerRelation, openDialog
 }
 
 interface RemovePartnershipDialogProps {
+  treeId: number;
   person: Person;
   partnership: PartnerRelation;
   onClose: () => void;
 }
 
-function RemovePartnershipDialog({ person, partnership, onClose }: RemovePartnershipDialogProps): ReactElement {
+function RemovePartnershipDialog({ treeId, person, partnership, onClose }: RemovePartnershipDialogProps): ReactElement {
   const t = useT();
-  const removePartnership = useRemovePartnership();
+  const removePartnership = useRemovePartnership(treeId);
   const partnerName = fullName(t, partnership.partner);
   function handleConfirm(): void {
     removePartnership.mutate({ partnershipId: partnership.partnership_id, personIds: [person.id, partnership.partner.id] }, { onSuccess: onClose });

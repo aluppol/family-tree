@@ -13,7 +13,7 @@ from family_tree.api.authentication import principal_of
 from family_tree.api.views.base import FamilyTreeApiView
 from family_tree.dependencies import container
 from family_tree.domain.errors import InvalidInput
-from family_tree.domain.identifiers import PersonId
+from family_tree.domain.identifiers import PersonId, TreeId
 from family_tree.domain.photos import MAX_PHOTO_BYTES, Photo
 
 PHOTO_SECURITY_POLICY = "default-src 'none'; sandbox"
@@ -36,8 +36,8 @@ class PersonPhotoView(FamilyTreeApiView):
     parser_classes = (ImageBodyParser,)
 
     @extend_schema(responses={(200, "image/*"): OpenApiTypes.BINARY}, summary="The person's photo")
-    def get(self, request: Request, person_id: int) -> HttpResponse:
-        photo = container().photos.photo(principal_of(request), PersonId(person_id))
+    def get(self, request: Request, tree_id: int, person_id: int) -> HttpResponse:
+        photo = container().photos.photo(principal_of(request), TreeId(tree_id), PersonId(person_id))
         entity_tag = f'"{hashlib.sha256(photo.content).hexdigest()[:32]}"'
         if request.headers.get("If-None-Match") == entity_tag:
             return HttpResponse(status=status.HTTP_304_NOT_MODIFIED, headers={"ETag": entity_tag})
@@ -46,14 +46,14 @@ class PersonPhotoView(FamilyTreeApiView):
     @extend_schema(
         request={"image/*": OpenApiTypes.BINARY}, responses={204: None}, summary="Replace the photo"
     )
-    def put(self, request: Request, person_id: int) -> Response:
+    def put(self, request: Request, tree_id: int, person_id: int) -> Response:
         content: bytes = request.data[PHOTO_FIELD]
-        container().photos.replace_photo(principal_of(request), PersonId(person_id), content)
+        container().photos.replace_photo(principal_of(request), TreeId(tree_id), PersonId(person_id), content)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     @extend_schema(responses={204: None}, summary="Remove the photo")
-    def delete(self, request: Request, person_id: int) -> Response:
-        container().photos.remove_photo(principal_of(request), PersonId(person_id))
+    def delete(self, request: Request, tree_id: int, person_id: int) -> Response:
+        container().photos.remove_photo(principal_of(request), TreeId(tree_id), PersonId(person_id))
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

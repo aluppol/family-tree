@@ -1,7 +1,7 @@
 import { useParams } from 'react-router';
+import { parseRouteId } from '../../routePaths';
 
 export function usePersonIdParam(): number | null {
   const { personId } = useParams();
-  const parsedId = Number(personId);
-  return Number.isSafeInteger(parsedId) && parsedId > 0 ? parsedId : null;
+  return parseRouteId(personId);
 }

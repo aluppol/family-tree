@@ -5,28 +5,27 @@ import pytest
 
 from family_tree.domain.allowances import (
     ADMINISTRATOR_ALLOWANCE,
-    ALLOWANCES,
     GUEST_ALLOWANCE,
     MEGABYTE,
     MEMBER_ALLOWANCE,
     FamilyTreeAllowance,
     ensure_upload_allowed,
     ensure_usage_allowed,
+    find_sharing_refusal,
     find_usage_violation,
     usage_of_document,
     usage_with,
 )
 from family_tree.domain.enums import (
-    OwnerKind,
     ParentLinkKind,
     PartnershipKind,
     PhotoType,
-    Role,
     Sex,
     UsageMeasure,
 )
 from family_tree.domain.errors import InvalidInput, RuleViolation
-from family_tree.domain.family_trees import Principal, allowance_of
+from family_tree.domain.family_trees import FamilyTree, FamilyTreeName, allowance_of_tree
+from family_tree.domain.identifiers import TreeId
 from family_tree.domain.interchange import (
     NOTHING_SKIPPED,
     InterchangeDocument,
@@ -43,17 +42,16 @@ from tests.contract import ContractCase, assert_matches, case_ids
 FULL_SANDBOX_BYTES = 5 * MEGABYTE // 2
 FULL_MEMBER_TREE_BYTES = 200 * MEGABYTE
 PHOTO = Photo(PhotoType.JPEG, b"\xff\xd8\xff" + bytes(997))
-GUEST = frozenset({Role.GUEST})
-MEMBER = frozenset({Role.USER})
-ADMINISTRATOR = frozenset({Role.USER, Role.ADMIN})
 FULL_MEMBER_TREE: dict[str, Any] = {
-    "roles": MEMBER,
+    "is_sandbox": False,
+    "non_administrator_count": 1,
     "people": 2_000,
     "relationships": 10_000,
     "stored_bytes": FULL_MEMBER_TREE_BYTES,
 }
 HUGE_ADMINISTRATOR_TREE: dict[str, Any] = {
-    "roles": ADMINISTRATOR,
+    "is_sandbox": False,
+    "non_administrator_count": 0,
     "people": 50_000,
     "relationships": 10**9,
     "stored_bytes": 10**12,
@@ -62,7 +60,8 @@ HUGE_ADMINISTRATOR_TREE: dict[str, Any] = {
 
 def _base_input() -> dict[str, Any]:
     return {
-        "roles": GUEST,
+        "is_sandbox": True,
+        "non_administrator_count": 0,
         "people": 300,
         "relationships": 1_500,
         "stored_bytes": FULL_SANDBOX_BYTES,
@@ -130,14 +129,14 @@ ALLOWANCE_CASES: list[ContractCase] = [
         "expected_overrides": _refusal("A family tree here holds at most 50,000 people."),
     },
     {
-        "id": "the administrator role alone exempts a tree from the member limits",
-        "input_overrides": FULL_MEMBER_TREE | {"roles": frozenset({Role.ADMIN}), "people": 2_001},
+        "id": "a tree whose every member has the administrator mark is exempt from the member limits",
+        "input_overrides": FULL_MEMBER_TREE | {"non_administrator_count": 0, "people": 2_001},
         "expected_overrides": {},
     },
     {
-        "id": "the administrator role outranks the guest role",
-        "input_overrides": {"roles": frozenset({Role.GUEST, Role.ADMIN}), "people": 301},
-        "expected_overrides": {},
+        "id": "one member without the mark holds a tree to the member limits",
+        "input_overrides": HUGE_ADMINISTRATOR_TREE | {"non_administrator_count": 1},
+        "expected_overrides": _refusal("A family tree here holds at most 2,000 people."),
     },
 ]
 
@@ -146,10 +145,56 @@ ALLOWANCE_CASES: list[ContractCase] = [
 def test_allowance_rules(case: ContractCase) -> None:
     given = _base_input() | case["input_overrides"]
     usage = {measure: given[measure.value] for measure in UsageMeasure}
-    violation = find_usage_violation(allowance_of(principal_with(given["roles"])), usage)
+    tree = FamilyTree(id=TreeId(7), name=FamilyTreeName("Семья Лены"), is_sandbox=given["is_sandbox"])
+    violation = find_usage_violation(allowance_of_tree(tree, given["non_administrator_count"]), usage)
     actual = {
         "code": None if violation is None else violation.code,
         "message": None if violation is None else violation.message,
+    }
+    assert_matches(actual, _base_expected() | case["expected_overrides"])
+
+
+SHARING_CASES: list[ContractCase] = [
+    {"id": "a tree at every member ceiling may be shared", "input_overrides": {}, "expected_overrides": {}},
+    {
+        "id": "one person over the member ceiling",
+        "input_overrides": {"people": 2_001},
+        "expected_overrides": {
+            "code": "family_tree.too_large_to_share",
+            "message": "A shared family tree holds at most 2,000 people; this one holds more, "
+            "so it cannot take new members.",
+        },
+    },
+    {
+        "id": "one relationship over the member ceiling",
+        "input_overrides": {"relationships": 10_001},
+        "expected_overrides": {
+            "code": "family_tree.too_large_to_share",
+            "message": "A shared family tree holds at most 10,000 parent links and marriages; "
+            "this one holds more, so it cannot take new members.",
+        },
+    },
+    {
+        "id": "one byte over the member ceiling",
+        "input_overrides": {"stored_bytes": FULL_MEMBER_TREE_BYTES + 1},
+        "expected_overrides": {
+            "code": "family_tree.too_large_to_share",
+            "message": "A shared family tree holds at most 200 MB of family data and photos; "
+            "this one holds more, so it cannot take new members.",
+        },
+    },
+]
+
+
+@pytest.mark.parametrize("case", SHARING_CASES, ids=case_ids(SHARING_CASES))
+def test_a_family_tree_may_be_shared_while_it_holds_no_more_than_the_member_allowance(
+    case: ContractCase,
+) -> None:
+    given = FULL_MEMBER_TREE | case["input_overrides"]
+    refusal = find_sharing_refusal({measure: given[measure.value] for measure in UsageMeasure})
+    actual = {
+        "code": None if refusal is None else refusal.code,
+        "message": None if refusal is None else refusal.message,
     }
     assert_matches(actual, _base_expected() | case["expected_overrides"])
 
@@ -190,13 +235,13 @@ def test_usage_with_an_addition_adds_every_measure_of_the_usage() -> None:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class RoleReading:
+class AllowanceReading:
     allowance: FamilyTreeAllowance
     reading_limits: ReadingLimits
 
 
-READING_BY_ROLE: dict[str, RoleReading] = {
-    "guest": RoleReading(
+READING_BY_ALLOWANCE: dict[str, AllowanceReading] = {
+    "guest": AllowanceReading(
         allowance=GUEST_ALLOWANCE,
         reading_limits=ReadingLimits(
             largest_upload_bytes=2 * MEGABYTE,
@@ -205,7 +250,7 @@ READING_BY_ROLE: dict[str, RoleReading] = {
             most_note_characters=2 * MEGABYTE,
         ),
     ),
-    "member": RoleReading(
+    "member": AllowanceReading(
         allowance=MEMBER_ALLOWANCE,
         reading_limits=ReadingLimits(
             largest_upload_bytes=20 * MEGABYTE,
@@ -214,7 +259,7 @@ READING_BY_ROLE: dict[str, RoleReading] = {
             most_note_characters=20 * MEGABYTE,
         ),
     ),
-    "administrator": RoleReading(
+    "administrator": AllowanceReading(
         allowance=ADMINISTRATOR_ALLOWANCE,
         reading_limits=ReadingLimits(
             largest_upload_bytes=20 * MEGABYTE,
@@ -226,20 +271,10 @@ READING_BY_ROLE: dict[str, RoleReading] = {
 }
 
 
-@pytest.mark.parametrize("role", READING_BY_ROLE)
-def test_each_allowance_bounds_the_files_it_reads(role: str) -> None:
-    reading = READING_BY_ROLE[role]
+@pytest.mark.parametrize("allowance_name", READING_BY_ALLOWANCE)
+def test_each_allowance_bounds_the_files_it_reads(allowance_name: str) -> None:
+    reading = READING_BY_ALLOWANCE[allowance_name]
     assert reading.allowance.reading_limits() == reading.reading_limits
-
-
-def test_every_kind_of_owner_has_an_allowance() -> None:
-    assert set(ALLOWANCES) == set(OwnerKind)
-
-
-def principal_with(roles: frozenset[Role]) -> Principal:
-    return Principal(
-        subject="owner", session_id="session", username="owner", display_name="Owner", roles=roles
-    )
 
 
 def two_partners_with_a_child() -> InterchangeDocument:

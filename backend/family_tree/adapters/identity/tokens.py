@@ -92,11 +92,13 @@ def principal_from_claims(claims: Mapping[str, object]) -> Principal:
     if not subject:
         raise Unauthenticated("auth.unauthenticated", SESSION_ENDED)
     username = _text_claim(claims, "preferred_username") or subject
+    name = _text_claim(claims, "name")
     return Principal(
         subject=subject,
         session_id=_text_claim(claims, "sid") or None,
         username=username,
-        display_name=_text_claim(claims, "name") or username,
+        display_name=name or username,
+        full_name=name if name.strip() else None,
         roles=_realm_roles(claims),
     )
 

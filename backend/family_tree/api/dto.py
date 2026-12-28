@@ -14,21 +14,25 @@ from family_tree.domain.enums import (
     PartnershipKind,
     Sex,
 )
-from family_tree.domain.errors import InvalidInput
-from family_tree.domain.family_trees import FamilyTreeOverview, Principal
-from family_tree.domain.identifiers import PersonId
+from family_tree.domain.errors import DomainError, InvalidInput
+from family_tree.domain.family_trees import FamilyTreeName, FamilyTreeOverview, Principal
+from family_tree.domain.identifiers import MemberId, PersonId, TreeId
 from family_tree.domain.interchange import ImportOutcome, ImportReport, SkippedRecord
 from family_tree.domain.people import (
     MAX_BIOGRAPHY_LENGTH,
     MAX_NAME_LENGTH,
     MAX_PLACE_LENGTH,
     LifeEvent,
+    PersonChange,
     PersonProfile,
 )
 from family_tree.domain.read_models import (
     MAX_PAGE_SIZE,
     MAX_SEARCH_LENGTH,
     FamilyChart,
+    FamilyTreeChoice,
+    FamilyTreeSummary,
+    PageQuery,
     ParentRelation,
     PartnerRelation,
     PeoplePage,
@@ -36,6 +40,10 @@ from family_tree.domain.read_models import (
     PersonDossier,
     PersonSummary,
     TreeGraph,
+    TreeInvitationForViewer,
+    TreeInvitationPage,
+    TreeMembershipForViewer,
+    TreeMembershipOverview,
 )
 from family_tree.domain.relationships import (
     NewPersonLinkDraft,
@@ -47,8 +55,10 @@ from family_tree.domain.relationships import (
     PartnershipEnd,
     PartnershipTerms,
 )
+from family_tree.domain.tree_invitations import NewTreeInvitation, TreeInvitationPreview, TreeInvitationToken
 
 DEFAULT_PAGE_SIZE = 50
+LONGEST_TREE_INVITATION_TOKEN = 128
 
 
 def choices_of(enumeration: type[StrEnum]) -> list[str]:
@@ -67,6 +77,15 @@ def domain_value[Value](build: Callable[[], Value]) -> Value:
     except InvalidInput as error:
         detail = {field: list(messages) for field, messages in error.fields.items()} or error.message
         raise serializers.ValidationError(detail) from error
+
+
+def profile_of(attrs: dict[str, Any]) -> PersonProfile:
+    return domain_value(lambda: PersonProfile(**(attrs | {"sex": Sex(attrs["sex"])})))
+
+
+def next_offset_of(offset: int, shown_count: int, total: int) -> int | None:
+    end = offset + shown_count
+    return end if end < total else None
 
 
 class CalendarDateSerializer(serializers.Serializer[CalendarDate]):
@@ -96,7 +115,7 @@ class LifeEventSerializer(serializers.Serializer[LifeEvent]):
         return domain_value(lambda: LifeEvent(**attrs))
 
 
-class PersonProfileSerializer(serializers.Serializer[PersonProfile]):
+class PersonProfileFieldsSerializer[Value](serializers.Serializer[Value]):
     given_names = serializers.CharField(max_length=MAX_NAME_LENGTH, allow_blank=True, default="")
     surname = serializers.CharField(max_length=MAX_NAME_LENGTH, allow_blank=True, default="")
     sex = serializers.ChoiceField(choices=choices_of(Sex))
@@ -106,8 +125,20 @@ class PersonProfileSerializer(serializers.Serializer[PersonProfile]):
         max_length=MAX_BIOGRAPHY_LENGTH, allow_blank=True, default="", trim_whitespace=False
     )
 
+
+class PersonProfileSerializer(PersonProfileFieldsSerializer[PersonProfile]):
     def validate(self, attrs: dict[str, Any]) -> PersonProfile:
-        return domain_value(lambda: PersonProfile(**(attrs | {"sex": Sex(attrs["sex"])})))
+        return profile_of(attrs)
+
+
+class PersonChangeInputSerializer(PersonProfileFieldsSerializer[PersonChange]):
+    updated_at = serializers.DateTimeField()
+
+    def validate(self, attrs: dict[str, Any]) -> PersonChange:
+        profile_fields = {
+            field_name: field_value for field_name, field_value in attrs.items() if field_name != "updated_at"
+        }
+        return PersonChange(profile=profile_of(profile_fields), edited_version=attrs["updated_at"])
 
 
 class PersonSummarySerializer(serializers.Serializer[PersonSummary]):
@@ -176,6 +207,7 @@ class PersonSerializer(serializers.Serializer[PersonDossier]):
     parents = ParentRelationSerializer(many=True)
     children = ParentRelationSerializer(many=True)
     partnerships = PartnerRelationSerializer(many=True)
+    updated_at = serializers.DateTimeField(source="person.updated_at")
 
 
 class PeoplePageSerializer(serializers.Serializer[PeoplePage]):
@@ -185,8 +217,7 @@ class PeoplePageSerializer(serializers.Serializer[PeoplePage]):
 
     def get_next_offset(self, page: PeoplePage) -> int | None:
         query: PeopleQuery = self.context["query"]
-        end = query.offset + len(page.people)
-        return end if end < page.total else None
+        return next_offset_of(query.offset, len(page.people), page.total)
 
 
 class FamilyChartSerializer(serializers.Serializer[FamilyChart]):
@@ -203,10 +234,101 @@ class TreeGraphSerializer(serializers.Serializer[TreeGraph]):
 
 
 class FamilyTreeOverviewSerializer(serializers.Serializer[FamilyTreeOverview]):
-    home_person_id = serializers.IntegerField(source="tree.home_person_id", allow_null=True)
+    id = serializers.IntegerField(source="tree.id")
+    name = serializers.CharField(source="tree.name.text")
+    home_person_id = serializers.IntegerField(allow_null=True)
     people_count = serializers.IntegerField()
     is_sandbox = serializers.BooleanField(source="tree.is_sandbox")
     largest_upload_bytes = serializers.IntegerField(source="allowance.largest_upload_bytes")
+
+
+class RefusalSerializer(serializers.Serializer[DomainError]):
+    code = serializers.CharField()
+    message = serializers.CharField()
+
+
+class FamilyTreeSummarySerializer(serializers.Serializer[FamilyTreeSummary]):
+    id = serializers.IntegerField(source="tree.id")
+    name = serializers.CharField(source="tree.name.text")
+    is_sandbox = serializers.BooleanField(source="tree.is_sandbox")
+    people_count = serializers.IntegerField()
+    member_full_names = serializers.ListField(
+        child=serializers.CharField(allow_null=True), source="first_member_full_names"
+    )
+    member_count = serializers.IntegerField()
+
+
+class FamilyTreeChoiceSerializer(serializers.Serializer[FamilyTreeChoice]):
+    count = serializers.IntegerField(source="page.total")
+    next_offset = serializers.SerializerMethodField()
+    results = FamilyTreeSummarySerializer(source="page.trees", many=True)
+    last_opened_tree_id = serializers.IntegerField(allow_null=True)
+    start_refusal = RefusalSerializer(allow_null=True)
+
+    def get_next_offset(self, choice: FamilyTreeChoice) -> int | None:
+        query: PageQuery = self.context["query"]
+        return next_offset_of(query.offset, len(choice.page.trees), choice.page.total)
+
+
+class TreeMembershipForViewerSerializer(serializers.Serializer[TreeMembershipForViewer]):
+    member_id = serializers.IntegerField(source="membership.member.id")
+    full_name = serializers.CharField(source="membership.member.full_name", allow_null=True)
+    joined_at = serializers.DateTimeField(source="membership.joined_at")
+    inviter_id = serializers.IntegerField(source="membership.inviter_id", allow_null=True)
+    can_be_removed = serializers.BooleanField()
+
+
+class TreeMembershipOverviewSerializer(serializers.Serializer[TreeMembershipOverview]):
+    count = serializers.IntegerField(source="page.total")
+    next_offset = serializers.SerializerMethodField()
+    results = TreeMembershipForViewerSerializer(source="page.memberships", many=True)
+    viewer_member_id = serializers.IntegerField()
+    can_leave = serializers.BooleanField()
+    can_hand_over = serializers.BooleanField()
+    can_delete = serializers.BooleanField()
+    invitation_refusal = RefusalSerializer(allow_null=True)
+
+    def get_next_offset(self, overview: TreeMembershipOverview) -> int | None:
+        query: PageQuery = self.context["query"]
+        return next_offset_of(query.offset, len(overview.page.memberships), overview.page.total)
+
+
+class TreeInvitationForViewerSerializer(serializers.Serializer[TreeInvitationForViewer]):
+    id = serializers.IntegerField(source="invitation.id")
+    inviter_id = serializers.IntegerField(source="invitation.inviter_id")
+    inviter_full_name = serializers.CharField(source="inviter.full_name", allow_null=True)
+    expires_at = serializers.DateTimeField(source="invitation.expires_at")
+    can_be_cancelled = serializers.BooleanField()
+
+
+class TreeInvitationPageSerializer(serializers.Serializer[TreeInvitationPage]):
+    count = serializers.IntegerField(source="total")
+    next_offset = serializers.SerializerMethodField()
+    results = TreeInvitationForViewerSerializer(source="invitations", many=True)
+
+    def get_next_offset(self, page: TreeInvitationPage) -> int | None:
+        query: PageQuery = self.context["query"]
+        return next_offset_of(query.offset, len(page.invitations), page.total)
+
+
+class NewTreeInvitationSerializer(serializers.Serializer[NewTreeInvitation]):
+    id = serializers.IntegerField(source="invitation.id")
+    token = serializers.CharField(source="token.text")
+    expires_at = serializers.DateTimeField(source="invitation.expires_at")
+
+
+class TreeInvitationPreviewSerializer(serializers.Serializer[TreeInvitationPreview]):
+    tree_id = serializers.IntegerField(source="tree.id")
+    tree_name = serializers.CharField(source="tree.name.text")
+    inviter_full_name = serializers.CharField(source="inviter.full_name", allow_null=True)
+    people_count = serializers.IntegerField()
+    expires_at = serializers.DateTimeField(source="invitation.expires_at")
+    is_member = serializers.BooleanField()
+    join_refusal = RefusalSerializer(allow_null=True)
+
+
+class AcceptedTreeInvitationSerializer(serializers.Serializer[TreeId]):
+    tree_id = serializers.IntegerField(source="*")
 
 
 class ViewerSerializer(serializers.Serializer[Principal]):
@@ -318,6 +440,35 @@ class PeopleQuerySerializer(serializers.Serializer[PeopleQuery]):
         return domain_value(
             lambda: PeopleQuery(text=attrs["search"], offset=attrs["offset"], limit=attrs["limit"])
         )
+
+
+class PageQueryInputSerializer(serializers.Serializer[PageQuery]):
+    offset = serializers.IntegerField(min_value=0, default=0)
+    limit = serializers.IntegerField(min_value=1, max_value=MAX_PAGE_SIZE, default=DEFAULT_PAGE_SIZE)
+
+    def validate(self, attrs: dict[str, Any]) -> PageQuery:
+        return domain_value(lambda: PageQuery(offset=attrs["offset"], limit=attrs["limit"]))
+
+
+class FamilyTreeNameInputSerializer(serializers.Serializer[FamilyTreeName]):
+    name = serializers.CharField(allow_blank=True)
+
+    def validate(self, attrs: dict[str, Any]) -> FamilyTreeName:
+        return FamilyTreeName(attrs["name"])
+
+
+class HandOverInputSerializer(serializers.Serializer[MemberId]):
+    member_id = serializers.IntegerField(min_value=1)
+
+    def validate(self, attrs: dict[str, Any]) -> MemberId:
+        return MemberId(attrs["member_id"])
+
+
+class TreeInvitationTokenInputSerializer(serializers.Serializer[TreeInvitationToken]):
+    token = serializers.CharField(max_length=LONGEST_TREE_INVITATION_TOKEN)
+
+    def validate(self, attrs: dict[str, Any]) -> TreeInvitationToken:
+        return TreeInvitationToken(attrs["token"])
 
 
 class CandidateQuerySerializer(serializers.Serializer[str]):

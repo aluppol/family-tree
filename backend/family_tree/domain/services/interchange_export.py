@@ -1,9 +1,10 @@
 from collections.abc import Callable
-from typing import BinaryIO
 
 from family_tree.domain.enums import InterchangeFormat
 from family_tree.domain.family_trees import Principal
+from family_tree.domain.identifiers import TreeId
 from family_tree.domain.ports import ExportedTrees, InterchangeGate, InterchangeWriter
+from family_tree.domain.read_models import FamilyTreeExport
 from family_tree.domain.services.family_trees import FamilyTreeService
 
 
@@ -21,8 +22,10 @@ class InterchangeExportService:
         self._exported_trees = exported_trees
         self._writer_for = writer_for
 
-    def export(self, principal: Principal, interchange_format: InterchangeFormat) -> BinaryIO:
+    def export(
+        self, principal: Principal, tree_id: TreeId, interchange_format: InterchangeFormat
+    ) -> FamilyTreeExport:
         writer = self._writer_for(interchange_format)
-        tree = self._family_tree_service.tree_of(principal)
+        tree = self._family_tree_service.tree_of(principal, tree_id)
         with self._gate.admit(), self._exported_trees.reading(tree.id) as exported_tree:
-            return writer.write(exported_tree)
+            return FamilyTreeExport(tree=tree, file=writer.write(exported_tree))

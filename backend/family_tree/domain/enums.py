@@ -35,11 +35,6 @@ class PartnershipEndReason(StrEnum):
     SEPARATION = "separation"
 
 
-class OwnerKind(StrEnum):
-    MEMBER = "member"
-    GUEST = "guest"
-
-
 class Role(StrEnum):
     USER = "USER"
     ADMIN = "ADMIN"

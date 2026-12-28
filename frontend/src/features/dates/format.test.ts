@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { GenealogicalDate, PersonSummary } from '../../api/types';
 import { ru } from '../../i18n/ru';
 import { ENGLISH, RUSSIAN, SERBIAN } from '../../test/translators';
-import { formatCalendarDate, formatGenealogicalDate, formatLifeYears, formatYear, monthName, monthOptionLabels } from './format';
+import { formatCalendarDate, formatGenealogicalDate, formatLifeYears, formatTimestampDate, formatYear, monthName, monthOptionLabels } from './format';
 
 function exact(year: number, month: number | null = null, day: number | null = null): GenealogicalDate {
   return { qualifier: 'exact', value: { year, month, day }, until: null };
@@ -15,6 +15,16 @@ describe('formatCalendarDate', () => {
     [{ year: 1809, month: null, day: null }, '1809'],
   ])('formats %o as %s', (date, expected) => {
     expect(formatCalendarDate(ENGLISH, date)).toBe(expected);
+  });
+});
+
+describe('formatTimestampDate', () => {
+  it.each([
+    { t: ENGLISH, expected: '11 Mar 2027' },
+    { t: RUSSIAN, expected: '11 марта 2027' },
+    { t: SERBIAN, expected: '11. март 2027.' },
+  ])('writes the day of a moment in the calendar words of $t.language', ({ t, expected }) => {
+    expect(formatTimestampDate(t, '2027-03-11T12:00:00Z')).toBe(expected);
   });
 });
 

@@ -1,10 +1,10 @@
-import { buildUrl, deleteResource, putBinary } from './client';
+import { buildUrl, deleteResource, putBinary, treeApiPath } from './client';
 
 const photoRevisions = new Map<number, number>();
 const revisionListeners = new Set<() => void>();
 
-export function photoUrl(personId: number): string {
-  return buildUrl(photoPath(personId), { revision: photoRevisions.get(personId) });
+export function photoUrl(treeId: number, personId: number): string {
+  return buildUrl(photoPath(treeId, personId), { revision: photoRevisions.get(personId) });
 }
 
 export function subscribeToPhotoRevisions(listener: () => void): () => void {
@@ -21,14 +21,14 @@ export function markPhotoRevised(personId: number): void {
   }
 }
 
-export async function uploadPhoto({ personId, photo }: { personId: number; photo: Blob }): Promise<void> {
-  await putBinary(photoPath(personId), photo);
+export async function uploadPhoto(treeId: number, { personId, photo }: { personId: number; photo: Blob }): Promise<void> {
+  await putBinary(photoPath(treeId, personId), photo);
 }
 
-export async function removePhoto(personId: number): Promise<void> {
-  await deleteResource(photoPath(personId));
+export async function removePhoto(treeId: number, personId: number): Promise<void> {
+  await deleteResource(photoPath(treeId, personId));
 }
 
-function photoPath(personId: number): string {
-  return `/api/people/${String(personId)}/photo/`;
+function photoPath(treeId: number, personId: number): string {
+  return treeApiPath(treeId, `people/${String(personId)}/photo/`);
 }

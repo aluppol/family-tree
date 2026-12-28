@@ -2,6 +2,14 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from family_tree.domain.errors import InvalidInput
+from family_tree.domain.identifiers import MemberId
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Member:
+    id: MemberId
+    subject: str
+    full_name: str | None
 
 
 @dataclass(frozen=True, slots=True)

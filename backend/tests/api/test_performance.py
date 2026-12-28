@@ -26,29 +26,35 @@ def ahnentafel_gedcom(people: int) -> bytes:
     return "\n".join(lines).encode("utf-8")
 
 
-def test_a_five_thousand_person_tree_imports_quickly_and_charts_everyone(administrator: APIClient) -> None:
+def test_a_five_thousand_person_tree_imports_quickly_and_charts_everyone(
+    administrator: APIClient, administrator_tree_id: int
+) -> None:
     started = time.perf_counter()
-    focus = _import_ahnentafel(administrator)
+    focus = _import_ahnentafel(administrator, administrator_tree_id)
     import_seconds = time.perf_counter() - started
-    chart = administrator.get(f"/api/people/{focus}/chart/").json()
+    chart = administrator.get(f"/api/trees/{administrator_tree_id}/people/{focus}/chart/").json()
     assert len(chart["people"]) == _people_in_the_first_ones_ancestry(PEOPLE)
     assert import_seconds < IMPORT_SECONDS_LIMIT, f"import {import_seconds:.1f} s"
 
 
 @untraced_only
-def test_the_chart_of_five_thousand_people_opens_within_a_second(administrator: APIClient) -> None:
-    focus = _import_ahnentafel(administrator)
+def test_the_chart_of_five_thousand_people_opens_within_a_second(
+    administrator: APIClient, administrator_tree_id: int
+) -> None:
+    focus = _import_ahnentafel(administrator, administrator_tree_id)
     started = time.perf_counter()
-    administrator.get(f"/api/people/{focus}/chart/")
+    administrator.get(f"/api/trees/{administrator_tree_id}/people/{focus}/chart/")
     chart_seconds = time.perf_counter() - started
     assert chart_seconds < CHART_SECONDS_LIMIT, f"chart {chart_seconds:.2f} s"
 
 
 @untraced_only
-def test_the_whole_tree_of_five_thousand_people_loads_within_a_second(administrator: APIClient) -> None:
-    _import_ahnentafel(administrator)
+def test_the_whole_tree_of_five_thousand_people_loads_within_a_second(
+    administrator: APIClient, administrator_tree_id: int
+) -> None:
+    _import_ahnentafel(administrator, administrator_tree_id)
     started = time.perf_counter()
-    response = administrator.get("/api/workspace/graph/")
+    response = administrator.get(f"/api/trees/{administrator_tree_id}/graph/")
     graph_seconds = time.perf_counter() - started
     body = response.json()
     sizes = [len(body["people"]), len(body["parent_links"]), len(body["partnerships"])]
@@ -56,10 +62,10 @@ def test_the_whole_tree_of_five_thousand_people_loads_within_a_second(administra
     assert graph_seconds < GRAPH_SECONDS_LIMIT, f"graph {graph_seconds:.2f} s"
 
 
-def _import_ahnentafel(client: APIClient) -> int:
+def _import_ahnentafel(client: APIClient, tree_id: int) -> int:
     upload = BytesIO(ahnentafel_gedcom(PEOPLE))
     upload.name = "ahnentafel.ged"
-    response = client.post("/api/gedcom/import/", {"file": upload}, format="multipart")
+    response = client.post(f"/api/trees/{tree_id}/gedcom/import/", {"file": upload}, format="multipart")
     assert (response.status_code, response.json()["people_count"]) == (201, PEOPLE), response.content
     focus: int = response.json()["home_person_id"]
     return focus

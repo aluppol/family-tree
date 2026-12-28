@@ -26,6 +26,10 @@ export function formatCalendarDate(t: Translate, date: CalendarDate): string {
   return calendarText(t, date, 'plain');
 }
 
+export function formatTimestampDate(t: Translate, timestamp: string): string {
+  return formatCalendarDate(t, localCalendarDateOf(new Date(timestamp)));
+}
+
 export function formatGenealogicalDate(t: Translate, date: GenealogicalDate): string {
   if (date.qualifier === 'between' && date.until !== null) {
     return t('dates.phrases.between', { ...variantsOf(t, 'from', date.value), ...variantsOf(t, 'to', date.until) });
@@ -71,6 +75,10 @@ function calendarText(t: Translate, date: CalendarDate, grammaticalCase: Grammat
     return t('dates.calendar.monthYear', { month, year });
   }
   return t('dates.calendar.dayMonthYear', { day: String(date.day), month, monthGenitive: monthIn(t, date.month, 'genitive'), year });
+}
+
+function localCalendarDateOf(moment: Date): CalendarDate {
+  return { year: moment.getFullYear(), month: moment.getMonth() + 1, day: moment.getDate() };
 }
 
 function monthIn(t: Translate, month: number, grammaticalCase: GrammaticalCase): string {
