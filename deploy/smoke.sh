@@ -27,10 +27,10 @@ def expect(label, actual, wanted):
 
 checks = [
     expect("health check", fetch("/healthz")[0], 200),
-    expect("app shell on a client route", b'id="root"' in fetch("/people/1")[1], True),
+    expect("app shell on a client route", b'id="root"' in fetch("/trees/1/people/1")[1], True),
     expect("api without a token", fetch("/api/me/")[0], 401),
     expect("api with a forged token", fetch("/api/me/", {"X-Forwarded-Access-Token": "a.b.c"})[0], 401),
-    expect("error body", json.loads(fetch("/api/people/")[1])["error"]["code"], "auth.unauthenticated"),
+    expect("error body", json.loads(fetch("/api/trees/")[1])["error"]["code"], "auth.unauthenticated"),
     expect("gateway paths stay with the gateway", fetch("/oauth2/start")[0], 404),
 ]
 sys.exit(0 if all(checks) else 1)
