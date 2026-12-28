@@ -4,40 +4,44 @@ from rest_framework.response import Response
 
 from family_tree.api.authentication import principal_of
 from family_tree.api.dto import (
+    FamilyTreeOverviewSerializer,
     HomePersonInputSerializer,
     TreeGraphSerializer,
     ViewerSerializer,
-    WorkspaceSerializer,
     validated,
 )
-from family_tree.api.views.base import WorkspaceApiView
+from family_tree.api.views.base import FamilyTreeApiView
 from family_tree.dependencies import container
 
 
-class ViewerView(WorkspaceApiView):
+class ViewerView(FamilyTreeApiView):
     @extend_schema(responses=ViewerSerializer, summary="The signed-in person")
     def get(self, request: Request) -> Response:
         return Response(ViewerSerializer(principal_of(request)).data)
 
 
-class WorkspaceView(WorkspaceApiView):
-    @extend_schema(responses=WorkspaceSerializer, summary="The signed-in person's family tree")
+class FamilyTreeView(FamilyTreeApiView):
+    @extend_schema(responses=FamilyTreeOverviewSerializer, summary="The signed-in person's family tree")
     def get(self, request: Request) -> Response:
-        return Response(WorkspaceSerializer(container().workspaces.overview(principal_of(request))).data)
+        return Response(
+            FamilyTreeOverviewSerializer(container().family_trees.overview(principal_of(request))).data
+        )
 
 
-class HomePersonView(WorkspaceApiView):
+class HomePersonView(FamilyTreeApiView):
     @extend_schema(
-        request=HomePersonInputSerializer, responses=WorkspaceSerializer, summary="Choose the home person"
+        request=HomePersonInputSerializer,
+        responses=FamilyTreeOverviewSerializer,
+        summary="Choose the home person",
     )
     def put(self, request: Request) -> Response:
         principal = principal_of(request)
         choice = validated(HomePersonInputSerializer, request.data)
-        container().workspaces.choose_home_person(principal, choice.person_id)
-        return Response(WorkspaceSerializer(container().workspaces.overview(principal)).data)
+        container().family_trees.choose_home_person(principal, choice.person_id)
+        return Response(FamilyTreeOverviewSerializer(container().family_trees.overview(principal)).data)
 
 
-class WorkspaceGraphView(WorkspaceApiView):
+class FamilyTreeGraphView(FamilyTreeApiView):
     @extend_schema(responses=TreeGraphSerializer, summary="The whole family tree as one graph")
     def get(self, request: Request) -> Response:
         return Response(TreeGraphSerializer(container().charts.whole_tree(principal_of(request))).data)

@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 from rest_framework.test import APIClient
 
-from family_tree.adapters.persistence.meter import PostgresWorkspaceMeter
+from family_tree.adapters.persistence.meter import PostgresFamilyTreeMeter
 from family_tree.adapters.persistence.people import DjangoPersonRepository
 from family_tree.adapters.persistence.photos import DjangoPhotoStore
 from family_tree.adapters.persistence.trees import DjangoFamilyTreeRepository
@@ -15,10 +15,10 @@ from family_tree.dependencies import container
 from family_tree.domain.allowances import GUEST_ALLOWANCE, MEMBER_ALLOWANCE
 from family_tree.domain.enums import OwnerKind, Role, Sex, UsageMeasure
 from family_tree.domain.errors import RuleViolation
+from family_tree.domain.family_trees import FamilyTree, FamilyTreeOwner, Principal
 from family_tree.domain.identifiers import PersonId
 from family_tree.domain.people import LifeEvent, PersonProfile
 from family_tree.domain.photos import MAX_PHOTO_BYTES, photo_from_bytes
-from family_tree.domain.workspaces import FamilyTree, Principal, WorkspaceOwner
 from tests.api.builders import (
     PHOTO_CONTENTS,
     add_person,
@@ -106,7 +106,7 @@ def test_a_guest_fills_the_sandbox_up_to_its_people_limit(client_for: ClientFact
     refused = visitor.post("/api/people/", profile_payload("One more"), format="json")
     assert (refused.status_code, error_code(refused), error_message(refused)) == (
         400,
-        "workspace.limit_reached",
+        "family_tree.limit_reached",
         "The demo sandbox holds at most 300 people.",
     )
     assert people_count(visitor) == PEOPLE_CEILING
@@ -163,7 +163,7 @@ def test_a_photo_that_would_overfill_the_sandbox_is_refused(
     )
     assert (refused.status_code, error_code(refused), error_message(refused)) == (
         400,
-        "workspace.limit_reached",
+        "family_tree.limit_reached",
         "The demo sandbox holds at most 2.5 MB of family data and photos.",
     )
     assert visitor.get(f"/api/people/{second}/").json()["has_photo"] is False
@@ -183,7 +183,7 @@ def test_a_sandbox_past_its_allowance_refuses_every_change_that_keeps_it_there(
     client_for: ClientFactory, change: str
 ) -> None:
     response = GROWING_CHANGES[change](overfull_sandbox(client_for, f"overfull-{change}"))
-    assert (response.status_code, error_code(response)) == (400, "workspace.limit_reached")
+    assert (response.status_code, error_code(response)) == (400, "family_tree.limit_reached")
 
 
 def test_removing_a_photo_brings_a_sandbox_back_within_its_allowance(client_for: ClientFactory) -> None:
@@ -212,7 +212,7 @@ def test_a_member_fills_the_tree_up_to_its_people_limit(member: APIClient) -> No
     refused = member.post("/api/people/", profile_payload("One more"), format="json")
     assert (refused.status_code, error_code(refused), error_message(refused)) == (
         400,
-        "workspace.limit_reached",
+        "family_tree.limit_reached",
         "A family tree here holds at most 2,000 people.",
     )
     assert people_count(member) == MEMBER_PEOPLE_CEILING
@@ -252,7 +252,7 @@ def test_a_photo_that_would_overfill_a_member_tree_is_refused(
     )
     assert (refused.status_code, error_code(refused), error_message(refused)) == (
         400,
-        "workspace.limit_reached",
+        "family_tree.limit_reached",
         "A family tree here holds at most 200 MB of family data and photos.",
     )
     assert photographer.get(f"/api/people/{newcomer}/").json()["has_photo"] is False
@@ -296,18 +296,18 @@ def test_two_writers_racing_for_the_last_room_cannot_both_commit(client_for: Cli
 
 
 def measured(tree: FamilyTree, measure: UsageMeasure) -> int:
-    return PostgresWorkspaceMeter(DATABASE).usage(tree.id, measure)
+    return PostgresFamilyTreeMeter(DATABASE).usage(tree.id, measure)
 
 
 def store_photo_checking_room(tree: FamilyTree, person_id: int) -> None:
-    container().workspaces.lock(tree)
+    container().family_trees.lock(tree)
     photo = photo_from_bytes(random_jpeg(LARGE_PHOTO_BYTES))
     DjangoPhotoStore(DATABASE).save(tree.id, PersonId(person_id), photo)
-    container().workspaces.ensure_within_allowance(RACING_GUEST, tree)
+    container().family_trees.ensure_within_allowance(RACING_GUEST, tree)
 
 
 def member_tree(subject: str) -> FamilyTree:
-    tree = DjangoFamilyTreeRepository(DATABASE).find_by_owner(WorkspaceOwner(OwnerKind.MEMBER, subject))
+    tree = DjangoFamilyTreeRepository(DATABASE).find_by_owner(FamilyTreeOwner(OwnerKind.MEMBER, subject))
     assert tree is not None
     return tree
 

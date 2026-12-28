@@ -122,7 +122,7 @@ export const sr: Catalogue<SerbianPlural> = {
       out_of_range: 'Вредност је ван дозвољеног опсега.',
       too_long: 'Текст је предугачак.',
     },
-    workspace: {
+    family_tree: {
       exists: 'Ово стабло већ постоји.',
       limit_reached: 'Достигнуто је ограничење величине овог стабла.',
       not_found: 'Ваше стабло је ресетовано или још није спремно — освежите страницу.',

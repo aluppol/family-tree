@@ -12,9 +12,9 @@ DEMO_PEOPLE = 114
 
 def test_a_guest_gets_a_sandbox_with_the_demo_family(client_for: ClientFactory) -> None:
     visitor = guest(client_for, "visit-1")
-    workspace = visitor.get("/api/workspace/").json()
-    home = visitor.get(f"/api/people/{workspace['home_person_id']}/").json()
-    assert (workspace["is_sandbox"], workspace["people_count"]) == (True, DEMO_PEOPLE)
+    family_tree_overview = visitor.get("/api/workspace/").json()
+    home = visitor.get(f"/api/people/{family_tree_overview['home_person_id']}/").json()
+    assert (family_tree_overview["is_sandbox"], family_tree_overview["people_count"]) == (True, DEMO_PEOPLE)
     home_facts = (home["given_names"], home["surname"], len(home["children"]))
     assert home_facts == ("Nicholas Alexandrovich", "Romanov", 5)
     assert visitor.get("/api/me/").json()["is_guest"] is True
@@ -30,7 +30,7 @@ def test_every_guest_session_has_its_own_sandbox(client_for: ClientFactory) -> N
 def test_old_sandboxes_make_room_for_new_guests(
     client_for: ClientFactory, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr("family_tree.domain.services.workspaces.MAX_GUEST_WORKSPACES", 2)
+    monkeypatch.setattr("family_tree.domain.services.family_trees.MAX_SANDBOXES", 2)
     for session in ("visit-1", "visit-2", "visit-3"):
         guest(client_for, session).get("/api/me/")
     output = StringIO()

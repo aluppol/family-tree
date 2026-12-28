@@ -1,5 +1,6 @@
 from collections.abc import Mapping, Sequence
 
+from family_tree.domain.family_trees import Principal
 from family_tree.domain.identifiers import PersonId, TreeId
 from family_tree.domain.kinship_rules import FamilyBirths, ensure_birth_fits_family, ensure_profile_plausible
 from family_tree.domain.people import Person, PersonProfile
@@ -19,8 +20,7 @@ from family_tree.domain.read_models import (
     PersonSummary,
 )
 from family_tree.domain.relationships import ParentLink, Partnership
-from family_tree.domain.services.workspaces import WorkspaceService
-from family_tree.domain.workspaces import Principal
+from family_tree.domain.services.family_trees import FamilyTreeService
 
 
 class PeopleService:
@@ -28,24 +28,24 @@ class PeopleService:
         self,
         *,
         unit_of_work: UnitOfWork,
-        workspaces: WorkspaceService,
+        family_tree_service: FamilyTreeService,
         people: PersonRepository,
         parent_links: ParentLinkRepository,
         partnerships: PartnershipRepository,
         photos: PhotoStore,
     ) -> None:
         self._unit_of_work = unit_of_work
-        self._workspaces = workspaces
+        self._family_tree_service = family_tree_service
         self._people = people
         self._parent_links = parent_links
         self._partnerships = partnerships
         self._photos = photos
 
     def search(self, principal: Principal, query: PeopleQuery) -> PeoplePage:
-        return self._people.search(self._workspaces.tree_of(principal).id, query)
+        return self._people.search(self._family_tree_service.tree_of(principal).id, query)
 
     def dossier(self, principal: Principal, person_id: PersonId) -> PersonDossier:
-        tree_id = self._workspaces.tree_of(principal).id
+        tree_id = self._family_tree_service.tree_of(principal).id
         person = self._people.get(tree_id, person_id)
         parents = self._parent_links.parents_of(tree_id, person_id)
         children = self._parent_links.children_of(tree_id, person_id)
@@ -62,31 +62,31 @@ class PeopleService:
 
     def create(self, principal: Principal, profile: PersonProfile) -> Person:
         ensure_profile_plausible(profile)
-        tree = self._workspaces.tree_of(principal)
+        tree = self._family_tree_service.tree_of(principal)
         with self._unit_of_work:
-            self._workspaces.lock(tree)
+            self._family_tree_service.lock(tree)
             person = self._people.add(tree.id, profile)
-            self._workspaces.ensure_within_allowance(principal, tree)
+            self._family_tree_service.ensure_within_allowance(principal, tree)
             self._unit_of_work.commit()
         return person
 
     def update(self, principal: Principal, person_id: PersonId, profile: PersonProfile) -> Person:
         ensure_profile_plausible(profile)
-        tree = self._workspaces.tree_of(principal)
+        tree = self._family_tree_service.tree_of(principal)
         with self._unit_of_work:
-            self._workspaces.lock(tree)
+            self._family_tree_service.lock(tree)
             self._people.get(tree.id, person_id)
             ensure_birth_fits_family(profile.birth_date(), self._family_births(tree.id, person_id))
             person = Person(id=person_id, tree_id=tree.id, profile=profile)
             self._people.update(person)
-            self._workspaces.ensure_within_allowance(principal, tree)
+            self._family_tree_service.ensure_within_allowance(principal, tree)
             self._unit_of_work.commit()
         return person
 
     def delete(self, principal: Principal, person_id: PersonId) -> None:
-        tree = self._workspaces.tree_of(principal)
+        tree = self._family_tree_service.tree_of(principal)
         with self._unit_of_work:
-            self._workspaces.lock(tree)
+            self._family_tree_service.lock(tree)
             self._people.get(tree.id, person_id)
             self._people.delete(tree.id, person_id)
             self._unit_of_work.commit()

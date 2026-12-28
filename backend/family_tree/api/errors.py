@@ -8,13 +8,13 @@ from rest_framework.response import Response
 from family_tree.domain.errors import (
     AccessDenied,
     DomainError,
+    FamilyTreeAlreadyExists,
     IdentityUnavailable,
     InvalidInput,
     NotFound,
     RuleViolation,
     ServiceBusy,
     Unauthenticated,
-    WorkspaceAlreadyExists,
 )
 
 AUTHENTICATION_CHALLENGE = 'Bearer realm="family-tree"'
@@ -28,7 +28,7 @@ STATUS_BY_DOMAIN_ERROR: Mapping[type[DomainError], int] = {
     Unauthenticated: status.HTTP_401_UNAUTHORIZED,
     IdentityUnavailable: status.HTTP_503_SERVICE_UNAVAILABLE,
     ServiceBusy: status.HTTP_503_SERVICE_UNAVAILABLE,
-    WorkspaceAlreadyExists: status.HTTP_409_CONFLICT,
+    FamilyTreeAlreadyExists: status.HTTP_409_CONFLICT,
 }
 
 FRAMEWORK_ERRORS: Sequence[tuple[type[exceptions.APIException], str, str]] = (

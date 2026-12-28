@@ -1,13 +1,13 @@
 import { type ReactElement, useRef } from 'react';
 import { Outlet, ScrollRestoration, useLocation, useNavigation } from 'react-router';
-import { useViewer, useWorkspace } from '../workspace/workspaceQueries';
+import { useFamilyTreeOverview, useViewer } from '../family-tree/familyTreeQueries';
 import { ShellView } from './ShellView';
 import { useFocusOnNavigation } from './useFocusOnNavigation';
 import { useMobileMenu } from './useMobileMenu';
 
 export function AppLayout(): ReactElement {
   const viewer = useViewer();
-  const workspace = useWorkspace();
+  const familyTreeOverview = useFamilyTreeOverview();
   const { pathname } = useLocation();
   const { menu, menuButtonRef } = useMobileMenu(pathname);
   const mainRef = useRef<HTMLElement>(null);
@@ -16,7 +16,7 @@ export function AppLayout(): ReactElement {
   return (
     <ShellView
       viewerName={viewer.data?.display_name ?? null}
-      isSandbox={workspace.data?.is_sandbox ?? false}
+      isSandbox={familyTreeOverview.data?.is_sandbox ?? false}
       menu={menu}
       menuButtonRef={menuButtonRef}
       mainRef={mainRef}

@@ -8,7 +8,7 @@ import jwt
 
 from family_tree.domain.enums import Role
 from family_tree.domain.errors import IdentityUnavailable, Unauthenticated
-from family_tree.domain.workspaces import Principal
+from family_tree.domain.family_trees import Principal
 
 ALLOWED_ALGORITHMS = ["RS256", "PS256", "ES256"]
 REQUIRED_CLAIMS = ["exp", "iat", "iss", "aud", "sub"]

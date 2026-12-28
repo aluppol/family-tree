@@ -11,8 +11,8 @@ from family_tree.adapters.persistence.people import DjangoPersonRepository
 from family_tree.dependencies import container
 from family_tree.domain.allowances import GUEST_ALLOWANCE
 from family_tree.domain.enums import UsageMeasure
+from family_tree.domain.family_trees import FamilyTree
 from family_tree.domain.identifiers import PersonId
-from family_tree.domain.workspaces import FamilyTree
 from tests.api.builders import (
     add_person,
     error_code,
@@ -108,7 +108,7 @@ EVERY_CHANGE: dict[str, Callable[[Sandbox], Any]] = {
 def test_every_change_waits_for_a_change_already_in_progress(client_for: ClientFactory, change: str) -> None:
     sandbox = prepared_sandbox(client_for)
     with ThreadPoolExecutor(max_workers=1) as requests:
-        with held_open(lambda: container().workspaces.lock(sandbox.tree)):
+        with held_open(lambda: container().family_trees.lock(sandbox.tree)):
             pending = requests.submit(run_and_close, lambda: EVERY_CHANGE[change](sandbox))
             assert not wait([pending], timeout=STILL_WAITING_SECONDS).done
             assert rows_of_tree_are_free(sandbox.tree) is True
@@ -136,12 +136,15 @@ def test_a_file_too_large_for_the_room_left_is_refused_without_waiting_for_the_t
 ) -> None:
     visitor, tree = open_sandbox(client_for, "crowded")
     room = GUEST_ALLOWANCE.ceilings[UsageMeasure.PEOPLE] - people_count(visitor)
-    with ThreadPoolExecutor(max_workers=1) as requests, held_open(lambda: container().workspaces.lock(tree)):
+    with (
+        ThreadPoolExecutor(max_workers=1) as requests,
+        held_open(lambda: container().family_trees.lock(tree)),
+    ):
         pending = requests.submit(
             run_and_close, lambda: upload(visitor, "/api/gedcom/import/", visitors_gedcom(room + 1))
         )
         response = pending.result(timeout=WAIT_SECONDS / 2)
-    assert (response.status_code, error_code(response)) == (400, "workspace.limit_reached")
+    assert (response.status_code, error_code(response)) == (400, "family_tree.limit_reached")
 
 
 def prepared_sandbox(client_for: ClientFactory) -> Sandbox:
@@ -170,5 +173,5 @@ def rows_of_tree_are_free(tree: FamilyTree) -> bool:
 
 
 def delete_while_locked(tree: FamilyTree, person_id: int) -> None:
-    container().workspaces.lock(tree)
+    container().family_trees.lock(tree)
     DjangoPersonRepository(DATABASE).delete(tree.id, PersonId(person_id))

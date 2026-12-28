@@ -16,14 +16,14 @@ from family_tree.api.dto import (
     PersonSerializer,
     validated,
 )
-from family_tree.api.views.base import WorkspaceApiView
+from family_tree.api.views.base import FamilyTreeApiView
 from family_tree.dependencies import container
+from family_tree.domain.family_trees import Principal
 from family_tree.domain.identifiers import ParentLinkId, PartnershipId, PersonId
 from family_tree.domain.people import Person
-from family_tree.domain.workspaces import Principal
 
 
-class ParentLinksView(WorkspaceApiView):
+class ParentLinksView(FamilyTreeApiView):
     @extend_schema(
         request=ParentLinkInputSerializer, responses={201: ParentLinkSerializer}, summary="Link a parent"
     )
@@ -34,7 +34,7 @@ class ParentLinksView(WorkspaceApiView):
         return Response(ParentLinkSerializer(link).data, status=status.HTTP_201_CREATED)
 
 
-class ParentLinkView(WorkspaceApiView):
+class ParentLinkView(FamilyTreeApiView):
     @extend_schema(
         request=ParentLinkKindInputSerializer, responses=ParentLinkSerializer, summary="Change link kind"
     )
@@ -49,7 +49,7 @@ class ParentLinkView(WorkspaceApiView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-class PartnershipsView(WorkspaceApiView):
+class PartnershipsView(FamilyTreeApiView):
     @extend_schema(
         request=PartnershipInputSerializer, responses={201: PartnershipSerializer}, summary="Add partners"
     )
@@ -59,7 +59,7 @@ class PartnershipsView(WorkspaceApiView):
         return Response(PartnershipSerializer(partnership).data, status=status.HTTP_201_CREATED)
 
 
-class PartnershipView(WorkspaceApiView):
+class PartnershipView(FamilyTreeApiView):
     @extend_schema(
         request=PartnershipTermsInputSerializer, responses=PartnershipSerializer, summary="Change terms"
     )
@@ -76,7 +76,7 @@ class PartnershipView(WorkspaceApiView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-class PersonParentsView(WorkspaceApiView):
+class PersonParentsView(FamilyTreeApiView):
     @extend_schema(
         request=NewPersonLinkInputSerializer,
         responses={201: PersonSerializer},
@@ -89,7 +89,7 @@ class PersonParentsView(WorkspaceApiView):
         return _created_person_response(principal, parent)
 
 
-class PersonChildrenView(WorkspaceApiView):
+class PersonChildrenView(FamilyTreeApiView):
     @extend_schema(
         request=NewPersonLinkInputSerializer,
         responses={201: PersonSerializer},
@@ -102,7 +102,7 @@ class PersonChildrenView(WorkspaceApiView):
         return _created_person_response(principal, child)
 
 
-class PersonSpousesView(WorkspaceApiView):
+class PersonSpousesView(FamilyTreeApiView):
     @extend_schema(
         request=NewPersonPartnershipInputSerializer,
         responses={201: PersonSerializer},

@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor, wait
 import pytest
 from django.db import DatabaseError, connections, transaction
 
-from family_tree.adapters.persistence.meter import PostgresWorkspaceMeter
+from family_tree.adapters.persistence.meter import PostgresFamilyTreeMeter
 from family_tree.adapters.persistence.people import DjangoPersonRepository
 from family_tree.adapters.persistence.photos import DjangoPhotoStore
 from family_tree.adapters.persistence.relationships import (
@@ -24,12 +24,12 @@ from family_tree.domain.enums import (
     UsageMeasure,
 )
 from family_tree.domain.errors import NotFound
+from family_tree.domain.family_trees import FamilyTreeOwner
 from family_tree.domain.identifiers import PersonId, TreeId
 from family_tree.domain.people import MAX_NAME_LENGTH, MAX_PLACE_LENGTH, LifeEvent, Person, PersonProfile
 from family_tree.domain.photos import photo_from_bytes
 from family_tree.domain.relationships import PartnershipTerms
-from family_tree.domain.services.workspaces import MAX_GUEST_WORKSPACES
-from family_tree.domain.workspaces import WorkspaceOwner
+from family_tree.domain.services.family_trees import MAX_SANDBOXES
 from tests.api.builders import PHOTO_CONTENTS, random_jpeg
 from tests.concurrency import STILL_WAITING_SECONDS, WAIT_SECONDS, held_open, run_and_commit
 
@@ -99,7 +99,7 @@ def test_locking_does_not_wait_for_another_writer_checking_its_rows_belong_to_th
 def test_locking_a_tree_that_was_removed_answers_not_found() -> None:
     trees = DjangoFamilyTreeRepository(DATABASE)
     tree = new_tree("removed")
-    trees.delete_guest_workspaces()
+    trees.delete_sandboxes_with_everything_in_them()
     with pytest.raises(NotFound, match="reload the page"):
         trees.lock(tree)
 
@@ -110,7 +110,7 @@ def test_making_room_for_new_guests_skips_a_sandbox_that_is_being_changed() -> N
     busy, idle = new_tree("busy"), new_tree("idle")
     with held_open(lambda: trees.lock(busy)), transaction.atomic(using=DATABASE):
         set_lock_timeout()
-        trees.delete_oldest_guest_workspaces(keep=0)
+        trees.delete_oldest_sandboxes_with_everything_in_them(keep=0)
     assert [can_lock_promptly(tree) for tree in (busy, idle)] == [True, False]
 
 
@@ -119,11 +119,11 @@ def test_the_nightly_reset_waits_for_a_change_in_progress_and_removes_it_too() -
     trees, tree = DjangoFamilyTreeRepository(DATABASE), new_tree("changing")
     with ThreadPoolExecutor(max_workers=1) as resets:
         with held_open(lambda: lock_and_add_a_person(tree)):
-            reset = resets.submit(run_and_commit, trees.delete_guest_workspaces)
+            reset = resets.submit(run_and_commit, trees.delete_sandboxes_with_everything_in_them)
             assert not wait([reset], timeout=STILL_WAITING_SECONDS).done
         reset.result(timeout=WAIT_SECONDS)
     assert (
-        trees.find_by_owner(WorkspaceOwner(OwnerKind.GUEST, "changing")),
+        trees.find_by_owner(FamilyTreeOwner(OwnerKind.GUEST, "changing")),
         usage(tree, UsageMeasure.PEOPLE),
     ) == (
         None,
@@ -147,7 +147,7 @@ def test_five_hundred_sandboxes_filled_to_every_limit_stay_within_the_disk_budge
         peak(UsageMeasure.RELATIONSHIPS),
         pytest.approx(peak(UsageMeasure.STORED_BYTES), abs=PHOTO_SIZE_OVERHEAD),
     ]
-    assert MAX_GUEST_WORKSPACES * (disk_bytes() - empty) <= GUEST_DISK_BUDGET
+    assert MAX_SANDBOXES * (disk_bytes() - empty) <= GUEST_DISK_BUDGET
 
 
 def profile(biography: str = "") -> PersonProfile:
@@ -186,11 +186,11 @@ def peak(measure: UsageMeasure) -> int:
 
 
 def new_tree(key: str) -> TreeId:
-    return DjangoFamilyTreeRepository(DATABASE).add(WorkspaceOwner(OwnerKind.GUEST, key)).id
+    return DjangoFamilyTreeRepository(DATABASE).add(FamilyTreeOwner(OwnerKind.GUEST, key)).id
 
 
 def usage(tree_id: TreeId, measure: UsageMeasure) -> int:
-    return PostgresWorkspaceMeter(DATABASE).usage(tree_id, measure)
+    return PostgresFamilyTreeMeter(DATABASE).usage(tree_id, measure)
 
 
 def lock_and_add_a_person(tree_id: TreeId) -> None:

@@ -4,11 +4,11 @@ from family_tree.domain.allowances import (
     ADMINISTRATOR_ALLOWANCE,
     GUEST_ALLOWANCE,
     MEMBER_ALLOWANCE,
-    WorkspaceAllowance,
+    FamilyTreeAllowance,
 )
 from family_tree.domain.enums import OwnerKind, Role
 from family_tree.domain.errors import AccessDenied
-from family_tree.domain.workspaces import Principal, WorkspaceOwner, allowance_of, workspace_owner_of
+from family_tree.domain.family_trees import FamilyTreeOwner, Principal, allowance_of, family_tree_owner_of
 
 
 def principal(roles: frozenset[Role], session_id: str | None = "session-1") -> Principal:
@@ -20,22 +20,22 @@ def principal(roles: frozenset[Role], session_id: str | None = "session-1") -> P
 @pytest.mark.parametrize(
     ("roles", "session_id", "owner"),
     [
-        (frozenset({Role.USER}), "session-1", WorkspaceOwner(OwnerKind.MEMBER, "subject-1")),
-        (frozenset({Role.ADMIN}), None, WorkspaceOwner(OwnerKind.MEMBER, "subject-1")),
-        (frozenset({Role.USER, Role.GUEST}), "session-1", WorkspaceOwner(OwnerKind.MEMBER, "subject-1")),
-        (frozenset({Role.GUEST}), "session-1", WorkspaceOwner(OwnerKind.GUEST, "session-1")),
-        (frozenset({Role.GUEST}), None, WorkspaceOwner(OwnerKind.GUEST, "subject-1")),
+        (frozenset({Role.USER}), "session-1", FamilyTreeOwner(OwnerKind.MEMBER, "subject-1")),
+        (frozenset({Role.ADMIN}), None, FamilyTreeOwner(OwnerKind.MEMBER, "subject-1")),
+        (frozenset({Role.USER, Role.GUEST}), "session-1", FamilyTreeOwner(OwnerKind.MEMBER, "subject-1")),
+        (frozenset({Role.GUEST}), "session-1", FamilyTreeOwner(OwnerKind.GUEST, "session-1")),
+        (frozenset({Role.GUEST}), None, FamilyTreeOwner(OwnerKind.GUEST, "subject-1")),
     ],
 )
-def test_each_principal_owns_one_workspace(
-    roles: frozenset[Role], session_id: str | None, owner: WorkspaceOwner
+def test_each_principal_owns_one_family_tree(
+    roles: frozenset[Role], session_id: str | None, owner: FamilyTreeOwner
 ) -> None:
-    assert workspace_owner_of(principal(roles, session_id)) == owner
+    assert family_tree_owner_of(principal(roles, session_id)) == owner
 
 
-def test_a_principal_without_a_role_has_no_workspace() -> None:
+def test_a_principal_without_a_role_has_no_family_tree() -> None:
     with pytest.raises(AccessDenied):
-        workspace_owner_of(principal(frozenset()))
+        family_tree_owner_of(principal(frozenset()))
 
 
 @pytest.mark.parametrize(
@@ -50,7 +50,7 @@ def test_a_principal_without_a_role_has_no_workspace() -> None:
     ],
 )
 def test_each_principal_is_held_to_the_allowance_of_its_role(
-    roles: frozenset[Role], allowance: WorkspaceAllowance
+    roles: frozenset[Role], allowance: FamilyTreeAllowance
 ) -> None:
     assert allowance_of(principal(roles)) is allowance
 

@@ -138,7 +138,7 @@ export interface TreeGraph {
   partnerships: Partnership[];
 }
 
-export interface Workspace {
+export interface FamilyTreeOverview {
   home_person_id: number | null;
   people_count: number;
   is_sandbox: boolean;

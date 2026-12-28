@@ -206,5 +206,5 @@ def test_a_full_sandbox_refuses_a_new_relative_and_keeps_nothing(
     response = post_new_relative(
         visitor, home, relatives, new_relative(relatives, profile_payload("One more"))
     )
-    assert (response.status_code, error_code(response)) == (400, "workspace.limit_reached")
+    assert (response.status_code, error_code(response)) == (400, "family_tree.limit_reached")
     assert (people_count(visitor), visitor.get(f"/api/people/{home}/").json()) == (PEOPLE_CEILING, before)

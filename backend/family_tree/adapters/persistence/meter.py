@@ -23,7 +23,7 @@ SELECT (SELECT coalesce(sum(pg_column_size(person.*)), 0) FROM person WHERE tree
 )
 
 
-class PostgresWorkspaceMeter:
+class PostgresFamilyTreeMeter:
     def __init__(self, database_alias: str) -> None:
         self._database = database_alias
 

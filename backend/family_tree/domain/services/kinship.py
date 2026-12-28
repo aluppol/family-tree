@@ -1,6 +1,7 @@
 from dataclasses import replace
 
 from family_tree.domain.enums import ParentLinkKind
+from family_tree.domain.family_trees import Principal
 from family_tree.domain.identifiers import ParentLinkId, PartnershipId, PersonId, TreeId
 from family_tree.domain.kinship_rules import (
     ParentLinkProposal,
@@ -26,8 +27,7 @@ from family_tree.domain.relationships import (
     PartnershipDraft,
     PartnershipTerms,
 )
-from family_tree.domain.services.workspaces import WorkspaceService
-from family_tree.domain.workspaces import Principal
+from family_tree.domain.services.family_trees import FamilyTreeService
 
 
 class KinshipService:
@@ -35,132 +35,132 @@ class KinshipService:
         self,
         *,
         unit_of_work: UnitOfWork,
-        workspaces: WorkspaceService,
+        family_tree_service: FamilyTreeService,
         people: PersonRepository,
         parent_links: ParentLinkRepository,
         partnerships: PartnershipRepository,
         graph: KinshipGraph,
     ) -> None:
         self._unit_of_work = unit_of_work
-        self._workspaces = workspaces
+        self._family_tree_service = family_tree_service
         self._people = people
         self._parent_links = parent_links
         self._partnerships = partnerships
         self._graph = graph
 
     def link_parent(self, principal: Principal, draft: ParentLinkDraft) -> ParentLink:
-        tree = self._workspaces.tree_of(principal)
+        tree = self._family_tree_service.tree_of(principal)
         with self._unit_of_work:
-            self._workspaces.lock(tree)
+            self._family_tree_service.lock(tree)
             ensure_parent_link_allowed(self._new_link_proposal(tree.id, draft))
             link = self._parent_links.add(tree.id, draft.parent_id, draft.child_id, draft.kind)
-            self._workspaces.ensure_within_allowance(principal, tree)
+            self._family_tree_service.ensure_within_allowance(principal, tree)
             self._unit_of_work.commit()
         return link
 
     def change_parent_link_kind(
         self, principal: Principal, link_id: ParentLinkId, kind: ParentLinkKind
     ) -> ParentLink:
-        tree = self._workspaces.tree_of(principal)
+        tree = self._family_tree_service.tree_of(principal)
         with self._unit_of_work:
-            self._workspaces.lock(tree)
+            self._family_tree_service.lock(tree)
             changed = replace(self._parent_links.get(tree.id, link_id), kind=kind)
             ensure_parent_link_allowed(self._kind_change_proposal(tree.id, changed))
             self._parent_links.change_kind(changed)
-            self._workspaces.ensure_within_allowance(principal, tree)
+            self._family_tree_service.ensure_within_allowance(principal, tree)
             self._unit_of_work.commit()
         return changed
 
     def unlink_parent(self, principal: Principal, link_id: ParentLinkId) -> None:
-        tree = self._workspaces.tree_of(principal)
+        tree = self._family_tree_service.tree_of(principal)
         with self._unit_of_work:
-            self._workspaces.lock(tree)
+            self._family_tree_service.lock(tree)
             self._parent_links.get(tree.id, link_id)
             self._parent_links.delete(tree.id, link_id)
             self._unit_of_work.commit()
 
     def add_partnership(self, principal: Principal, draft: PartnershipDraft) -> Partnership:
-        tree = self._workspaces.tree_of(principal)
+        tree = self._family_tree_service.tree_of(principal)
         partner_ids = (draft.first_partner_id, draft.second_partner_id)
         with self._unit_of_work:
-            self._workspaces.lock(tree)
+            self._family_tree_service.lock(tree)
             ensure_partnership_allowed(partner_ids, draft.terms)
             self._people.get(tree.id, draft.first_partner_id)
             self._people.get(tree.id, draft.second_partner_id)
             partnership = self._partnerships.add(tree.id, partner_ids, draft.terms)
-            self._workspaces.ensure_within_allowance(principal, tree)
+            self._family_tree_service.ensure_within_allowance(principal, tree)
             self._unit_of_work.commit()
         return partnership
 
     def change_partnership_terms(
         self, principal: Principal, partnership_id: PartnershipId, terms: PartnershipTerms
     ) -> Partnership:
-        tree = self._workspaces.tree_of(principal)
+        tree = self._family_tree_service.tree_of(principal)
         with self._unit_of_work:
-            self._workspaces.lock(tree)
+            self._family_tree_service.lock(tree)
             changed = replace(self._partnerships.get(tree.id, partnership_id), terms=terms)
             ensure_partnership_allowed((changed.first_partner_id, changed.second_partner_id), terms)
             self._partnerships.update_terms(changed)
-            self._workspaces.ensure_within_allowance(principal, tree)
+            self._family_tree_service.ensure_within_allowance(principal, tree)
             self._unit_of_work.commit()
         return changed
 
     def remove_partnership(self, principal: Principal, partnership_id: PartnershipId) -> None:
-        tree = self._workspaces.tree_of(principal)
+        tree = self._family_tree_service.tree_of(principal)
         with self._unit_of_work:
-            self._workspaces.lock(tree)
+            self._family_tree_service.lock(tree)
             self._partnerships.get(tree.id, partnership_id)
             self._partnerships.delete(tree.id, partnership_id)
             self._unit_of_work.commit()
 
     def add_new_parent(self, principal: Principal, child_id: PersonId, draft: NewPersonLinkDraft) -> Person:
-        tree = self._workspaces.tree_of(principal)
+        tree = self._family_tree_service.tree_of(principal)
         with self._unit_of_work:
-            self._workspaces.lock(tree)
+            self._family_tree_service.lock(tree)
             parent = self._add_relative_of(tree.id, child_id, draft.profile)
             link = ParentLinkDraft(parent_id=parent.id, child_id=child_id, kind=draft.kind)
             self._add_allowed_parent_link(tree.id, link)
-            self._workspaces.ensure_within_allowance(principal, tree)
+            self._family_tree_service.ensure_within_allowance(principal, tree)
             self._unit_of_work.commit()
         return parent
 
     def add_new_child(self, principal: Principal, parent_id: PersonId, draft: NewPersonLinkDraft) -> Person:
-        tree = self._workspaces.tree_of(principal)
+        tree = self._family_tree_service.tree_of(principal)
         with self._unit_of_work:
-            self._workspaces.lock(tree)
+            self._family_tree_service.lock(tree)
             child = self._add_relative_of(tree.id, parent_id, draft.profile)
             link = ParentLinkDraft(parent_id=parent_id, child_id=child.id, kind=draft.kind)
             self._add_allowed_parent_link(tree.id, link)
-            self._workspaces.ensure_within_allowance(principal, tree)
+            self._family_tree_service.ensure_within_allowance(principal, tree)
             self._unit_of_work.commit()
         return child
 
     def add_new_partner(
         self, principal: Principal, person_id: PersonId, draft: NewPersonPartnershipDraft
     ) -> Person:
-        tree = self._workspaces.tree_of(principal)
+        tree = self._family_tree_service.tree_of(principal)
         with self._unit_of_work:
-            self._workspaces.lock(tree)
+            self._family_tree_service.lock(tree)
             partner = self._add_relative_of(tree.id, person_id, draft.profile)
             partner_ids = (person_id, partner.id)
             ensure_partnership_allowed(partner_ids, draft.terms)
             self._partnerships.add(tree.id, partner_ids, draft.terms)
-            self._workspaces.ensure_within_allowance(principal, tree)
+            self._family_tree_service.ensure_within_allowance(principal, tree)
             self._unit_of_work.commit()
         return partner
 
     def parent_candidates(self, principal: Principal, child_id: PersonId, text: str) -> list[PersonSummary]:
-        tree_id = self._workspaces.tree_of(principal).id
+        tree_id = self._family_tree_service.tree_of(principal).id
         self._people.get(tree_id, child_id)
         return self._graph.parent_candidates(tree_id, child_id, text)
 
     def child_candidates(self, principal: Principal, parent_id: PersonId, text: str) -> list[PersonSummary]:
-        tree_id = self._workspaces.tree_of(principal).id
+        tree_id = self._family_tree_service.tree_of(principal).id
         self._people.get(tree_id, parent_id)
         return self._graph.child_candidates(tree_id, parent_id, text)
 
     def partner_candidates(self, principal: Principal, person_id: PersonId, text: str) -> list[PersonSummary]:
-        tree_id = self._workspaces.tree_of(principal).id
+        tree_id = self._family_tree_service.tree_of(principal).id
         self._people.get(tree_id, person_id)
         return self._graph.partner_candidates(tree_id, person_id, text)
 

@@ -17,12 +17,12 @@ QUANTITY_PHRASES: Mapping[UsageMeasure, Callable[[int], str]] = MappingProxyType
     }
 )
 
-type WorkspaceUsage = Mapping[UsageMeasure, int]
+type FamilyTreeUsage = Mapping[UsageMeasure, int]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class WorkspaceAllowance:
-    workspace_phrase: str
+class FamilyTreeAllowance:
+    family_tree_phrase: str
     ceilings: Mapping[UsageMeasure, int]
     largest_upload_bytes: int
     most_upload_lines: int
@@ -36,8 +36,8 @@ class WorkspaceAllowance:
         )
 
 
-MEMBER_ALLOWANCE = WorkspaceAllowance(
-    workspace_phrase="A family tree here",
+MEMBER_ALLOWANCE = FamilyTreeAllowance(
+    family_tree_phrase="A family tree here",
     ceilings=MappingProxyType(
         {
             UsageMeasure.PEOPLE: 2_000,
@@ -48,14 +48,14 @@ MEMBER_ALLOWANCE = WorkspaceAllowance(
     largest_upload_bytes=20 * MEGABYTE,
     most_upload_lines=200_000,
 )
-ADMINISTRATOR_ALLOWANCE = WorkspaceAllowance(
-    workspace_phrase="A family tree here",
+ADMINISTRATOR_ALLOWANCE = FamilyTreeAllowance(
+    family_tree_phrase="A family tree here",
     ceilings=MappingProxyType({UsageMeasure.PEOPLE: 50_000}),
     largest_upload_bytes=20 * MEGABYTE,
     most_upload_lines=500_000,
 )
-GUEST_ALLOWANCE = WorkspaceAllowance(
-    workspace_phrase="The demo sandbox",
+GUEST_ALLOWANCE = FamilyTreeAllowance(
+    family_tree_phrase="The demo sandbox",
     ceilings=MappingProxyType(
         {
             UsageMeasure.PEOPLE: 300,
@@ -66,12 +66,12 @@ GUEST_ALLOWANCE = WorkspaceAllowance(
     largest_upload_bytes=2 * MEGABYTE,
     most_upload_lines=50_000,
 )
-ALLOWANCES: Mapping[OwnerKind, WorkspaceAllowance] = MappingProxyType(
+ALLOWANCES: Mapping[OwnerKind, FamilyTreeAllowance] = MappingProxyType(
     {OwnerKind.MEMBER: MEMBER_ALLOWANCE, OwnerKind.GUEST: GUEST_ALLOWANCE}
 )
 
 
-def usage_of_document(document: InterchangeDocument) -> WorkspaceUsage:
+def usage_of_document(document: InterchangeDocument) -> FamilyTreeUsage:
     photos = (person.photo for person in document.people if person.photo is not None)
     return {
         UsageMeasure.PEOPLE: len(document.people),
@@ -80,28 +80,30 @@ def usage_of_document(document: InterchangeDocument) -> WorkspaceUsage:
     }
 
 
-def usage_with(usage: WorkspaceUsage, addition: WorkspaceUsage) -> WorkspaceUsage:
+def usage_with(usage: FamilyTreeUsage, addition: FamilyTreeUsage) -> FamilyTreeUsage:
     return {measure: amount + addition[measure] for measure, amount in usage.items()}
 
 
-def ensure_usage_allowed(allowance: WorkspaceAllowance, usage: WorkspaceUsage) -> None:
+def ensure_usage_allowed(allowance: FamilyTreeAllowance, usage: FamilyTreeUsage) -> None:
     violation = find_usage_violation(allowance, usage)
     if violation is not None:
         raise violation
 
 
-def find_usage_violation(allowance: WorkspaceAllowance, usage: WorkspaceUsage) -> RuleViolation | None:
+def find_usage_violation(allowance: FamilyTreeAllowance, usage: FamilyTreeUsage) -> RuleViolation | None:
     exceeded = (measure for measure, ceiling in allowance.ceilings.items() if usage[measure] > ceiling)
     measure = next(exceeded, None)
     return None if measure is None else _limit_reached(allowance, measure)
 
 
-def ensure_upload_allowed(allowance: WorkspaceAllowance, upload_bytes: int) -> None:
+def ensure_upload_allowed(allowance: FamilyTreeAllowance, upload_bytes: int) -> None:
     if upload_bytes > allowance.largest_upload_bytes:
         largest = f"{allowance.largest_upload_bytes / MEGABYTE:g} MB"
         raise InvalidInput("gedcom.too_large", f"The file is larger than {largest}.")
 
 
-def _limit_reached(allowance: WorkspaceAllowance, measure: UsageMeasure) -> RuleViolation:
+def _limit_reached(allowance: FamilyTreeAllowance, measure: UsageMeasure) -> RuleViolation:
     quantity = QUANTITY_PHRASES[measure](allowance.ceilings[measure])
-    return RuleViolation("workspace.limit_reached", f"{allowance.workspace_phrase} holds at most {quantity}.")
+    return RuleViolation(
+        "family_tree.limit_reached", f"{allowance.family_tree_phrase} holds at most {quantity}."
+    )

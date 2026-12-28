@@ -35,7 +35,7 @@ const SAMPLE_IMPORT_REPORT: ImportReport = {
 
 export function familyHandlers(backend: FakeFamilyBackend): HttpHandler[] {
   return [
-    ...workspaceHandlers(backend),
+    ...familyTreeHandlers(backend),
     ...peopleHandlers(backend),
     ...candidateHandlers(backend),
     ...photoHandlers(backend),
@@ -50,10 +50,10 @@ export function apiErrorResponse(status: number, error: Omit<ApiErrorBody['error
   return HttpResponse.json<ApiErrorBody>({ error: { fields: {}, ...error } }, { status });
 }
 
-function workspaceHandlers(backend: FakeFamilyBackend): HttpHandler[] {
+function familyTreeHandlers(backend: FakeFamilyBackend): HttpHandler[] {
   return [
     http.get('/api/me/', () => HttpResponse.json(GUEST_VIEWER)),
-    http.get('/api/workspace/', () => HttpResponse.json(backend.workspace())),
+    http.get('/api/workspace/', () => HttpResponse.json(backend.familyTreeOverview())),
     http.get('/api/workspace/graph/', () => HttpResponse.json(backend.treeGraph())),
     http.put<never, { person_id: number | null }>('/api/workspace/home-person/', async ({ request }) => {
       const { person_id: personId } = await request.json();

@@ -7,8 +7,8 @@ from rest_framework.test import APIClient
 
 from family_tree.adapters.persistence.trees import DjangoFamilyTreeRepository
 from family_tree.domain.enums import OwnerKind
+from family_tree.domain.family_trees import FamilyTree, FamilyTreeOwner
 from family_tree.domain.photos import JPEG_SIGNATURE
-from family_tree.domain.workspaces import FamilyTree, WorkspaceOwner
 from tests.conftest import ClientFactory
 
 
@@ -119,7 +119,7 @@ PHOTO_CONTENTS = [
 def open_sandbox(client_for: ClientFactory, session_id: str) -> tuple[APIClient, FamilyTree]:
     visitor = guest(client_for, session_id)
     assert visitor.get("/api/workspace/").json()["is_sandbox"] is True
-    tree = DjangoFamilyTreeRepository("default").find_by_owner(WorkspaceOwner(OwnerKind.GUEST, session_id))
+    tree = DjangoFamilyTreeRepository("default").find_by_owner(FamilyTreeOwner(OwnerKind.GUEST, session_id))
     assert tree is not None
     return visitor, tree
 

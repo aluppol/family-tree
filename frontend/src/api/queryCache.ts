@@ -1,7 +1,7 @@
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
 
 export const VIEWER_KEY: QueryKey = ['viewer'];
-export const WORKSPACE_KEY: QueryKey = ['workspace'];
+export const FAMILY_TREE_KEY: QueryKey = ['family-tree'];
 export const CHARTS_KEY: QueryKey = ['chart'];
 
 const PEOPLE_LISTS_KEY: QueryKey = ['people'];
@@ -42,7 +42,7 @@ export async function refreshPeople(queryClient: QueryClient, personIds: readonl
 }
 
 export async function refreshFamilyViews(queryClient: QueryClient): Promise<void> {
-  const familyViewKeys = [PEOPLE_LISTS_KEY, CANDIDATES_KEY, CHARTS_KEY, WORKSPACE_KEY];
+  const familyViewKeys = [PEOPLE_LISTS_KEY, CANDIDATES_KEY, CHARTS_KEY, FAMILY_TREE_KEY];
   await Promise.all(familyViewKeys.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
 }
 

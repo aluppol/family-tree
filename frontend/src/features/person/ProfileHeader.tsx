@@ -4,8 +4,8 @@ import type { Person } from '../../api/types';
 import { Button, ButtonLink, ConfirmDialog, Icon, InlineError } from '../../design/components';
 import { useT } from '../../i18n/languageContext';
 import { PEOPLE_PATH, editProfilePath, towerPath } from '../../routePaths';
+import { useFamilyTreeOverview, useSetHomePerson } from '../family-tree/familyTreeQueries';
 import { fullName } from '../people/personName';
-import { useSetHomePerson, useWorkspace } from '../workspace/workspaceQueries';
 import { lifeSpanOf } from './lifeSpan';
 import { useDeletePerson } from './personQueries';
 import styles from './Profile.module.scss';
@@ -37,9 +37,9 @@ export function ProfileHeader({ person }: { person: Person }): ReactElement {
 
 function HomePersonAction({ person }: { person: Person }): ReactElement {
   const t = useT();
-  const workspace = useWorkspace();
+  const familyTreeOverview = useFamilyTreeOverview();
   const setHomePerson = useSetHomePerson();
-  const isHomePerson = workspace.data?.home_person_id === person.id;
+  const isHomePerson = familyTreeOverview.data?.home_person_id === person.id;
   function handleClick(): void {
     if (!isHomePerson && !setHomePerson.isPending) {
       setHomePerson.mutate(person.id);

@@ -9,7 +9,7 @@ from family_tree.domain.allowances import (
     GUEST_ALLOWANCE,
     MEGABYTE,
     MEMBER_ALLOWANCE,
-    WorkspaceAllowance,
+    FamilyTreeAllowance,
     ensure_upload_allowed,
     ensure_usage_allowed,
     find_usage_violation,
@@ -26,6 +26,7 @@ from family_tree.domain.enums import (
     UsageMeasure,
 )
 from family_tree.domain.errors import InvalidInput, RuleViolation
+from family_tree.domain.family_trees import Principal, allowance_of
 from family_tree.domain.interchange import (
     NOTHING_SKIPPED,
     InterchangeDocument,
@@ -37,7 +38,6 @@ from family_tree.domain.interchange import (
 from family_tree.domain.people import LifeEvent, PersonProfile
 from family_tree.domain.photos import Photo
 from family_tree.domain.relationships import PartnershipTerms
-from family_tree.domain.workspaces import Principal, allowance_of
 from tests.contract import ContractCase, assert_matches, case_ids
 
 FULL_SANDBOX_BYTES = 5 * MEGABYTE // 2
@@ -74,7 +74,7 @@ def _base_expected() -> dict[str, Any]:
 
 
 def _refusal(message: str) -> dict[str, Any]:
-    return {"code": "workspace.limit_reached", "message": message}
+    return {"code": "family_tree.limit_reached", "message": message}
 
 
 ALLOWANCE_CASES: list[ContractCase] = [
@@ -168,7 +168,7 @@ def test_ensure_usage_allowed_raises_the_violation() -> None:
         (ADMINISTRATOR_ALLOWANCE, "The file is larger than 20 MB."),
     ],
 )
-def test_uploads_larger_than_the_allowance_are_refused(allowance: WorkspaceAllowance, message: str) -> None:
+def test_uploads_larger_than_the_allowance_are_refused(allowance: FamilyTreeAllowance, message: str) -> None:
     ensure_upload_allowed(allowance, allowance.largest_upload_bytes)
     with pytest.raises(InvalidInput) as raised:
         ensure_upload_allowed(allowance, allowance.largest_upload_bytes + 1)
@@ -191,7 +191,7 @@ def test_usage_with_an_addition_adds_every_measure_of_the_usage() -> None:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class RoleReading:
-    allowance: WorkspaceAllowance
+    allowance: FamilyTreeAllowance
     reading_limits: ReadingLimits
 
 

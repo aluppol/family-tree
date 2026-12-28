@@ -172,7 +172,7 @@ def test_nobody_partners_themselves(member: APIClient) -> None:
     assert error_code(member.post("/api/partnerships/", payload, format="json")) == "kinship.self_partner"
 
 
-def test_other_workspaces_cannot_be_linked(member: APIClient, other_member: APIClient) -> None:
+def test_other_family_trees_cannot_be_linked(member: APIClient, other_member: APIClient) -> None:
     mine, theirs = add_person(member, "Mine"), add_person(other_member, "Theirs")
     response = post_link(member, theirs, mine)
     assert (response.status_code, error_code(response)) == (404, "person.not_found")

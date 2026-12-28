@@ -15,6 +15,7 @@ from family_tree.domain.enums import (
     Sex,
 )
 from family_tree.domain.errors import InvalidInput
+from family_tree.domain.family_trees import FamilyTreeOverview, Principal
 from family_tree.domain.identifiers import PersonId
 from family_tree.domain.interchange import ImportOutcome, ImportReport, SkippedRecord
 from family_tree.domain.people import (
@@ -46,7 +47,6 @@ from family_tree.domain.relationships import (
     PartnershipEnd,
     PartnershipTerms,
 )
-from family_tree.domain.workspaces import Principal, WorkspaceOverview
 
 DEFAULT_PAGE_SIZE = 50
 
@@ -202,7 +202,7 @@ class TreeGraphSerializer(serializers.Serializer[TreeGraph]):
     partnerships = PartnershipSerializer(many=True)
 
 
-class WorkspaceSerializer(serializers.Serializer[WorkspaceOverview]):
+class FamilyTreeOverviewSerializer(serializers.Serializer[FamilyTreeOverview]):
     home_person_id = serializers.IntegerField(source="tree.home_person_id", allow_null=True)
     people_count = serializers.IntegerField()
     is_sandbox = serializers.BooleanField(source="tree.is_sandbox")

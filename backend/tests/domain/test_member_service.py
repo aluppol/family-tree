@@ -7,12 +7,12 @@ import pytest
 
 from family_tree.domain.enums import OwnerKind, Role
 from family_tree.domain.errors import InvalidInput
+from family_tree.domain.family_trees import FamilyTreeOwner, Principal
 from family_tree.domain.members import InactivityPeriod, MemberActivity
 from family_tree.domain.ports import MemberActivityRepository
 from family_tree.domain.services.members import MemberService
-from family_tree.domain.workspaces import Principal, WorkspaceOwner
 
-MEMBER_TREE = WorkspaceOwner(OwnerKind.MEMBER, "subject-1")
+MEMBER_TREE = FamilyTreeOwner(OwnerKind.MEMBER, "subject-1")
 MONTH = InactivityPeriod(30)
 
 

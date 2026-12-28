@@ -14,11 +14,11 @@ from family_tree.adapters.persistence.relationships import (
 from family_tree.adapters.persistence.trees import DjangoFamilyTreeRepository
 from family_tree.domain.allowances import MEMBER_ALLOWANCE
 from family_tree.domain.enums import OwnerKind, ParentLinkKind, PartnershipKind, Sex, UsageMeasure
+from family_tree.domain.family_trees import FamilyTreeOwner
 from family_tree.domain.identifiers import PersonId, TreeId
 from family_tree.domain.people import MAX_BIOGRAPHY_LENGTH, LifeEvent, Person, PersonProfile
 from family_tree.domain.photos import MAX_PHOTO_BYTES, photo_from_bytes
 from family_tree.domain.relationships import PartnershipTerms
-from family_tree.domain.workspaces import WorkspaceOwner
 from tests.api.builders import random_jpeg
 from tests.conftest import ClientFactory
 from tests.memory_costs import memory_ceiling_megabytes, peak_megabytes
@@ -55,7 +55,7 @@ def test_exporting_a_member_tree_filled_to_every_ceiling_stays_within_the_memory
 
 def provisioned_tree(exporter: APIClient) -> TreeId:
     assert exporter.get("/api/workspace/").status_code == 200
-    tree = DjangoFamilyTreeRepository(DATABASE).find_by_owner(WorkspaceOwner(OwnerKind.MEMBER, EXPORTER))
+    tree = DjangoFamilyTreeRepository(DATABASE).find_by_owner(FamilyTreeOwner(OwnerKind.MEMBER, EXPORTER))
     assert tree is not None
     return tree.id
 

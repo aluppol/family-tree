@@ -14,7 +14,7 @@ from family_tree.api.dto import (
     PersonSummarySerializer,
     validated,
 )
-from family_tree.api.views.base import WorkspaceApiView
+from family_tree.api.views.base import FamilyTreeApiView
 from family_tree.dependencies import container
 from family_tree.domain.identifiers import PersonId
 from family_tree.domain.read_models import ChartScope
@@ -24,7 +24,7 @@ SEARCH_PARAMETER = OpenApiParameter(
 )
 
 
-class PeopleView(WorkspaceApiView):
+class PeopleView(FamilyTreeApiView):
     @extend_schema(
         parameters=[PeopleQuerySerializer],
         responses=PeoplePageSerializer,
@@ -44,7 +44,7 @@ class PeopleView(WorkspaceApiView):
         return Response(PersonSerializer(dossier).data, status=status.HTTP_201_CREATED)
 
 
-class PersonView(WorkspaceApiView):
+class PersonView(FamilyTreeApiView):
     @extend_schema(responses=PersonSerializer, summary="A person with parents, children and partners")
     def get(self, request: Request, person_id: int) -> Response:
         return Response(
@@ -64,14 +64,14 @@ class PersonView(WorkspaceApiView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-class PersonChartView(WorkspaceApiView):
+class PersonChartView(FamilyTreeApiView):
     @extend_schema(responses=FamilyChartSerializer, summary="Hourglass chart with every generation")
     def get(self, request: Request, person_id: int) -> Response:
         scope = ChartScope(focus_id=PersonId(person_id))
         return Response(FamilyChartSerializer(container().charts.chart(principal_of(request), scope)).data)
 
 
-class ParentCandidatesView(WorkspaceApiView):
+class ParentCandidatesView(FamilyTreeApiView):
     @extend_schema(parameters=[SEARCH_PARAMETER], responses=PersonSummarySerializer(many=True))
     def get(self, request: Request, person_id: int) -> Response:
         search = validated(CandidateQuerySerializer, request.query_params)
@@ -79,7 +79,7 @@ class ParentCandidatesView(WorkspaceApiView):
         return Response([PersonSummarySerializer(candidate).data for candidate in candidates])
 
 
-class ChildCandidatesView(WorkspaceApiView):
+class ChildCandidatesView(FamilyTreeApiView):
     @extend_schema(parameters=[SEARCH_PARAMETER], responses=PersonSummarySerializer(many=True))
     def get(self, request: Request, person_id: int) -> Response:
         search = validated(CandidateQuerySerializer, request.query_params)
@@ -87,7 +87,7 @@ class ChildCandidatesView(WorkspaceApiView):
         return Response([PersonSummarySerializer(candidate).data for candidate in candidates])
 
 
-class PartnerCandidatesView(WorkspaceApiView):
+class PartnerCandidatesView(FamilyTreeApiView):
     @extend_schema(parameters=[SEARCH_PARAMETER], responses=PersonSummarySerializer(many=True))
     def get(self, request: Request, person_id: int) -> Response:
         search = validated(CandidateQuerySerializer, request.query_params)

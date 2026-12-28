@@ -17,7 +17,7 @@ from family_tree.api.dto import (
     UploadSerializer,
     validated,
 )
-from family_tree.api.views.base import WorkspaceApiView
+from family_tree.api.views.base import FamilyTreeApiView
 from family_tree.dependencies import container
 from family_tree.domain.enums import InterchangeFormat
 from family_tree.domain.errors import InvalidInput
@@ -29,7 +29,7 @@ DOWNLOADS: Mapping[InterchangeFormat, tuple[str, str]] = {
 }
 
 
-class GedcomPreviewView(WorkspaceApiView):
+class GedcomPreviewView(FamilyTreeApiView):
     parser_classes = (MultiPartParser,)
 
     @extend_schema(request={"multipart/form-data": UploadSerializer}, responses=ImportReportSerializer)
@@ -38,7 +38,7 @@ class GedcomPreviewView(WorkspaceApiView):
         return Response(ImportReportSerializer(report).data)
 
 
-class GedcomImportView(WorkspaceApiView):
+class GedcomImportView(FamilyTreeApiView):
     parser_classes = (MultiPartParser,)
 
     @extend_schema(request={"multipart/form-data": UploadSerializer}, responses={201: ImportResultSerializer})
@@ -47,7 +47,7 @@ class GedcomImportView(WorkspaceApiView):
         return Response(ImportResultSerializer(outcome).data, status=status.HTTP_201_CREATED)
 
 
-class GedcomExportView(WorkspaceApiView):
+class GedcomExportView(FamilyTreeApiView):
     @extend_schema(
         parameters=[ExportQuerySerializer], responses={(200, "application/octet-stream"): OpenApiTypes.BINARY}
     )

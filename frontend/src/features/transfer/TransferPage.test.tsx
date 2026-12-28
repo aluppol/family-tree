@@ -18,10 +18,10 @@ test('a file is previewed with its counts and skipped records before it is impor
   expect(screen.getByText('Parent links', { selector: 'dt' }).nextElementSibling).toHaveTextContent('2');
   expect(screen.getByText('1 record will be skipped')).toBeInTheDocument();
   expect(screen.getByText('line 42')).toBeInTheDocument();
-  const peopleBefore = fakeBackend.workspace().people_count;
+  const peopleBefore = fakeBackend.familyTreeOverview().people_count;
   await user.click(screen.getByRole('button', { name: 'Import 3 people' }));
   expect(await screen.findByText('Imported 3 people, 2 parent links and 1 marriage.')).toBeInTheDocument();
-  expect(fakeBackend.workspace().people_count).toBe(peopleBefore + 3);
+  expect(fakeBackend.familyTreeOverview().people_count).toBe(peopleBefore + 3);
   expect(screen.getByRole('link', { name: 'Show the tree' })).toHaveAttribute('href', expect.stringMatching(/^\/tower\/\d+$/));
   await user.click(screen.getByRole('button', { name: 'Import another file' }));
   expect(screen.getByLabelText('Choose a file')).toBeInTheDocument();
@@ -50,7 +50,7 @@ test('an unreadable file is explained and another file can be chosen', async () 
 });
 
 test('a failed import keeps the preview and shows why', async () => {
-  mockServer.use(http.post('/api/gedcom/import/', () => apiErrorResponse(400, { code: 'workspace.limit_reached', message: 'Your tree cannot hold more people.' })));
+  mockServer.use(http.post('/api/gedcom/import/', () => apiErrorResponse(400, { code: 'family_tree.limit_reached', message: 'Your tree cannot hold more people.' })));
   const { user } = renderApp('/transfer');
   await user.upload(await screen.findByLabelText('Choose a file'), SMALL_GEDCOM);
   await user.click(await screen.findByRole('button', { name: 'Import 3 people' }));

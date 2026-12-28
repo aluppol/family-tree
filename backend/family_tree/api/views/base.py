@@ -7,9 +7,9 @@ from family_tree.api.authentication import principal_of
 from family_tree.dependencies import container
 
 
-class WorkspaceApiView(APIView):
+class FamilyTreeApiView(APIView):
     def initial(self, request: Request, *args: Any, **kwargs: Any) -> None:
         super().initial(request, *args, **kwargs)
         principal = principal_of(request)
-        container().workspaces.ensure_workspace(principal)
+        container().family_trees.ensure_family_tree(principal)
         container().members.record_activity(principal)

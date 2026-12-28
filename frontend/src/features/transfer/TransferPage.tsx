@@ -2,8 +2,8 @@ import type { UseMutationResult } from '@tanstack/react-query';
 import { type ReactElement, useState } from 'react';
 import type { ImportReport, ImportResult } from '../../api/types';
 import { useT } from '../../i18n/languageContext';
+import { useFamilyTreeOverview } from '../family-tree/familyTreeQueries';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
-import { useWorkspace } from '../workspace/workspaceQueries';
 import type { ImportStep } from './ImportStepView';
 import { useImportGedcom, usePreviewImport } from './transferMutations';
 import { TransferView } from './TransferView';
@@ -14,7 +14,7 @@ export function TransferPage(): ReactElement {
   const [file, setFile] = useState<File | null>(null);
   const preview = usePreviewImport();
   const importFile = useImportGedcom();
-  const workspace = useWorkspace();
+  const familyTreeOverview = useFamilyTreeOverview();
   function handleFileSelect(chosenFile: File): void {
     setFile(chosenFile);
     importFile.reset();
@@ -31,7 +31,7 @@ export function TransferPage(): ReactElement {
     importFile.reset();
   }
   const step = importStepOf({ file, preview, importFile });
-  return <TransferView step={step} largestUploadBytes={workspace.data?.largest_upload_bytes} onFileSelect={handleFileSelect} onImport={handleImport} onStartOver={handleStartOver} />;
+  return <TransferView step={step} largestUploadBytes={familyTreeOverview.data?.largest_upload_bytes} onFileSelect={handleFileSelect} onImport={handleImport} onStartOver={handleStartOver} />;
 }
 
 interface ImportProgress {

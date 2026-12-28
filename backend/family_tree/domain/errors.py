@@ -39,5 +39,5 @@ class ServiceBusy(DomainError):
     pass
 
 
-class WorkspaceAlreadyExists(DomainError):
+class FamilyTreeAlreadyExists(DomainError):
     pass

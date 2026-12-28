@@ -61,7 +61,7 @@ describe('server error codes', () => {
 
   it('are read from the backend sources', () => {
     expect(codes).toContain('kinship.cycle');
-    expect(codes).toContain('workspace.limit_reached');
+    expect(codes).toContain('family_tree.limit_reached');
     expect(codes.length).toBeGreaterThanOrEqual(40);
   });
 

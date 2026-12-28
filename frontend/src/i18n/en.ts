@@ -118,7 +118,7 @@ export const en = {
       out_of_range: '{message}',
       too_long: '{message}',
     },
-    workspace: {
+    family_tree: {
       exists: 'This family tree already exists.',
       limit_reached: '{message}',
       not_found: '{message}',

@@ -1,46 +1,46 @@
 from collections.abc import Callable, Mapping
 
 from family_tree.domain.allowances import (
-    WorkspaceAllowance,
-    WorkspaceUsage,
+    FamilyTreeAllowance,
+    FamilyTreeUsage,
     ensure_upload_allowed,
     ensure_usage_allowed,
     usage_of_document,
     usage_with,
 )
 from family_tree.domain.enums import OwnerKind
-from family_tree.domain.errors import NotFound, WorkspaceAlreadyExists
+from family_tree.domain.errors import FamilyTreeAlreadyExists, NotFound
+from family_tree.domain.family_trees import (
+    FamilyTree,
+    FamilyTreeOverview,
+    FamilyTreeOwner,
+    Principal,
+    allowance_of,
+    family_tree_owner_of,
+)
 from family_tree.domain.identifiers import PersonId
 from family_tree.domain.import_vetting import vet_document
 from family_tree.domain.interchange import InterchangeDocument, ReadingLimits
 from family_tree.domain.ports import (
     DemoFamilySource,
+    FamilyTreeMeter,
     FamilyTreeRepository,
     PersonRepository,
     UnitOfWork,
-    WorkspaceMeter,
 )
 from family_tree.domain.services.importing import DocumentImporter
-from family_tree.domain.workspaces import (
-    FamilyTree,
-    Principal,
-    WorkspaceOverview,
-    WorkspaceOwner,
-    allowance_of,
-    workspace_owner_of,
-)
 
-MAX_GUEST_WORKSPACES = 500
+MAX_SANDBOXES = 500
 
 
-class WorkspaceService:
+class FamilyTreeService:
     def __init__(
         self,
         *,
         unit_of_work: UnitOfWork,
         trees: FamilyTreeRepository,
         people: PersonRepository,
-        meter: WorkspaceMeter,
+        meter: FamilyTreeMeter,
         demo_family: DemoFamilySource,
         importer: DocumentImporter,
     ) -> None:
@@ -50,32 +50,32 @@ class WorkspaceService:
         self._meter = meter
         self._demo_family = demo_family
         self._importer = importer
-        self._provisioners: Mapping[OwnerKind, Callable[[WorkspaceOwner], None]] = {
-            OwnerKind.MEMBER: self._provision_member_workspace,
-            OwnerKind.GUEST: self._provision_guest_workspace,
+        self._provisioners: Mapping[OwnerKind, Callable[[FamilyTreeOwner], None]] = {
+            OwnerKind.MEMBER: self._provision_member_family_tree,
+            OwnerKind.GUEST: self._provision_sandbox,
         }
 
-    def ensure_workspace(self, principal: Principal) -> None:
-        owner = workspace_owner_of(principal)
+    def ensure_family_tree(self, principal: Principal) -> None:
+        owner = family_tree_owner_of(principal)
         if self._trees.find_by_owner(owner) is not None:
             return
         try:
             with self._unit_of_work:
                 self._provisioners[owner.kind](owner)
                 self._unit_of_work.commit()
-        except WorkspaceAlreadyExists:
+        except FamilyTreeAlreadyExists:
             return
 
     def tree_of(self, principal: Principal) -> FamilyTree:
-        tree = self._trees.find_by_owner(workspace_owner_of(principal))
+        tree = self._trees.find_by_owner(family_tree_owner_of(principal))
         if tree is None:
-            raise NotFound("workspace.not_found", "Your family tree is not ready yet; reload the page.")
+            raise NotFound("family_tree.not_found", "Your family tree is not ready yet; reload the page.")
         return tree
 
-    def overview(self, principal: Principal) -> WorkspaceOverview:
+    def overview(self, principal: Principal) -> FamilyTreeOverview:
         tree = self.tree_of(principal)
         allowance = allowance_of(principal)
-        return WorkspaceOverview(tree=tree, people_count=self._people.count(tree.id), allowance=allowance)
+        return FamilyTreeOverview(tree=tree, people_count=self._people.count(tree.id), allowance=allowance)
 
     def choose_home_person(self, principal: Principal, person_id: PersonId | None) -> None:
         tree = self.tree_of(principal)
@@ -106,14 +106,14 @@ class WorkspaceService:
     def reading_limits_of(self, principal: Principal) -> ReadingLimits:
         return allowance_of(principal).reading_limits()
 
-    def _provision_member_workspace(self, owner: WorkspaceOwner) -> None:
+    def _provision_member_family_tree(self, owner: FamilyTreeOwner) -> None:
         self._trees.add(owner)
 
-    def _provision_guest_workspace(self, owner: WorkspaceOwner) -> None:
-        self._trees.delete_oldest_guest_workspaces(keep=MAX_GUEST_WORKSPACES - 1)
+    def _provision_sandbox(self, owner: FamilyTreeOwner) -> None:
+        self._trees.delete_oldest_sandboxes_with_everything_in_them(keep=MAX_SANDBOXES - 1)
         tree = self._trees.add(owner)
         outcome = self._importer.import_document(tree.id, vet_document(self._demo_family.load()))
         self._trees.set_home_person(tree.id, outcome.home_person_id)
 
-    def _measured_usage(self, tree: FamilyTree, allowance: WorkspaceAllowance) -> WorkspaceUsage:
+    def _measured_usage(self, tree: FamilyTree, allowance: FamilyTreeAllowance) -> FamilyTreeUsage:
         return {measure: self._meter.usage(tree.id, measure) for measure in allowance.ceilings}

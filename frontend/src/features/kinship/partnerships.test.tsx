@@ -94,7 +94,7 @@ test('a new spouse is added from a typed name with the wedding in one request', 
 });
 
 test('a new spouse waits for a possible wedding date and shows a refusal from the server', async () => {
-  mockServer.use(http.post('/api/people/:personId/spouses/', () => apiErrorResponse(400, { code: 'workspace.limit_reached', message: 'The demo sandbox holds at most 300 people.' })));
+  mockServer.use(http.post('/api/people/:personId/spouses/', () => apiErrorResponse(400, { code: 'family_tree.limit_reached', message: 'The demo sandbox holds at most 300 people.' })));
   const changeRequests = recordChangeRequests();
   const { user } = renderApp(`/people/${String(DARWIN_IDS.robert)}`);
   await user.click(within(await findSpouses()).getByRole('button', { name: 'Add spouse' }));

@@ -1,6 +1,6 @@
+from family_tree.domain.family_trees import Principal, family_tree_owner_of
 from family_tree.domain.members import InactivityPeriod, MemberActivity
 from family_tree.domain.ports import MemberActivityRepository, UnitOfWork
-from family_tree.domain.workspaces import Principal, workspace_owner_of
 
 
 class MemberService:
@@ -27,7 +27,7 @@ class MemberService:
             self._unit_of_work.commit()
 
     def _record(self, principal: Principal) -> None:
-        owner = workspace_owner_of(principal)
+        owner = family_tree_owner_of(principal)
         if principal.is_administrator():
             self._activity.record_administrator_activity(owner)
         else:

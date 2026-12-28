@@ -123,7 +123,7 @@ export const ru: Catalogue<RussianPlural> = {
       out_of_range: 'Значение вне допустимого диапазона.',
       too_long: 'Слишком длинный текст.',
     },
-    workspace: {
+    family_tree: {
       exists: 'Такое древо уже существует.',
       limit_reached: 'Достигнут предел размера этого древа.',
       not_found: 'Ваше древо сброшено или ещё не готово — обновите страницу.',

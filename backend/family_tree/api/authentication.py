@@ -6,7 +6,7 @@ from rest_framework.request import Request
 from family_tree.api.errors import AUTHENTICATION_CHALLENGE
 from family_tree.dependencies import container
 from family_tree.domain.errors import Unauthenticated
-from family_tree.domain.workspaces import Principal
+from family_tree.domain.family_trees import Principal
 
 FORWARDED_ACCESS_HEADER = "HTTP_X_FORWARDED_ACCESS_TOKEN"
 

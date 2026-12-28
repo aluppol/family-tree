@@ -177,7 +177,7 @@ test('pressing Add with a typed one-word name opens the new-person form, which n
 });
 
 test('a refusal from the server is shown in the new-person form', async () => {
-  mockServer.use(http.post('/api/people/:personId/parents/', () => apiErrorResponse(400, { code: 'workspace.limit_reached', message: 'The demo sandbox holds at most 300 people.' })));
+  mockServer.use(http.post('/api/people/:personId/parents/', () => apiErrorResponse(400, { code: 'family_tree.limit_reached', message: 'The demo sandbox holds at most 300 people.' })));
   const { user } = renderApp(`/people/${String(DARWIN_IDS.emma)}`);
   const dialog = await openAddParentOfEmma(user);
   await user.type(within(dialog).getByRole('combobox', { name: 'Person' }), 'Elizabeth Allen');

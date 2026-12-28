@@ -190,7 +190,7 @@ def test_an_import_holds_the_gate_until_its_write_is_done(
     writer, tree = open_sandbox(client_for, "writer")
     reader, _ = open_sandbox(client_for, "reader")
     with ThreadPoolExecutor(max_workers=2) as requests:
-        with held_open(lambda: container().workspaces.lock(tree)):
+        with held_open(lambda: container().family_trees.lock(tree)):
             importing = requests.submit(
                 run_and_close, lambda: upload(writer, "/api/gedcom/import/", visitors_gedcom(1))
             )

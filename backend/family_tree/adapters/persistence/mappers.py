@@ -19,13 +19,13 @@ from family_tree.domain.enums import (
     PhotoType,
     Sex,
 )
+from family_tree.domain.family_trees import FamilyTree, FamilyTreeOwner
 from family_tree.domain.identifiers import ParentLinkId, PartnershipId, PersonId, TreeId
 from family_tree.domain.members import MemberActivity
 from family_tree.domain.people import LifeEvent, Person, PersonProfile
 from family_tree.domain.photos import Photo
 from family_tree.domain.read_models import PersonSummary
 from family_tree.domain.relationships import ParentLink, Partnership, PartnershipEnd, PartnershipTerms
-from family_tree.domain.workspaces import FamilyTree, WorkspaceOwner
 
 SUMMARY_COLUMNS = ("id", "given_names", "surname", "sex", "birth_date", "death_date", "is_deceased")
 
@@ -35,7 +35,7 @@ class FamilyTreeMapper:
     def to_entity(record: FamilyTreeRecord) -> FamilyTree:
         return FamilyTree(
             id=TreeId(record.id),
-            owner=WorkspaceOwner(OwnerKind(record.owner_kind), record.owner_key),
+            owner=FamilyTreeOwner(OwnerKind(record.owner_kind), record.owner_key),
             home_person_id=None if record.home_person_id is None else PersonId(record.home_person_id),
         )
 

@@ -1,6 +1,7 @@
 import type { PeoplePageRequest } from '../api/people';
 import type {
   FamilyChart,
+  FamilyTreeOverview,
   NewPersonLinkInput,
   NewPersonPartnershipInput,
   ParentLink,
@@ -16,7 +17,6 @@ import type {
   PersonProfile,
   PersonSummary,
   TreeGraph,
-  Workspace,
 } from '../api/types';
 import type { FamilySeed, StoredPerson } from './fixtures';
 
@@ -42,7 +42,7 @@ export class FakeFamilyBackend {
     this.isSandbox = seed.isSandbox;
   }
 
-  workspace(): Workspace {
+  familyTreeOverview(): FamilyTreeOverview {
     return {
       home_person_id: this.homePersonId,
       people_count: this.people.size,
@@ -51,9 +51,9 @@ export class FakeFamilyBackend {
     };
   }
 
-  setHomePerson(personId: number | null): Workspace {
+  setHomePerson(personId: number | null): FamilyTreeOverview {
     this.homePersonId = personId;
-    return this.workspace();
+    return this.familyTreeOverview();
   }
 
   listPeople({ search, offset, limit }: PeoplePageRequest): PeoplePage {

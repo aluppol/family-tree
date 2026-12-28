@@ -5,18 +5,18 @@ import pytest
 from django.db import connections
 
 from family_tree.adapters.persistence.members import DjangoMemberActivityRepository
-from family_tree.adapters.persistence.meter import PostgresWorkspaceMeter
+from family_tree.adapters.persistence.meter import PostgresFamilyTreeMeter
 from family_tree.adapters.persistence.models import FamilyTreeRecord
 from family_tree.adapters.persistence.people import DjangoPersonRepository
 from family_tree.adapters.persistence.photos import DjangoPhotoStore
 from family_tree.adapters.persistence.relationships import DjangoParentLinkRepository
 from family_tree.adapters.persistence.trees import DjangoFamilyTreeRepository
 from family_tree.domain.enums import OwnerKind, ParentLinkKind, Sex, UsageMeasure
+from family_tree.domain.family_trees import FamilyTreeOwner
 from family_tree.domain.identifiers import TreeId
 from family_tree.domain.members import InactivityPeriod, MemberActivity
 from family_tree.domain.people import LifeEvent, PersonProfile
 from family_tree.domain.photos import photo_from_bytes
-from family_tree.domain.workspaces import WorkspaceOwner
 from tests.api.builders import random_jpeg
 from tests.concurrency import STILL_WAITING_SECONDS, WAIT_SECONDS, held_open, run_and_commit
 
@@ -29,8 +29,8 @@ PHOTO_BYTES = 1_000
 LANDSCAPE_MEMBERS = ("long gone", "a month gone", "not quite a month", "recent", "albert", "untracked")
 
 
-def member(key: str) -> WorkspaceOwner:
-    return WorkspaceOwner(OwnerKind.MEMBER, key)
+def member(key: str) -> FamilyTreeOwner:
+    return FamilyTreeOwner(OwnerKind.MEMBER, key)
 
 
 @pytest.mark.django_db
@@ -83,7 +83,7 @@ def test_an_administrator_already_active_today_is_marked_at_once() -> None:
 @pytest.mark.django_db
 def test_recording_activity_touches_only_the_owners_tree() -> None:
     trees = [
-        new_tree(owner) for owner in (member("ann"), member("bob"), WorkspaceOwner(OwnerKind.GUEST, "ann"))
+        new_tree(owner) for owner in (member("ann"), member("bob"), FamilyTreeOwner(OwnerKind.GUEST, "ann"))
     ]
     activity().record_administrator_activity(member("ann"))
     assert [last_active_at_of(tree) is None for tree in trees] == [False, True, True]
@@ -145,7 +145,7 @@ def inactive_landscape() -> dict[str, datetime]:
     activity().record_administrator_activity(member("albert"))
     set_last_active(administrator, now - LONG_AGO)
     new_tree(member("untracked"))
-    set_last_active(new_tree(WorkspaceOwner(OwnerKind.GUEST, "long gone")), now - LONG_AGO)
+    set_last_active(new_tree(FamilyTreeOwner(OwnerKind.GUEST, "long gone")), now - LONG_AGO)
     return {"long gone": long_gone, "a month gone": a_month_gone}
 
 
@@ -153,16 +153,16 @@ def activity() -> DjangoMemberActivityRepository:
     return DjangoMemberActivityRepository(DATABASE)
 
 
-def new_tree(owner: WorkspaceOwner) -> TreeId:
+def new_tree(owner: FamilyTreeOwner) -> TreeId:
     return DjangoFamilyTreeRepository(DATABASE).add(owner).id
 
 
-def tree_of(owner: WorkspaceOwner) -> TreeId | None:
+def tree_of(owner: FamilyTreeOwner) -> TreeId | None:
     tree = DjangoFamilyTreeRepository(DATABASE).find_by_owner(owner)
     return None if tree is None else tree.id
 
 
-def existing_tree_of(owner: WorkspaceOwner) -> TreeId:
+def existing_tree_of(owner: FamilyTreeOwner) -> TreeId:
     tree_id = tree_of(owner)
     assert tree_id is not None
     return tree_id
@@ -215,4 +215,4 @@ def lock_and_fill(tree_id: TreeId) -> None:
 
 
 def usage(tree_id: TreeId, measure: UsageMeasure) -> int:
-    return PostgresWorkspaceMeter(DATABASE).usage(tree_id, measure)
+    return PostgresFamilyTreeMeter(DATABASE).usage(tree_id, measure)

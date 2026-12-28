@@ -12,10 +12,10 @@ from family_tree.adapters.persistence.photos import DjangoPhotoStore
 from family_tree.adapters.persistence.relationships import DjangoParentLinkRepository
 from family_tree.adapters.persistence.trees import DjangoFamilyTreeRepository
 from family_tree.domain.enums import OwnerKind, ParentLinkKind, Sex
+from family_tree.domain.family_trees import FamilyTreeOwner
 from family_tree.domain.identifiers import PersonId, TreeId
 from family_tree.domain.people import LifeEvent, PersonProfile
 from family_tree.domain.photos import photo_from_bytes
-from family_tree.domain.workspaces import WorkspaceOwner
 from tests.adapters.gedcom.builders import jpeg_bytes
 from tests.concurrency import WAIT_SECONDS, run_and_commit
 
@@ -86,7 +86,7 @@ def test_people_and_photos_come_in_id_order() -> None:
 
 
 def new_tree(key: str) -> TreeId:
-    return DjangoFamilyTreeRepository(DATABASE).add(WorkspaceOwner(OwnerKind.MEMBER, key)).id
+    return DjangoFamilyTreeRepository(DATABASE).add(FamilyTreeOwner(OwnerKind.MEMBER, key)).id
 
 
 def profile(given_names: str) -> PersonProfile:

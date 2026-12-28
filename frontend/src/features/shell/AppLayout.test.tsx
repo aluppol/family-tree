@@ -60,7 +60,7 @@ test('the sandbox banner appears only in the demo sandbox', async () => {
   expect(await screen.findByText('Demo sandbox — changes are reset every night.')).toBeInTheDocument();
 });
 
-test('a personal workspace has no sandbox banner', async () => {
+test('a personal family tree has no sandbox banner', async () => {
   fakeBackend.seed({ ...darwinFamily(), isSandbox: false });
   renderApp('/people');
   await screen.findByText('Demo Visitor');
